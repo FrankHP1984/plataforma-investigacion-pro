@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import styles from '../ExperimentDetail.module.css'
+import { isRequired, isDateRangeValid, firstError } from '../../../../utils/validation'
 
 const IcoX = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ width: 16, height: 16 }}>
@@ -39,11 +40,11 @@ export default function PhaseModal({ open, initial, designType, groups, onClose,
 
   const handleSubmit = async e => {
     e.preventDefault()
-    if (!form.name.trim()) { setError('El nombre es obligatorio'); return }
-    if (form.startDate && form.endDate && form.endDate <= form.startDate) {
-      setError('La fecha de fin debe ser posterior a la de inicio')
-      return
-    }
+    const validationError = firstError(
+      isRequired(form.name, 'El nombre'),
+      isDateRangeValid(form.startDate, form.endDate),
+    )
+    if (validationError) { setError(validationError); return }
     setLoading(true); setError('')
     try {
       const payload = {

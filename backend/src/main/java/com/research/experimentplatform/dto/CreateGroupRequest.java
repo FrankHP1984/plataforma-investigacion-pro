@@ -1,18 +1,19 @@
 package com.research.experimentplatform.dto;
 
+import com.research.experimentplatform.validation.ValidationMessages;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class CreateGroupRequest {
 
-    @NotBlank(message = "Group name is required")
-    @Size(max = 100, message = "Group name must not exceed 100 characters")
+    @NotBlank(message = ValidationMessages.NOMBRE_GRUPO_OBLIGATORIO)
+    @Size(max = 100, message = ValidationMessages.NOMBRE_GRUPO_MAX_100)
     private String name;
 
-    @Size(max = 500, message = "Description must not exceed 500 characters")
+    @Size(max = 500, message = ValidationMessages.DESCRIPCION_GRUPO_MAX_500)
     private String description;
 
-    @Size(max = 20, message = "Color must not exceed 20 characters")
+    @Size(max = 20, message = ValidationMessages.COLOR_MAX_20)
     private String color;
 
     public CreateGroupRequest() {

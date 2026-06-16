@@ -24,6 +24,7 @@ import com.research.experimentplatform.repository.InvitationRepository;
 import com.research.experimentplatform.repository.ParticipantRepository;
 import com.research.experimentplatform.repository.UserRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
+import com.research.experimentplatform.validation.InvitationValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +43,7 @@ public class InvitationService {
     private final EnrollmentRepository enrollmentRepository;
     private final EnrollmentService enrollmentService;
     private final OwnershipChecker ownershipChecker;
+    private final InvitationValidator invitationValidator;
 
     public InvitationService(InvitationRepository invitationRepository,
                              ExperimentRepository experimentRepository,
@@ -50,7 +52,8 @@ public class InvitationService {
                              ParticipantRepository participantRepository,
                              EnrollmentRepository enrollmentRepository,
                              EnrollmentService enrollmentService,
-                             OwnershipChecker ownershipChecker) {
+                             OwnershipChecker ownershipChecker,
+                             InvitationValidator invitationValidator) {
         this.invitationRepository = invitationRepository;
         this.experimentRepository = experimentRepository;
         this.groupRepository = groupRepository;
@@ -59,6 +62,7 @@ public class InvitationService {
         this.enrollmentRepository = enrollmentRepository;
         this.enrollmentService = enrollmentService;
         this.ownershipChecker = ownershipChecker;
+        this.invitationValidator = invitationValidator;
     }
 
     @Transactional
@@ -120,7 +124,7 @@ public class InvitationService {
         Invitation invitation = invitationRepository.findByToken(token)
                 .orElseThrow(() -> new ResourceNotFoundException("Invitation not found"));
 
-        validateInvitationUsable(invitation);
+        invitationValidator.validateInvitationUsable(invitation);
 
         if (!request.consentAgreed()) {
             throw new ForbiddenException("You must agree to the consent form to participate");
@@ -175,7 +179,7 @@ public class InvitationService {
         Invitation invitation = invitationRepository.findByToken(token)
                 .orElseThrow(() -> new ResourceNotFoundException("Invitation not found"));
 
-        validateInvitationUsable(invitation);
+        invitationValidator.validateInvitationUsable(invitation);
 
         User user = userRepository.findBySupabaseId(supabaseId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
@@ -186,23 +190,6 @@ public class InvitationService {
 
         invitation.setStatus(InvitationStatus.DECLINED);
         invitationRepository.save(invitation);
-    }
-
-    private void validateInvitationUsable(Invitation invitation) {
-        if (invitation.getStatus() == InvitationStatus.ACCEPTED) {
-            throw new ConflictException("This invitation has already been accepted");
-        }
-        if (invitation.getStatus() == InvitationStatus.DECLINED) {
-            throw new BadRequestException("This invitation has been declined");
-        }
-        if (invitation.getStatus() == InvitationStatus.EXPIRED) {
-            throw new BadRequestException("This invitation has expired");
-        }
-        if (invitation.getExpiresAt() != null && LocalDateTime.now().isAfter(invitation.getExpiresAt())) {
-            invitation.setStatus(InvitationStatus.EXPIRED);
-            invitationRepository.save(invitation);
-            throw new BadRequestException("This invitation has expired");
-        }
     }
 
     public InvitationDTO toDTO(Invitation invitation) {

@@ -18,6 +18,9 @@ Thumbs.db
 # Local secrets (never commit)
 .env.railway
 
+# Netlify CLI local cache/link state (machine-specific, no debe versionarse)
+.netlify/
+
 # Claude memory
 .claude/
 memoria/

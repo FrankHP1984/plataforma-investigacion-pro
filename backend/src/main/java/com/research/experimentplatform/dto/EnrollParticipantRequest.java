@@ -1,5 +1,6 @@
 package com.research.experimentplatform.dto;
 
+import com.research.experimentplatform.validation.ValidationMessages;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,7 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class EnrollParticipantRequest {
 
-    @NotNull(message = "Experiment ID is required")
+    @NotNull(message = ValidationMessages.EXPERIMENTO_ID_OBLIGATORIO)
     private Long experimentId;
 
     private Long groupId;

@@ -5,6 +5,7 @@ import * as phasesApi      from '../../api/phases'
 import * as groupsApi      from '../../api/groups'
 import * as questionsApi   from '../../api/questions'
 import styles from './ExperimentWizard.module.css'
+import { isRequired, isSelected, isDateRangeValid, hasMinOptions, firstError } from '../../utils/validation'
 
 /* ─── SVG helpers ─── */
 const Ico = ({ children, size = 14 }) => (
@@ -72,7 +73,18 @@ const STEPS = [
 
 function fmtDate(d) {
   if (!d) return '—'
-  return new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+  return new Date(d).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
+function toDatetimeLocal(dt) {
+  if (!dt) return ''
+  return dt.slice(0, 16)
+}
+
+function toISODateTime(dt) {
+  if (!dt) return null
+  if (dt.length === 16) return dt + ':00'
+  return dt
 }
 
 function Modal({ open, onClose, title, sub, children, footer }) {
@@ -130,8 +142,8 @@ export default function ExperimentWizard() {
           title:          exp.title || '',
           description:    exp.description || '',
           design:         exp.designType || exp.design || 'PRETEST_POSTTEST',
-          startDate:      exp.startDate?.slice(0, 10) || '',
-          endDate:        exp.endDate?.slice(0, 10)   || '',
+          startDate:      toDatetimeLocal(exp.startDate),
+          endDate:        toDatetimeLocal(exp.endDate),
           consentText:    exp.consentText    || '',
           debriefingText: exp.debriefingText || '',
         })
@@ -167,12 +179,14 @@ export default function ExperimentWizard() {
   }
 
   const validateBasic = () => {
-    if (!basic.title.trim()) {
-      setFormError('El título del experimento es obligatorio')
+    const titleError = isRequired(basic.title, 'El título del experimento')
+    if (titleError) {
+      setFormError(titleError)
       return false
     }
-    if (basic.startDate && basic.endDate && basic.endDate <= basic.startDate) {
-      setDateError('La fecha de fin debe ser posterior a la de inicio')
+    const dateRangeError = isDateRangeValid(basic.startDate, basic.endDate)
+    if (dateRangeError) {
+      setDateError(dateRangeError)
       return false
     }
     setFormError('')
@@ -182,13 +196,12 @@ export default function ExperimentWizard() {
   const saveBasic = useCallback(async () => {
     setSaving(true)
     try {
-      const toDateTime = (d) => d ? d + 'T00:00:00' : null
       await experimentsApi.updateExperiment(id, {
         title:          basic.title,
         description:    basic.description,
         designType:     basic.design,
-        startDate:      toDateTime(basic.startDate),
-        endDate:        toDateTime(basic.endDate),
+        startDate:      toISODateTime(basic.startDate),
+        endDate:        toISODateTime(basic.endDate),
         consentText:    basic.consentText    || null,
         debriefingText: basic.debriefingText || null,
       })
@@ -202,7 +215,7 @@ export default function ExperimentWizard() {
   /* ── phase CRUD ── */
   const openPhaseModal = (editing = null) => {
     setPhaseForm(editing
-      ? { name: editing.name, startDate: editing.startDate?.slice(0,10) || '', endDate: editing.endDate?.slice(0,10) || '', description: editing.description || '' }
+      ? { name: editing.name, startDate: toDatetimeLocal(editing.startDate), endDate: toDatetimeLocal(editing.endDate), description: editing.description || '' }
       : { name: '', startDate: '', endDate: '', description: '' }
     )
     setModalError('')
@@ -210,15 +223,14 @@ export default function ExperimentWizard() {
   }
 
   const confirmPhase = async () => {
-    if (!phaseForm.name.trim()) { setModalError('El nombre es obligatorio'); return }
-    if (phaseForm.startDate && phaseForm.endDate && phaseForm.endDate <= phaseForm.startDate) {
-      setModalError('La fecha de fin debe ser posterior a la de inicio')
-      return
-    }
+    const validationError = firstError(
+      isRequired(phaseForm.name, 'El nombre'),
+      isDateRangeValid(phaseForm.startDate, phaseForm.endDate),
+    )
+    if (validationError) { setModalError(validationError); return }
     setModalError(''); setSaving(true)
     try {
-      const toDateTime = (d) => d ? d + 'T00:00:00' : null
-      const data = { name: phaseForm.name.trim(), description: phaseForm.description?.trim() || null, startDate: toDateTime(phaseForm.startDate), endDate: toDateTime(phaseForm.endDate) }
+      const data = { name: phaseForm.name.trim(), description: phaseForm.description?.trim() || null, startDate: toISODateTime(phaseForm.startDate), endDate: toISODateTime(phaseForm.endDate) }
       if (phaseModal.editing) {
         const updated = await phasesApi.updatePhase(id, phaseModal.editing.id, data)
         setPhases(ps => ps.map(p => p.id === updated.id ? updated : p))
@@ -257,7 +269,8 @@ export default function ExperimentWizard() {
   }
 
   const confirmGroup = async () => {
-    if (!groupForm.name.trim()) { setModalError('El nombre es obligatorio'); return }
+    const nameError = isRequired(groupForm.name, 'El nombre')
+    if (nameError) { setModalError(nameError); return }
     setModalError(''); setSaving(true)
     try {
       const data = { name: groupForm.name.trim(), description: groupForm.description.trim(), color: groupForm.color }
@@ -289,12 +302,12 @@ export default function ExperimentWizard() {
   }
 
   const confirmQuestion = async () => {
-    if (!qForm.text.trim())  { setModalError('El texto es obligatorio'); return }
-    if (!activePhaseTab)     { setModalError('Selecciona una fase primero'); return }
-    if (qForm.type === 'MULTIPLE_CHOICE') {
-      const validOpts = qForm.options.filter(o => o.trim())
-      if (validOpts.length < 2) { setModalError('Añade al menos 2 opciones'); return }
-    }
+    const validationError = firstError(
+      isRequired(qForm.text, 'El texto'),
+      isSelected(activePhaseTab, 'Selecciona una fase primero'),
+      qForm.type === 'MULTIPLE_CHOICE' ? hasMinOptions(qForm.options) : null,
+    )
+    if (validationError) { setModalError(validationError); return }
     setModalError(''); setSaving(true)
     try {
       const payload = {
@@ -470,36 +483,28 @@ export default function ExperimentWizard() {
                 <div className={styles.formSectionTitle}>Periodo del estudio</div>
                 <div className={styles.formGrid2}>
                   <div className={styles.field}>
-                    <label className={`${styles.fieldLabel} ${styles.required}`}>Fecha de inicio</label>
+                    <label className={`${styles.fieldLabel} ${styles.required}`}>Fecha y hora de inicio</label>
                     <input
                       className={styles.fieldInput}
-                      type="date"
+                      type="datetime-local"
                       value={basic.startDate}
                       onChange={e => {
                         const val = e.target.value
                         setBasic(b => ({ ...b, startDate: val }))
-                        if (basic.endDate && val && val >= basic.endDate) {
-                          setDateError('La fecha de inicio debe ser anterior a la de fin')
-                        } else {
-                          setDateError('')
-                        }
+                        setDateError(isDateRangeValid(val, basic.endDate) || '')
                       }}
                     />
                   </div>
                   <div className={styles.field}>
-                    <label className={`${styles.fieldLabel} ${styles.required}`}>Fecha de fin estimada</label>
+                    <label className={`${styles.fieldLabel} ${styles.required}`}>Fecha y hora de fin estimada</label>
                     <input
                       className={styles.fieldInput}
-                      type="date"
+                      type="datetime-local"
                       value={basic.endDate}
                       onChange={e => {
                         const val = e.target.value
                         setBasic(b => ({ ...b, endDate: val }))
-                        if (basic.startDate && val && val <= basic.startDate) {
-                          setDateError('La fecha de fin debe ser posterior a la de inicio')
-                        } else {
-                          setDateError('')
-                        }
+                        setDateError(isDateRangeValid(basic.startDate, val) || '')
                       }}
                     />
                   </div>
@@ -693,7 +698,7 @@ export default function ExperimentWizard() {
                 </div>
                 <div className={styles.summaryRow}><span className={styles.summaryLabel}>Titulo</span><span className={styles.summaryVal}>{basic.title || '—'}</span></div>
                 <div className={styles.summaryRow}><span className={styles.summaryLabel}>Diseno</span><span className={styles.summaryVal}>{DESIGN_LABELS[basic.design] || basic.design}</span></div>
-                <div className={styles.summaryRow}><span className={styles.summaryLabel}>Periodo</span><span className={styles.summaryVal}>{basic.startDate ? `${fmtDate(basic.startDate + 'T00:00:00')} — ${fmtDate(basic.endDate + 'T00:00:00')}` : '—'}</span></div>
+                <div className={styles.summaryRow}><span className={styles.summaryLabel}>Periodo</span><span className={styles.summaryVal}>{basic.startDate ? `${fmtDate(basic.startDate)} — ${fmtDate(basic.endDate)}` : '—'}</span></div>
               </div>
 
               <div className={styles.summarySection}>
@@ -836,12 +841,12 @@ export default function ExperimentWizard() {
         </div>
         <div className={styles.formGrid2}>
           <div className={styles.field}>
-            <label className={styles.fieldLabel}>Fecha de inicio</label>
-            <input className={styles.fieldInput} type="date" value={phaseForm.startDate} onChange={e => setPhaseForm(f => ({...f, startDate: e.target.value}))} />
+            <label className={styles.fieldLabel}>Fecha y hora de inicio</label>
+            <input className={styles.fieldInput} type="datetime-local" value={phaseForm.startDate} onChange={e => setPhaseForm(f => ({...f, startDate: e.target.value}))} />
           </div>
           <div className={styles.field}>
-            <label className={styles.fieldLabel}>Fecha de fin</label>
-            <input className={styles.fieldInput} type="date" value={phaseForm.endDate} onChange={e => setPhaseForm(f => ({...f, endDate: e.target.value}))} />
+            <label className={styles.fieldLabel}>Fecha y hora de fin</label>
+            <input className={styles.fieldInput} type="datetime-local" value={phaseForm.endDate} onChange={e => setPhaseForm(f => ({...f, endDate: e.target.value}))} />
           </div>
         </div>
         <div className={styles.field}>

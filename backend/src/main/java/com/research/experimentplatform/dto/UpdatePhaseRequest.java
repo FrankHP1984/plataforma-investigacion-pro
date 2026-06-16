@@ -1,5 +1,6 @@
 package com.research.experimentplatform.dto;
 
+import com.research.experimentplatform.validation.ValidationMessages;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -7,8 +8,8 @@ import java.time.LocalDateTime;
 
 public class UpdatePhaseRequest {
 
-    @NotBlank(message = "Phase name is required")
-    @Size(max = 100, message = "Phase name must not exceed 100 characters")
+    @NotBlank(message = ValidationMessages.NOMBRE_FASE_OBLIGATORIO)
+    @Size(max = 100, message = ValidationMessages.NOMBRE_FASE_MAX_100)
     private String name;
 
     private Integer phaseOrder;

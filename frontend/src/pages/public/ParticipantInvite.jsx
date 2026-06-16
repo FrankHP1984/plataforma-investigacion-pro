@@ -4,6 +4,7 @@ import { getInvitation, acceptInvitation, declineInvitation } from '../../api/in
 import { supabase } from '../../api/client'
 import { syncUser, fetchMe } from '../../api/users'
 import { useAuthContext } from '../../context/AuthContext'
+import { isChecked, isMinLength, firstError } from '../../utils/validation'
 import styles from './ParticipantInvite.module.css'
 
 const IconCheck = () => (
@@ -89,12 +90,12 @@ export default function ParticipantInvite() {
   }, [token])
 
   const handleAccept = async () => {
-    if (!formData.consent) {
-      setError('Debes aceptar los términos para continuar')
-      return
-    }
-    if (!formData.password || formData.password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres')
+    const validationError = firstError(
+      isChecked(formData.consent, 'Debes aceptar los términos para continuar'),
+      isMinLength(formData.password, 6, 'La contraseña'),
+    )
+    if (validationError) {
+      setError(validationError)
       return
     }
 

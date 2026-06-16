@@ -22,10 +22,10 @@ import com.research.experimentplatform.repository.InvitationRepository;
 import com.research.experimentplatform.repository.ParticipantRepository;
 import com.research.experimentplatform.repository.UserRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
+import com.research.experimentplatform.validation.InvitationValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -58,7 +58,6 @@ class InvitationServiceTest {
     @Mock
     private OwnershipChecker ownershipChecker;
 
-    @InjectMocks
     private InvitationService invitationService;
 
     private User investigador;
@@ -68,6 +67,11 @@ class InvitationServiceTest {
 
     @BeforeEach
     void setUp() {
+        InvitationValidator invitationValidator = new InvitationValidator(invitationRepository);
+        invitationService = new InvitationService(invitationRepository, experimentRepository, groupRepository,
+                userRepository, participantRepository, enrollmentRepository, enrollmentService,
+                ownershipChecker, invitationValidator);
+
         investigador = new User("supa-inv-1", "investigador@test.com", UserRole.RESEARCHER);
         investigador.setId(1L);
 

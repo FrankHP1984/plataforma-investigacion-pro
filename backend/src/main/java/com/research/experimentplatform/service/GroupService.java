@@ -9,6 +9,7 @@ import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
+import com.research.experimentplatform.validation.ExperimentValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,12 +22,14 @@ public class GroupService {
     private final GroupRepository groupRepository;
     private final ExperimentRepository experimentRepository;
     private final OwnershipChecker ownershipChecker;
+    private final ExperimentValidator experimentValidator;
 
     public GroupService(GroupRepository groupRepository, ExperimentRepository experimentRepository,
-                        OwnershipChecker ownershipChecker) {
+                        OwnershipChecker ownershipChecker, ExperimentValidator experimentValidator) {
         this.groupRepository = groupRepository;
         this.experimentRepository = experimentRepository;
         this.ownershipChecker = ownershipChecker;
+        this.experimentValidator = experimentValidator;
     }
 
     @Transactional
@@ -37,6 +40,7 @@ public class GroupService {
         if (!ownershipChecker.canModify(experiment, supabaseId)) {
             throw new ForbiddenException("You do not have permission to modify this experiment");
         }
+        experimentValidator.validateStructureEditable(experiment);
 
         Group group = new Group();
         group.setName(request.getName());
@@ -56,6 +60,7 @@ public class GroupService {
         if (!ownershipChecker.canModify(group.getExperiment(), supabaseId)) {
             throw new ForbiddenException("You do not have permission to modify this experiment");
         }
+        experimentValidator.validateStructureEditable(group.getExperiment());
 
         group.setName(request.getName());
         group.setDescription(request.getDescription());
@@ -83,6 +88,7 @@ public class GroupService {
         if (!ownershipChecker.canModify(group.getExperiment(), supabaseId)) {
             throw new ForbiddenException("You do not have permission to modify this experiment");
         }
+        experimentValidator.validateStructureEditable(group.getExperiment());
         groupRepository.delete(group);
     }
 

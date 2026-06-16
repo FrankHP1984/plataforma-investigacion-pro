@@ -2,6 +2,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuthContext } from '../../context/AuthContext'
 import { useExperiments } from '../../hooks/useExperiments'
+import { isRequired, isDateRangeValid, firstError } from '../../utils/validation'
 import styles from './Dashboard.module.css'
 
 /* ─── SVG icons ─── */
@@ -103,20 +104,24 @@ function NewExperimentModal({ open, onClose, onCreate }) {
 
   const handleSubmit = async e => {
     e.preventDefault()
-    if (!form.title.trim()) { setError('El titulo es obligatorio'); return }
+    const validationError = firstError(
+      isRequired(form.title, 'El título'),
+      isDateRangeValid(form.startDate, form.endDate),
+    )
+    if (validationError) { setError(validationError); return }
     setLoading(true)
     try {
       await onCreate({
         title: form.title.trim(),
         design: form.design,
-        startDate: form.startDate ? form.startDate + 'T00:00:00' : undefined,
-        endDate:   form.endDate   ? form.endDate   + 'T00:00:00' : undefined,
+        startDate: form.startDate ? form.startDate + ':00' : undefined,
+        endDate:   form.endDate   ? form.endDate   + ':00' : undefined,
       })
       setForm({ title: '', design: 'PRETEST_POSTTEST', startDate: '', endDate: '' })
       onClose()
     } catch (error) {
       console.log('Error creando experimento:', error)
-      setError('No se pudo crear el experimento')
+      setError(error.message || 'No se pudo crear el experimento')
       setLoading(false)
     }
   }
@@ -167,20 +172,20 @@ function NewExperimentModal({ open, onClose, onCreate }) {
 
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Fecha de inicio</label>
+              <label className={styles.formLabel}>Fecha y hora de inicio</label>
               <input
                 className={styles.formInput}
-                type="date"
+                type="datetime-local"
                 name="startDate"
                 value={form.startDate}
                 onChange={handleChange}
               />
             </div>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Fecha de fin</label>
+              <label className={styles.formLabel}>Fecha y hora de fin</label>
               <input
                 className={styles.formInput}
-                type="date"
+                type="datetime-local"
                 name="endDate"
                 value={form.endDate}
                 onChange={handleChange}

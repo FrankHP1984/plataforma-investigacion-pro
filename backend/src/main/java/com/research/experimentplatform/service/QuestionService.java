@@ -6,13 +6,13 @@ import com.research.experimentplatform.dto.QuestionDTO;
 import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.model.Phase;
 import com.research.experimentplatform.model.Question;
-import com.research.experimentplatform.model.QuestionType;
 import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.repository.PhaseRepository;
 import com.research.experimentplatform.repository.QuestionRepository;
 import com.research.experimentplatform.repository.ResponseRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
+import com.research.experimentplatform.validation.QuestionValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,13 +26,16 @@ public class QuestionService {
     private final PhaseRepository phaseRepository;
     private final ResponseRepository responseRepository;
     private final OwnershipChecker ownershipChecker;
+    private final QuestionValidator questionValidator;
 
     public QuestionService(QuestionRepository questionRepository, PhaseRepository phaseRepository,
-                           ResponseRepository responseRepository, OwnershipChecker ownershipChecker) {
+                           ResponseRepository responseRepository, OwnershipChecker ownershipChecker,
+                           QuestionValidator questionValidator) {
         this.questionRepository = questionRepository;
         this.phaseRepository = phaseRepository;
         this.responseRepository = responseRepository;
         this.ownershipChecker = ownershipChecker;
+        this.questionValidator = questionValidator;
     }
 
     @Transactional
@@ -48,7 +51,8 @@ public class QuestionService {
             throw new BadRequestException("No se pueden añadir preguntas cuando el experimento ya tiene respuestas.");
         }
 
-        validateQuestionTypeConstraints(request);
+        questionValidator.validateQuestionTypeConstraints(
+                request.getType(), request.getOptions(), request.getMinValue(), request.getMaxValue());
 
         Question question = new Question();
         question.setText(request.getText());
@@ -117,19 +121,6 @@ public class QuestionService {
         }
 
         questionRepository.delete(question);
-    }
-
-    private void validateQuestionTypeConstraints(CreateQuestionRequest request) {
-        if (request.getType() == QuestionType.MULTIPLE_CHOICE) {
-            if (request.getOptions() == null || request.getOptions().size() < 2) {
-                throw new BadRequestException("MULTIPLE_CHOICE questions must have at least 2 options");
-            }
-        }
-        if (request.getType() == QuestionType.SCALE) {
-            if (request.getMinValue() == null || request.getMaxValue() == null) {
-                throw new BadRequestException("SCALE questions must define both minValue and maxValue");
-            }
-        }
     }
 
     public long countQuestionsByPhase(Long phaseId) {

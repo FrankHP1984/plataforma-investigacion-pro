@@ -1,9 +1,10 @@
 package com.research.experimentplatform.dto;
 
+import com.research.experimentplatform.validation.ValidationMessages;
 import jakarta.validation.constraints.AssertTrue;
 
 public record AcceptInvitationRequest(
-    @AssertTrue(message = "You must agree to the consent form to participate")
+    @AssertTrue(message = ValidationMessages.CONSENTIMIENTO_OBLIGATORIO)
     boolean consentAgreed,
     String firstName,
     String lastName,

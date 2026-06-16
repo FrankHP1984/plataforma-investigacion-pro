@@ -1,10 +1,11 @@
 package com.research.experimentplatform.dto;
 
+import com.research.experimentplatform.validation.ValidationMessages;
 import jakarta.validation.constraints.Size;
 
 public class UpdateParticipantRequest {
 
-    @Size(max = 500, message = "Bio must not exceed 500 characters")
+    @Size(max = 500, message = ValidationMessages.BIO_MAX_500)
     private String bio;
 
     public UpdateParticipantRequest() {

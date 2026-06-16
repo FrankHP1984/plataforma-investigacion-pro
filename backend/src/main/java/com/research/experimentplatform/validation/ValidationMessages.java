@@ -1,0 +1,164 @@
+package com.research.experimentplatform.validation;
+
+/**
+ * Mensajes de validación centralizados en español, para evitar redacciones distintas
+ * de la misma regla repartidas entre varios Services y DTOs.
+ */
+public final class ValidationMessages {
+
+    private ValidationMessages() {
+    }
+
+    // --- Fechas (genérico, reusado por Experiment y Phase) ---
+    public static final String FECHA_FIN_POSTERIOR_A_INICIO =
+            "La fecha de fin debe ser al menos 1 hora posterior a la de inicio";
+    public static final String FECHA_FIN_NO_PASADO = "La fecha de fin no puede estar en el pasado";
+    public static final String FECHA_INICIO_NO_PASADO = "La fecha de inicio no puede estar en el pasado";
+
+    // --- Experiment ---
+    public static final String EXPERIMENTO_NO_ENCONTRADO = "Experiment not found";
+    public static final String EXPERIMENTO_FECHAS_INMUTABLES_FINALIZADO = "No se pueden cambiar las fechas de un experimento finalizado";
+    public static final String EXPERIMENTO_FECHA_INICIO_INMUTABLE_ACTIVO = "No se puede cambiar la fecha de inicio de un experimento activo";
+    public static final String EXPERIMENTO_DRAFT_SOLO_ACTIVAR = "Un experimento en borrador solo puede activarse";
+    public static final String EXPERIMENTO_ACTIVE_SOLO_FINALIZAR = "Un experimento activo solo puede finalizarse";
+    public static final String EXPERIMENTO_FINALIZADO_INMUTABLE = "No se puede cambiar el estado de un experimento finalizado";
+    public static final String EXPERIMENTO_SOLO_ACTIVOS_SE_FINALIZAN = "Only active experiments can be finished";
+    public static final String EXPERIMENTO_ACTIVO_NO_SE_ELIMINA = "Cannot delete an active experiment. Finish it first.";
+    public static final String ESTRUCTURA_SOLO_EDITABLE_EN_DRAFT =
+            "La estructura del experimento (fases, grupos, tipo de diseño) solo puede modificarse mientras está en borrador";
+
+    public static String cantidadFasesTransversal(int actuales) {
+        return "Un diseño transversal (Cross-Sectional) requiere exactamente 1 fase. Actualmente tiene " + actuales + ".";
+    }
+
+    public static String cantidadFasesPretestPosttest(int actuales) {
+        return "Un diseño Pretest-Postest requiere exactamente 2 fases (pretest y postest). Actualmente tiene " + actuales + ".";
+    }
+
+    public static String cantidadFasesLongitudinal(int actuales) {
+        return "Un diseño longitudinal requiere al menos 2 fases. Actualmente tiene " + actuales + ".";
+    }
+
+    public static final String LONGITUDINAL_TODAS_LAS_FASES_CON_FECHA = "En un diseño longitudinal todas las fases deben tener fecha de inicio configurada.";
+
+    public static String cantidadFasesWithinSubjects(int actuales) {
+        return "Un diseño intra sujeto requiere al menos 2 fases (condiciones). Actualmente tiene " + actuales + ".";
+    }
+
+    public static String cantidadGruposBetweenSubjects(int actuales) {
+        return "Un diseño entre grupos requiere al menos 2 grupos. Actualmente tiene " + actuales + ".";
+    }
+
+    public static final String BETWEEN_SUBJECTS_TODOS_LOS_GRUPOS_CON_FASE = "En un diseño entre grupos cada grupo debe tener al menos una fase asignada.";
+
+    public static String faseSinPreguntas(String nombreFase) {
+        return "La fase '" + nombreFase + "' no tiene ninguna pregunta configurada. Añade al menos una antes de activar el experimento.";
+    }
+
+    public static String faseQuedaFueraDelNuevoRango(String nombreFase) {
+        return "La fase '" + nombreFase + "' quedaría fuera del nuevo rango de fechas del experimento. "
+                + "Ajusta las fechas de la fase antes de reducir el rango del experimento.";
+    }
+
+    public static String ordenCronologicoInconsistente(String nombreFase) {
+        return "El orden de las fases no coincide con sus fechas: la fase '" + nombreFase
+                + "' tiene una fecha de inicio anterior a la de una fase con orden menor.";
+    }
+
+    // --- Phase ---
+    public static String ordenFaseDuplicado(int orden) {
+        return "Ya existe una fase con el orden " + orden + " en este experimento";
+    }
+
+    public static String fasesSolapadas(String nombreFaseExistente) {
+        return "Las fechas de la fase se solapan con la fase existente '" + nombreFaseExistente + "'";
+    }
+
+    public static String faseFueraDeRangoInicio(String fechaExperimento) {
+        return "La fecha de inicio de la fase no puede ser anterior a la del experimento (" + fechaExperimento + ")";
+    }
+
+    public static String faseFueraDeRangoFin(String fechaExperimento) {
+        return "La fecha de fin de la fase no puede ser posterior a la del experimento (" + fechaExperimento + ")";
+    }
+
+    // --- Question ---
+    public static final String MULTIPLE_CHOICE_MIN_OPCIONES = "Las preguntas de opción múltiple deben tener al menos 2 opciones";
+    public static final String SCALE_REQUIERE_MIN_Y_MAX = "Las preguntas de escala deben definir un valor mínimo y máximo";
+
+    // --- Response ---
+    public static final String ENROLLMENT_NO_ACTIVO = "La inscripción no está activa";
+    public static final String PREGUNTA_NO_PERTENECE_AL_EXPERIMENTO = "La pregunta no pertenece al experimento de esta inscripción";
+    public static final String FASE_NO_HA_EMPEZADO = "Esta fase aún no ha comenzado";
+    public static final String FASE_YA_TERMINO = "Esta fase ya ha finalizado";
+    public static final String FASE_NO_PERTENECE_AL_GRUPO = "Esta fase no pertenece a tu grupo asignado";
+    public static final String RESPUESTA_YA_ENVIADA = "Esta respuesta ya fue enviada. Las respuestas no pueden modificarse.";
+    public static final String TEXTO_REQUERIDO = "Se requiere un valor de texto para esta pregunta";
+    public static final String OPCION_REQUERIDA = "Debes seleccionar una opción para esta pregunta";
+    public static final String VALOR_NUMERICO_REQUERIDO = "Se requiere un valor numérico para esta pregunta";
+    public static final String VALOR_BOOLEANO_REQUERIDO = "Se requiere un valor booleano para esta pregunta";
+
+    public static String faseAnteriorIncompleta(String nombreFaseAnterior) {
+        return "Debes completar la fase '" + nombreFaseAnterior + "' antes de acceder a esta fase.";
+    }
+
+    public static String condicionAnteriorIncompleta(String nombreCondicionAnterior) {
+        return "Debes completar '" + nombreCondicionAnterior + "' antes de acceder a esta condición.";
+    }
+
+    public static String opcionInvalida(String opcion, String opcionesValidas) {
+        return "Opción '" + opcion + "' no válida. Las opciones válidas son: " + opcionesValidas;
+    }
+
+    public static String valorPorDebajoDelMinimo(int minimo) {
+        return "El valor está por debajo del mínimo: " + minimo;
+    }
+
+    public static String valorPorEncimaDelMaximo(int maximo) {
+        return "El valor está por encima del máximo: " + maximo;
+    }
+
+    // --- Enrollment ---
+    public static String transicionEnrollmentNoPermitida(Object actual, Object nuevo) {
+        return "Transición de estado no permitida: de " + actual + " a " + nuevo;
+    }
+
+    // --- Invitation ---
+    public static final String INVITACION_YA_ACEPTADA = "Esta invitación ya ha sido aceptada";
+    public static final String INVITACION_RECHAZADA = "Esta invitación ha sido rechazada";
+    public static final String INVITACION_EXPIRADA = "Esta invitación ha expirado";
+
+    // --- DTOs (Jakarta Validation) ---
+    public static final String TITULO_OBLIGATORIO = "El título es obligatorio";
+    public static final String TITULO_MAX_255 = "El título no puede superar los 255 caracteres";
+    public static final String TITULO_ENTRE_1_Y_255 = "El título debe tener entre 1 y 255 caracteres";
+    public static final String DESCRIPCION_MAX_2000 = "La descripción no puede superar los 2000 caracteres";
+    public static final String TIPO_DISENO_OBLIGATORIO = "El tipo de diseño es obligatorio";
+    public static final String CONSENT_TEXT_MAX_5000 = "El texto de consentimiento no puede superar los 5000 caracteres";
+    public static final String DEBRIEFING_TEXT_MAX_5000 = "El texto de desengaño no puede superar los 5000 caracteres";
+
+    public static final String NOMBRE_FASE_OBLIGATORIO = "El nombre de la fase es obligatorio";
+    public static final String NOMBRE_FASE_MAX_100 = "El nombre de la fase no puede superar los 100 caracteres";
+    public static final String ORDEN_FASE_OBLIGATORIO = "El orden de la fase es obligatorio";
+    public static final String ORDEN_FASE_MINIMO_1 = "El orden de la fase debe ser al menos 1";
+
+    public static final String TEXTO_PREGUNTA_OBLIGATORIO = "El texto de la pregunta es obligatorio";
+    public static final String TEXTO_PREGUNTA_MAX_1000 = "El texto de la pregunta no puede superar los 1000 caracteres";
+    public static final String TIPO_PREGUNTA_OBLIGATORIO = "El tipo de pregunta es obligatorio";
+    public static final String ORDEN_PREGUNTA_OBLIGATORIO = "El orden de la pregunta es obligatorio";
+    public static final String ORDEN_PREGUNTA_MINIMO_1 = "El orden de la pregunta debe ser al menos 1";
+    public static final String MIN_VALUE_MENOR_QUE_MAX_VALUE = "El valor mínimo debe ser menor que el valor máximo";
+
+    public static final String NOMBRE_GRUPO_OBLIGATORIO = "El nombre del grupo es obligatorio";
+    public static final String NOMBRE_GRUPO_MAX_100 = "El nombre del grupo no puede superar los 100 caracteres";
+    public static final String DESCRIPCION_GRUPO_MAX_500 = "La descripción no puede superar los 500 caracteres";
+    public static final String COLOR_MAX_20 = "El color no puede superar los 20 caracteres";
+
+    public static final String EMAIL_OBLIGATORIO = "El correo electrónico es obligatorio";
+    public static final String EMAIL_INVALIDO = "Debe ser un correo electrónico válido";
+
+    public static final String CONSENTIMIENTO_OBLIGATORIO = "Debes aceptar el consentimiento informado para participar";
+    public static final String EXPERIMENTO_ID_OBLIGATORIO = "El identificador del experimento es obligatorio";
+    public static final String PREGUNTA_ID_OBLIGATORIO = "El identificador de la pregunta es obligatorio";
+    public static final String BIO_MAX_500 = "La biografía no puede superar los 500 caracteres";
+}

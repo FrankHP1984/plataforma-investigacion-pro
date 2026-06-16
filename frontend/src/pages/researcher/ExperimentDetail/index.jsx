@@ -93,7 +93,7 @@ function getPhaseBadge(designType, index) {
 
 function fmtDate(d) {
   if (!d) return '—'
-  return new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+  return new Date(d).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 /* ─── Helpers para Longitudinal ─── */
@@ -353,7 +353,7 @@ export default function ExperimentDetail() {
       const updated = await experimentsApi.patchExperimentStatus(id, newStatus)
       setExp(updated)
     } catch (error) {
-      alert('No se pudo cambiar el estado')
+      setLaunchError([error.message || 'No se pudo cambiar el estado.'])
     } finally {
       setStatusLoading(false)
     }
@@ -1148,8 +1148,8 @@ export default function ExperimentDetail() {
                                       try {
                                         const updated = await assignGroup(enroll.id, newGroupId)
                                         setEnrollments(prev => prev.map(en => en.id === updated.id ? updated : en))
-                                      } catch {
-                                        alert('Error al cambiar el grupo')
+                                      } catch (error) {
+                                        alert(error.message || 'Error al cambiar el grupo')
                                       }
                                     }}
                                   >
@@ -1282,11 +1282,11 @@ export default function ExperimentDetail() {
         <div className={styles.overlay} onClick={() => setLaunchError(null)}>
           <div className={styles.modal} style={{ maxWidth: 440 }} onClick={e => e.stopPropagation()}>
             <div className={styles.modalHead}>
-              <span className={styles.modalTitle}>No se puede activar el experimento</span>
+              <span className={styles.modalTitle}>No se pudo completar la acción</span>
               <button className={styles.modalClose} onClick={() => setLaunchError(null)}><IcoX /></button>
             </div>
             <p className={styles.modalSub} style={{ marginBottom: 12 }}>
-              Antes de lanzar el experimento hay que resolver lo siguiente:
+              Hay que resolver lo siguiente:
             </p>
             <ul style={{ margin: '0 0 20px 0', paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
               {launchError.map((msg, i) => (

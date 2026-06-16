@@ -16,11 +16,13 @@ import com.research.experimentplatform.repository.EnrollmentRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.ParticipantRepository;
+import com.research.experimentplatform.repository.PhaseRepository;
 import com.research.experimentplatform.repository.UserRepository;
+import com.research.experimentplatform.validation.EnrollmentValidator;
+import com.research.experimentplatform.validation.StatusTransitionValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -44,9 +46,10 @@ class EnrollmentServiceTest {
     @Mock
     private GroupRepository groupRepository;
     @Mock
+    private PhaseRepository phaseRepository;
+    @Mock
     private UserRepository userRepository;
 
-    @InjectMocks
     private EnrollmentService enrollmentService;
 
     private Participant participant;
@@ -65,6 +68,10 @@ class EnrollmentServiceTest {
         experiment.setTitle("Experimento test");
         experiment.setStatus(ExperimentStatus.ACTIVE);
         experiment.setOwner(user);
+
+        EnrollmentValidator enrollmentValidator = new EnrollmentValidator(new StatusTransitionValidator());
+        enrollmentService = new EnrollmentService(enrollmentRepository, participantRepository,
+                experimentRepository, groupRepository, phaseRepository, userRepository, enrollmentValidator);
     }
 
     // --- enrollParticipant ---

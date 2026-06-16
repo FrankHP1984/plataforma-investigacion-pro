@@ -1,6 +1,7 @@
 package com.research.experimentplatform.dto;
 
 import com.research.experimentplatform.model.QuestionType;
+import com.research.experimentplatform.validation.ValidationMessages;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -9,11 +10,11 @@ import java.util.List;
 
 public class UpdateQuestionRequest {
 
-    @NotBlank(message = "Question text is required")
-    @Size(max = 1000, message = "Question text must not exceed 1000 characters")
+    @NotBlank(message = ValidationMessages.TEXTO_PREGUNTA_OBLIGATORIO)
+    @Size(max = 1000, message = ValidationMessages.TEXTO_PREGUNTA_MAX_1000)
     private String text;
 
-    @NotNull(message = "Question type is required")
+    @NotNull(message = ValidationMessages.TIPO_PREGUNTA_OBLIGATORIO)
     private QuestionType type;
 
     private List<String> options;

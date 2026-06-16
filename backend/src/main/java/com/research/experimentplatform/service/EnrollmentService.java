@@ -21,6 +21,7 @@ import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.ParticipantRepository;
 import com.research.experimentplatform.repository.PhaseRepository;
 import com.research.experimentplatform.repository.UserRepository;
+import com.research.experimentplatform.validation.EnrollmentValidator;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,19 +30,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 
 @Service
 public class EnrollmentService {
-
-    private static final Map<EnrollmentStatus, Set<EnrollmentStatus>> VALID_TRANSITIONS = Map.of(
-            EnrollmentStatus.PENDING, Set.of(EnrollmentStatus.ACTIVE, EnrollmentStatus.WITHDRAWN),
-            EnrollmentStatus.ACTIVE, Set.of(EnrollmentStatus.COMPLETED, EnrollmentStatus.WITHDRAWN),
-            EnrollmentStatus.COMPLETED, Set.of(),
-            EnrollmentStatus.WITHDRAWN, Set.of()
-    );
 
     private final EnrollmentRepository enrollmentRepository;
     private final ParticipantRepository participantRepository;
@@ -49,19 +41,22 @@ public class EnrollmentService {
     private final GroupRepository groupRepository;
     private final PhaseRepository phaseRepository;
     private final UserRepository userRepository;
+    private final EnrollmentValidator enrollmentValidator;
 
     public EnrollmentService(EnrollmentRepository enrollmentRepository,
                              ParticipantRepository participantRepository,
                              ExperimentRepository experimentRepository,
                              GroupRepository groupRepository,
                              PhaseRepository phaseRepository,
-                             UserRepository userRepository) {
+                             UserRepository userRepository,
+                             EnrollmentValidator enrollmentValidator) {
         this.enrollmentRepository = enrollmentRepository;
         this.participantRepository = participantRepository;
         this.experimentRepository = experimentRepository;
         this.groupRepository = groupRepository;
         this.phaseRepository = phaseRepository;
         this.userRepository = userRepository;
+        this.enrollmentValidator = enrollmentValidator;
     }
 
     @Transactional
@@ -158,7 +153,7 @@ public class EnrollmentService {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found"));
 
-        validateStatusTransition(enrollment.getStatus(), newStatus);
+        enrollmentValidator.validateStatusTransition(enrollment.getStatus(), newStatus);
 
         enrollment.setStatus(newStatus);
 
@@ -175,7 +170,7 @@ public class EnrollmentService {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found"));
 
-        validateStatusTransition(enrollment.getStatus(), EnrollmentStatus.WITHDRAWN);
+        enrollmentValidator.validateStatusTransition(enrollment.getStatus(), EnrollmentStatus.WITHDRAWN);
 
         enrollment.setStatus(EnrollmentStatus.WITHDRAWN);
         enrollmentRepository.save(enrollment);
@@ -221,7 +216,7 @@ public class EnrollmentService {
             throw new ForbiddenException("You can only complete your own enrollments");
         }
 
-        validateStatusTransition(enrollment.getStatus(), EnrollmentStatus.COMPLETED);
+        enrollmentValidator.validateStatusTransition(enrollment.getStatus(), EnrollmentStatus.COMPLETED);
         enrollment.setStatus(EnrollmentStatus.COMPLETED);
         enrollment.setCompletedAt(LocalDateTime.now());
 
@@ -230,14 +225,6 @@ public class EnrollmentService {
 
     public long countActiveEnrollments(Long experimentId) {
         return enrollmentRepository.countByExperimentIdAndStatus(experimentId, EnrollmentStatus.ACTIVE);
-    }
-
-    private void validateStatusTransition(EnrollmentStatus currentStatus, EnrollmentStatus newStatus) {
-        Set<EnrollmentStatus> allowed = VALID_TRANSITIONS.get(currentStatus);
-        if (allowed == null || !allowed.contains(newStatus)) {
-            throw new BadRequestException(
-                    "Invalid status transition from " + currentStatus + " to " + newStatus);
-        }
     }
 
     public EnrollmentDTO toDTO(Enrollment enrollment) {

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import styles from '../ExperimentDetail.module.css'
+import { isRequired } from '../../../../utils/validation'
 
 const IcoX = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ width: 16, height: 16 }}>
@@ -18,7 +19,8 @@ export default function GroupModal({ open, initial, onClose, onSave }) {
 
   const handleSubmit = async e => {
     e.preventDefault()
-    if (!form.name.trim()) { setError('El nombre es obligatorio'); return }
+    const nameError = isRequired(form.name, 'El nombre')
+    if (nameError) { setError(nameError); return }
     setLoading(true); setError('')
     try { await onSave({ name: form.name.trim(), description: form.description.trim(), color: form.color }); onClose() }
     catch (err) { setError(err.message || 'Error al guardar') }

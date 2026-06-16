@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import styles from '../ExperimentDetail.module.css'
+import { isRequired, isSelected, hasMinOptions, firstError } from '../../../../utils/validation'
 
 const IcoX = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ width: 16, height: 16 }}>
@@ -45,11 +46,12 @@ export default function QuestionModal({ open, initial, phases, defaultPhaseId, o
 
   const handleSubmit = async e => {
     e.preventDefault()
-    if (!form.text.trim()) { setError('El texto es obligatorio'); return }
-    if (!form.phaseId)     { setError('Selecciona una fase'); return }
-    if (form.type === 'MULTIPLE_CHOICE' && (form.options || []).length < 2) {
-      setError('Añade al menos 2 opciones'); return
-    }
+    const validationError = firstError(
+      isRequired(form.text, 'El texto'),
+      isSelected(form.phaseId, 'Selecciona una fase'),
+      form.type === 'MULTIPLE_CHOICE' ? hasMinOptions(form.options) : null,
+    )
+    if (validationError) { setError(validationError); return }
     setLoading(true); setError('')
     try { await onSave(buildPayload()); onClose() }
     catch (err) { setError(err.message || 'Error al guardar') }

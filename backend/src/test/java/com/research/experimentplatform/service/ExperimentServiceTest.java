@@ -11,16 +11,20 @@ import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.model.UserRole;
 import com.research.experimentplatform.model.Phase;
+import com.research.experimentplatform.model.Question;
+import com.research.experimentplatform.model.QuestionType;
 import com.research.experimentplatform.repository.EnrollmentRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.PhaseRepository;
 import com.research.experimentplatform.repository.UserRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
+import com.research.experimentplatform.validation.DateRangeValidator;
+import com.research.experimentplatform.validation.ExperimentValidator;
+import com.research.experimentplatform.validation.StatusTransitionValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -50,7 +54,8 @@ class ExperimentServiceTest {
     @Mock
     private OwnershipChecker ownershipChecker;
 
-    @InjectMocks
+    // ExperimentValidator se construye real (no mockeado) para seguir verificando
+    // el comportamiento end-to-end del Service, igual que antes del refactor.
     private ExperimentService experimentService;
 
     private User investigador;
@@ -59,6 +64,15 @@ class ExperimentServiceTest {
     void setUp() {
         investigador = new User("supa-inv-1", "investigador@test.com", UserRole.RESEARCHER);
         investigador.setId(1L);
+
+        ExperimentValidator experimentValidator = new ExperimentValidator(
+                phaseRepository, groupRepository, new DateRangeValidator(), new StatusTransitionValidator());
+        experimentService = new ExperimentService(
+                experimentRepository, userRepository, enrollmentRepository, ownershipChecker, experimentValidator);
+    }
+
+    private static Question preguntaDePrueba() {
+        return new Question("¿Pregunta de prueba?", QuestionType.TEXT, null, 1);
     }
 
     // --- createExperiment ---
@@ -112,8 +126,12 @@ class ExperimentServiceTest {
         UpdateExperimentRequest request = new UpdateExperimentRequest(
                 null, null, null, null, null, ExperimentStatus.ACTIVE, null, null);
 
-        Phase fase1 = new Phase(); fase1.setId(1L); fase1.setStartDate(LocalDateTime.now().minusDays(10));
-        Phase fase2 = new Phase(); fase2.setId(2L); fase2.setStartDate(LocalDateTime.now().minusDays(5));
+        Phase fase1 = new Phase(); fase1.setId(1L); fase1.setPhaseOrder(1);
+        fase1.setStartDate(LocalDateTime.now().minusDays(10));
+        fase1.getQuestions().add(preguntaDePrueba());
+        Phase fase2 = new Phase(); fase2.setId(2L); fase2.setPhaseOrder(2);
+        fase2.setStartDate(LocalDateTime.now().minusDays(5));
+        fase2.getQuestions().add(preguntaDePrueba());
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experimento));
         when(ownershipChecker.canModify(experimento, "supa-inv-1")).thenReturn(true);

@@ -1,5 +1,6 @@
 package com.research.experimentplatform.dto;
 
+import com.research.experimentplatform.validation.ValidationMessages;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -9,12 +10,12 @@ import java.time.LocalDateTime;
 
 public class CreatePhaseRequest {
 
-    @NotBlank(message = "Phase name is required")
-    @Size(max = 100, message = "Phase name must not exceed 100 characters")
+    @NotBlank(message = ValidationMessages.NOMBRE_FASE_OBLIGATORIO)
+    @Size(max = 100, message = ValidationMessages.NOMBRE_FASE_MAX_100)
     private String name;
 
-    @NotNull(message = "Phase order is required")
-    @Min(value = 1, message = "Phase order must be at least 1")
+    @NotNull(message = ValidationMessages.ORDEN_FASE_OBLIGATORIO)
+    @Min(value = 1, message = ValidationMessages.ORDEN_FASE_MINIMO_1)
     private Integer phaseOrder;
 
     private LocalDateTime startDate;
