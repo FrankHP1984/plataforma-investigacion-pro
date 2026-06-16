@@ -36,6 +36,12 @@ public class SupabaseAuthenticationFilter extends OncePerRequestFilter {
 
     private ECPublicKey ecPublicKey;
 
+    // Evita golpear el endpoint JWKS de Supabase en cada petición cuando la clave no está
+    // disponible (p.ej. durante una caída de Supabase): solo se reintenta una vez transcurrido
+    // este margen, en vez de en cada request con token entrante.
+    private static final long RETRY_COOLDOWN_MILLIS = 60_000;
+    private volatile long nextRetryAtMillis = 0;
+
     public SupabaseAuthenticationFilter(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
@@ -45,7 +51,15 @@ public class SupabaseAuthenticationFilter extends OncePerRequestFilter {
         loadEcPublicKey();
     }
 
+    // Comprobación rápida sin bloquear: solo entra al método synchronized si realmente toca reintentar.
+    private void loadEcPublicKeyIfNeeded() {
+        if (ecPublicKey != null) return;
+        if (System.currentTimeMillis() < nextRetryAtMillis) return;
+        loadEcPublicKey();
+    }
+
     private synchronized void loadEcPublicKey() {
+        if (ecPublicKey != null) return; // ya la cargó otro hilo mientras esperábamos el lock
         try {
             URL jwksUrl = new URL(supabaseUrl + "/auth/v1/.well-known/jwks.json");
             JWKSet jwkSet = JWKSet.load(jwksUrl);
@@ -53,7 +67,9 @@ public class SupabaseAuthenticationFilter extends OncePerRequestFilter {
             ecPublicKey = ecKey.toECPublicKey();
             logger.info("Clave pública EC cargada desde JWKS: " + supabaseUrl);
         } catch (Exception e) {
-            logger.error("No se pudo cargar JWKS al iniciar: " + e.getMessage());
+            nextRetryAtMillis = System.currentTimeMillis() + RETRY_COOLDOWN_MILLIS;
+            logger.error("No se pudo cargar JWKS (próximo reintento en " + (RETRY_COOLDOWN_MILLIS / 1000)
+                    + "s): " + e.getMessage());
         }
     }
 
@@ -67,12 +83,12 @@ public class SupabaseAuthenticationFilter extends OncePerRequestFilter {
             String token = authHeader.substring(7);
 
             try {
-                // Lazy load si el init falló
+                // Lazy load si el init falló (con cooldown, ver loadEcPublicKeyIfNeeded)
+                loadEcPublicKeyIfNeeded();
                 if (ecPublicKey == null) {
-                    loadEcPublicKey();
-                }
-                if (ecPublicKey == null) {
-                    logger.error("Clave EC no disponible, rechazando token");
+                    logger.warn("Clave de verificación no disponible (servicio de autenticación "
+                            + "degradado): la petición continúa sin autenticar, sujeta a las reglas "
+                            + "de autorización por defecto");
                     filterChain.doFilter(request, response);
                     return;
                 }

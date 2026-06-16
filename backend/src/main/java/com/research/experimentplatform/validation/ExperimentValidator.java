@@ -1,13 +1,14 @@
 package com.research.experimentplatform.validation;
 
 import com.research.experimentplatform.exception.BadRequestException;
-import com.research.experimentplatform.model.DesignType;
 import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.model.Group;
 import com.research.experimentplatform.model.Phase;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.PhaseRepository;
+import com.research.experimentplatform.validation.designtype.DesignTypeRules;
+import com.research.experimentplatform.validation.designtype.DesignTypeRulesRegistry;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -29,14 +30,17 @@ public class ExperimentValidator {
     private final GroupRepository groupRepository;
     private final DateRangeValidator dateRangeValidator;
     private final StatusTransitionValidator statusTransitionValidator;
+    private final DesignTypeRulesRegistry designTypeRulesRegistry;
 
     public ExperimentValidator(PhaseRepository phaseRepository, GroupRepository groupRepository,
                                 DateRangeValidator dateRangeValidator,
-                                StatusTransitionValidator statusTransitionValidator) {
+                                StatusTransitionValidator statusTransitionValidator,
+                                DesignTypeRulesRegistry designTypeRulesRegistry) {
         this.phaseRepository = phaseRepository;
         this.groupRepository = groupRepository;
         this.dateRangeValidator = dateRangeValidator;
         this.statusTransitionValidator = statusTransitionValidator;
+        this.designTypeRulesRegistry = designTypeRulesRegistry;
     }
 
     public void validateExperimentDates(LocalDateTime startDate, LocalDateTime endDate) {
@@ -92,46 +96,15 @@ public class ExperimentValidator {
         if (experiment.getDesignType() == null) return;
 
         List<Phase> phases = phaseRepository.findByExperimentId(experiment.getId());
-        int count = phases.size();
-        DesignType type = experiment.getDesignType();
+        List<Group> groups = groupRepository.findByExperimentId(experiment.getId());
+        DesignTypeRules rules = designTypeRulesRegistry.get(experiment.getDesignType());
 
-        if (type == DesignType.CROSS_SECTIONAL) {
-            if (count != 1) {
-                throw new BadRequestException(ValidationMessages.cantidadFasesTransversal(count));
-            }
-        } else if (type == DesignType.PRETEST_POSTTEST) {
-            if (count != 2) {
-                throw new BadRequestException(ValidationMessages.cantidadFasesPretestPosttest(count));
-            }
-        } else if (type == DesignType.LONGITUDINAL) {
-            if (count < 2) {
-                throw new BadRequestException(ValidationMessages.cantidadFasesLongitudinal(count));
-            }
-            boolean allHaveDates = phases.stream().allMatch(p -> p.getStartDate() != null);
-            if (!allHaveDates) {
-                throw new BadRequestException(ValidationMessages.LONGITUDINAL_TODAS_LAS_FASES_CON_FECHA);
-            }
-        } else if (type == DesignType.WITHIN_SUBJECTS) {
-            if (count < 2) {
-                throw new BadRequestException(ValidationMessages.cantidadFasesWithinSubjects(count));
-            }
-        } else if (type == DesignType.BETWEEN_SUBJECTS) {
-            List<Group> groups = groupRepository.findByExperimentId(experiment.getId());
-            if (groups.size() < 2) {
-                throw new BadRequestException(ValidationMessages.cantidadGruposBetweenSubjects(groups.size()));
-            }
-            boolean allGroupsHavePhase = groups.stream().allMatch(g ->
-                    phases.stream().anyMatch(p -> p.getGroup() != null && p.getGroup().getId().equals(g.getId())));
-            if (!allGroupsHavePhase) {
-                throw new BadRequestException(ValidationMessages.BETWEEN_SUBJECTS_TODOS_LOS_GRUPOS_CON_FASE);
-            }
-        }
-
+        rules.validateStructureForActivation(experiment, phases, groups);
         validatePhasesHaveQuestions(phases);
         // El orden cronológico solo tiene sentido en diseños de secuencia única (una sola línea
         // temporal). En WITHIN_SUBJECTS el orden real lo da el contrabalanceo por participante, no
         // el calendario; en BETWEEN_SUBJECTS las fases de distintos grupos son pistas paralelas.
-        if (type == DesignType.LONGITUDINAL || type == DesignType.PRETEST_POSTTEST) {
+        if (rules.usesSingleTimeline()) {
             validateChronologicalOrder(phases);
         }
     }

@@ -8,8 +8,17 @@ import com.research.experimentplatform.model.Group;
 import com.research.experimentplatform.model.Phase;
 import com.research.experimentplatform.model.Question;
 import com.research.experimentplatform.model.QuestionType;
+import com.research.experimentplatform.repository.EnrollmentRepository;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.PhaseRepository;
+import com.research.experimentplatform.repository.QuestionRepository;
+import com.research.experimentplatform.repository.ResponseRepository;
+import com.research.experimentplatform.validation.designtype.BetweenSubjectsRules;
+import com.research.experimentplatform.validation.designtype.CrossSectionalRules;
+import com.research.experimentplatform.validation.designtype.DesignTypeRulesRegistry;
+import com.research.experimentplatform.validation.designtype.LongitudinalRules;
+import com.research.experimentplatform.validation.designtype.PretestPosttestRules;
+import com.research.experimentplatform.validation.designtype.WithinSubjectsRules;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,6 +39,12 @@ class ExperimentValidatorTest {
     private PhaseRepository phaseRepository;
     @Mock
     private GroupRepository groupRepository;
+    @Mock
+    private QuestionRepository questionRepository;
+    @Mock
+    private ResponseRepository responseRepository;
+    @Mock
+    private EnrollmentRepository enrollmentRepository;
 
     private ExperimentValidator experimentValidator;
 
@@ -40,8 +55,15 @@ class ExperimentValidatorTest {
     void setUp() {
         dateRangeValidator = new DateRangeValidator();
         statusTransitionValidator = new StatusTransitionValidator();
+        DesignTypeRulesRegistry registry = new DesignTypeRulesRegistry(List.of(
+                new CrossSectionalRules(),
+                new PretestPosttestRules(phaseRepository, questionRepository, responseRepository),
+                new LongitudinalRules(),
+                new WithinSubjectsRules(phaseRepository, questionRepository, responseRepository, enrollmentRepository),
+                new BetweenSubjectsRules(groupRepository)
+        ));
         experimentValidator = new ExperimentValidator(phaseRepository, groupRepository,
-                dateRangeValidator, statusTransitionValidator);
+                dateRangeValidator, statusTransitionValidator, registry);
     }
 
     private static Phase faseConPregunta(Long id, Integer orden, LocalDateTime startDate) {

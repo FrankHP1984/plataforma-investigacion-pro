@@ -17,9 +17,17 @@ import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.ParticipantRepository;
 import com.research.experimentplatform.repository.PhaseRepository;
+import com.research.experimentplatform.repository.QuestionRepository;
+import com.research.experimentplatform.repository.ResponseRepository;
 import com.research.experimentplatform.repository.UserRepository;
 import com.research.experimentplatform.validation.EnrollmentValidator;
 import com.research.experimentplatform.validation.StatusTransitionValidator;
+import com.research.experimentplatform.validation.designtype.BetweenSubjectsRules;
+import com.research.experimentplatform.validation.designtype.CrossSectionalRules;
+import com.research.experimentplatform.validation.designtype.DesignTypeRulesRegistry;
+import com.research.experimentplatform.validation.designtype.LongitudinalRules;
+import com.research.experimentplatform.validation.designtype.PretestPosttestRules;
+import com.research.experimentplatform.validation.designtype.WithinSubjectsRules;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -48,6 +56,10 @@ class EnrollmentServiceTest {
     @Mock
     private PhaseRepository phaseRepository;
     @Mock
+    private QuestionRepository questionRepository;
+    @Mock
+    private ResponseRepository responseRepository;
+    @Mock
     private UserRepository userRepository;
 
     private EnrollmentService enrollmentService;
@@ -70,8 +82,15 @@ class EnrollmentServiceTest {
         experiment.setOwner(user);
 
         EnrollmentValidator enrollmentValidator = new EnrollmentValidator(new StatusTransitionValidator());
+        DesignTypeRulesRegistry registry = new DesignTypeRulesRegistry(java.util.List.of(
+                new CrossSectionalRules(),
+                new PretestPosttestRules(phaseRepository, questionRepository, responseRepository),
+                new LongitudinalRules(),
+                new WithinSubjectsRules(phaseRepository, questionRepository, responseRepository, enrollmentRepository),
+                new BetweenSubjectsRules(groupRepository)
+        ));
         enrollmentService = new EnrollmentService(enrollmentRepository, participantRepository,
-                experimentRepository, groupRepository, phaseRepository, userRepository, enrollmentValidator);
+                experimentRepository, groupRepository, userRepository, enrollmentValidator, registry);
     }
 
     // --- enrollParticipant ---

@@ -11,9 +11,17 @@ import com.research.experimentplatform.model.Phase;
 import com.research.experimentplatform.model.Question;
 import com.research.experimentplatform.model.QuestionType;
 import com.research.experimentplatform.model.Response;
+import com.research.experimentplatform.repository.EnrollmentRepository;
+import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.PhaseRepository;
 import com.research.experimentplatform.repository.QuestionRepository;
 import com.research.experimentplatform.repository.ResponseRepository;
+import com.research.experimentplatform.validation.designtype.BetweenSubjectsRules;
+import com.research.experimentplatform.validation.designtype.CrossSectionalRules;
+import com.research.experimentplatform.validation.designtype.DesignTypeRulesRegistry;
+import com.research.experimentplatform.validation.designtype.LongitudinalRules;
+import com.research.experimentplatform.validation.designtype.PretestPosttestRules;
+import com.research.experimentplatform.validation.designtype.WithinSubjectsRules;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,12 +45,29 @@ class ResponseValidatorTest {
     private QuestionRepository questionRepository;
     @Mock
     private ResponseRepository responseRepository;
+    @Mock
+    private EnrollmentRepository enrollmentRepository;
+    @Mock
+    private GroupRepository groupRepository;
 
     private ResponseValidator responseValidator;
 
     @BeforeEach
     void setUp() {
-        responseValidator = new ResponseValidator(phaseRepository, questionRepository, responseRepository);
+        DesignTypeRulesRegistry registry = new DesignTypeRulesRegistry(List.of(
+                new CrossSectionalRules(),
+                new PretestPosttestRules(phaseRepository, questionRepository, responseRepository),
+                new LongitudinalRules(),
+                new WithinSubjectsRules(phaseRepository, questionRepository, responseRepository, enrollmentRepository),
+                new BetweenSubjectsRules(groupRepository)
+        ));
+        responseValidator = new ResponseValidator(responseRepository, registry);
+    }
+
+    private static Enrollment enrollmentConExperimento(Experiment experiment) {
+        Enrollment enrollment = new Enrollment();
+        enrollment.setExperiment(experiment);
+        return enrollment;
     }
 
     @Test
@@ -91,7 +116,7 @@ class ResponseValidatorTest {
     }
 
     @Test
-    void validateBetweenSubjectsGroup_faseDeOtroGrupo_lanzaBadRequest() {
+    void validateGroupAccess_faseDeOtroGrupo_lanzaBadRequest() {
         Group grupoFase = new Group(); grupoFase.setId(1L);
         Group grupoParticipante = new Group(); grupoParticipante.setId(2L);
 
@@ -102,11 +127,11 @@ class ResponseValidatorTest {
         enrollment.setGroup(grupoParticipante);
 
         assertThrows(BadRequestException.class, () ->
-                responseValidator.validateBetweenSubjectsGroup(DesignType.BETWEEN_SUBJECTS, phase, enrollment));
+                responseValidator.validateGroupAccess(DesignType.BETWEEN_SUBJECTS, phase, enrollment));
     }
 
     @Test
-    void validateBetweenSubjectsGroup_mismoGrupo_noLanza() {
+    void validateGroupAccess_mismoGrupo_noLanza() {
         Group grupo = new Group(); grupo.setId(1L);
 
         Phase phase = new Phase();
@@ -116,14 +141,15 @@ class ResponseValidatorTest {
         enrollment.setGroup(grupo);
 
         assertDoesNotThrow(() ->
-                responseValidator.validateBetweenSubjectsGroup(DesignType.BETWEEN_SUBJECTS, phase, enrollment));
+                responseValidator.validateGroupAccess(DesignType.BETWEEN_SUBJECTS, phase, enrollment));
     }
 
     @Test
-    void validatePretestPosttestSequence_faseAnteriorIncompleta_lanzaBadRequest() {
+    void validateSequence_pretestPosttest_faseAnteriorIncompleta_lanzaBadRequest() {
         Experiment experiment = new Experiment();
         experiment.setId(1L);
         experiment.setDesignType(DesignType.PRETEST_POSTTEST);
+        Enrollment enrollment = enrollmentConExperimento(experiment);
 
         Phase pretest = new Phase(); pretest.setId(1L); pretest.setName("Pretest"); pretest.setPhaseOrder(1);
         Phase posttest = new Phase(); posttest.setId(2L); posttest.setName("Posttest"); posttest.setPhaseOrder(2);
@@ -132,20 +158,37 @@ class ResponseValidatorTest {
         when(responseRepository.findByEnrollmentIdAndPhaseId(100L, 1L)).thenReturn(List.of());
 
         assertThrows(BadRequestException.class, () ->
-                responseValidator.validatePretestPosttestSequence(experiment, posttest, 100L));
+                responseValidator.validateSequence(enrollment, posttest, 100L));
     }
 
     @Test
-    void validatePretestPosttestSequence_primeraFase_noLanza() {
+    void validateSequence_pretestPosttest_primeraFase_noLanza() {
         Experiment experiment = new Experiment();
         experiment.setId(1L);
         experiment.setDesignType(DesignType.PRETEST_POSTTEST);
+        Enrollment enrollment = enrollmentConExperimento(experiment);
 
         Phase pretest = new Phase(); pretest.setId(1L); pretest.setPhaseOrder(1);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(pretest));
 
         assertDoesNotThrow(() ->
-                responseValidator.validatePretestPosttestSequence(experiment, pretest, 100L));
+                responseValidator.validateSequence(enrollment, pretest, 100L));
+    }
+
+    @Test
+    void validateSequence_withinSubjects_condicionAnteriorIncompleta_lanzaBadRequest() {
+        Experiment experiment = new Experiment();
+        experiment.setId(1L);
+        experiment.setDesignType(DesignType.WITHIN_SUBJECTS);
+        Enrollment enrollment = enrollmentConExperimento(experiment);
+        enrollment.setPhaseSequence("1,2");
+
+        Phase condicionB = new Phase(); condicionB.setId(2L); condicionB.setName("Condición B");
+        when(questionRepository.countByPhaseId(1L)).thenReturn(2L);
+        when(responseRepository.findByEnrollmentIdAndPhaseId(100L, 1L)).thenReturn(List.of());
+
+        assertThrows(BadRequestException.class, () ->
+                responseValidator.validateSequence(enrollment, condicionB, 100L));
     }
 
     @Test

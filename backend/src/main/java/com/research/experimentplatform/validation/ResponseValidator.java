@@ -5,30 +5,24 @@ import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.model.DesignType;
 import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.EnrollmentStatus;
-import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.model.Phase;
 import com.research.experimentplatform.model.Question;
 import com.research.experimentplatform.model.Response;
-import com.research.experimentplatform.repository.PhaseRepository;
-import com.research.experimentplatform.repository.QuestionRepository;
 import com.research.experimentplatform.repository.ResponseRepository;
+import com.research.experimentplatform.validation.designtype.DesignTypeRulesRegistry;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Component
 public class ResponseValidator {
 
-    private final PhaseRepository phaseRepository;
-    private final QuestionRepository questionRepository;
     private final ResponseRepository responseRepository;
+    private final DesignTypeRulesRegistry designTypeRulesRegistry;
 
-    public ResponseValidator(PhaseRepository phaseRepository, QuestionRepository questionRepository,
-                              ResponseRepository responseRepository) {
-        this.phaseRepository = phaseRepository;
-        this.questionRepository = questionRepository;
+    public ResponseValidator(ResponseRepository responseRepository, DesignTypeRulesRegistry designTypeRulesRegistry) {
         this.responseRepository = responseRepository;
+        this.designTypeRulesRegistry = designTypeRulesRegistry;
     }
 
     public void validateEnrollmentActive(EnrollmentStatus status) {
@@ -43,13 +37,10 @@ public class ResponseValidator {
         }
     }
 
-    // Date-window check only applies to time-gated designs (LONGITUDINAL, BETWEEN_SUBJECTS, CROSS_SECTIONAL).
-    // PRETEST_POSTTEST and WITHIN_SUBJECTS are sequenced by completion, not by calendar.
+    // El control de ventana de fechas, el acceso por grupo y el bloqueo secuencial dependen del
+    // DesignType: delegado en DesignTypeRulesRegistry (ver validation/designtype/).
     public void validateTimeWindow(DesignType designType, Phase phase, LocalDateTime now) {
-        boolean isTimeGated = designType == DesignType.LONGITUDINAL
-                || designType == DesignType.BETWEEN_SUBJECTS
-                || designType == DesignType.CROSS_SECTIONAL;
-        if (!isTimeGated) return;
+        if (designType == null || !designTypeRulesRegistry.get(designType).isTimeGated()) return;
 
         if (phase.getStartDate() != null && phase.getStartDate().isAfter(now)) {
             throw new BadRequestException(ValidationMessages.FASE_NO_HA_EMPEZADO);
@@ -59,75 +50,17 @@ public class ResponseValidator {
         }
     }
 
-    // En Between-Subjects la fase debe ser común (sin grupo) o del grupo del participante
-    public void validateBetweenSubjectsGroup(DesignType designType, Phase phase, Enrollment enrollment) {
-        if (designType != DesignType.BETWEEN_SUBJECTS) return;
-        if (phase.getGroup() == null) return;
-
-        Long phaseGroupId = phase.getGroup().getId();
-        Long participantGroupId = enrollment.getGroup() != null ? enrollment.getGroup().getId() : null;
-        if (!phaseGroupId.equals(participantGroupId)) {
-            throw new BadRequestException(ValidationMessages.FASE_NO_PERTENECE_AL_GRUPO);
-        }
+    public void validateGroupAccess(DesignType designType, Phase phase, Enrollment enrollment) {
+        if (designType == null) return;
+        designTypeRulesRegistry.get(designType).validateGroupAccess(phase, enrollment);
     }
 
-    // En PRETEST_POSTTEST bloqueamos una fase hasta que la anterior esté completamente respondida
-    public void validatePretestPosttestSequence(Experiment experiment, Phase phase, Long enrollmentId) {
-        if (experiment.getDesignType() != DesignType.PRETEST_POSTTEST) return;
-
-        List<Phase> fases = phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(experiment.getId());
-
-        int indiceFaseActual = -1;
-        for (int i = 0; i < fases.size(); i++) {
-            if (fases.get(i).getId().equals(phase.getId())) {
-                indiceFaseActual = i;
-                break;
-            }
-        }
-
-        if (indiceFaseActual > 0) {
-            Phase faseAnterior = fases.get(indiceFaseActual - 1);
-            long totalPreguntas = questionRepository.countByPhaseId(faseAnterior.getId());
-            long respuestasDadas = responseRepository
-                    .findByEnrollmentIdAndPhaseId(enrollmentId, faseAnterior.getId())
-                    .size();
-
-            if (respuestasDadas < totalPreguntas) {
-                throw new BadRequestException(ValidationMessages.faseAnteriorIncompleta(faseAnterior.getName()));
-            }
-        }
-    }
-
-    // En WITHIN_SUBJECTS bloqueamos cada condición hasta que la anterior esté completamente respondida
-    public void validateWithinSubjectsSequence(Enrollment enrollment, Phase phase, Long enrollmentId) {
-        if (enrollment.getExperiment().getDesignType() != DesignType.WITHIN_SUBJECTS) return;
-
-        String secuencia = enrollment.getPhaseSequence();
-        if (secuencia == null || secuencia.isBlank()) return;
-
-        String[] partes = secuencia.split(",");
-
-        int posicionActual = -1;
-        for (int i = 0; i < partes.length; i++) {
-            if (partes[i].trim().equals(String.valueOf(phase.getId()))) {
-                posicionActual = i;
-                break;
-            }
-        }
-
-        if (posicionActual > 0) {
-            Long idFaseAnterior = Long.parseLong(partes[posicionActual - 1].trim());
-            long totalPreguntas = questionRepository.countByPhaseId(idFaseAnterior);
-            long respuestasDadas = responseRepository
-                    .findByEnrollmentIdAndPhaseId(enrollmentId, idFaseAnterior)
-                    .size();
-
-            if (respuestasDadas < totalPreguntas) {
-                Phase faseAnterior = phaseRepository.findById(idFaseAnterior).orElse(null);
-                String nombreAnterior = faseAnterior != null ? faseAnterior.getName() : "la condición anterior";
-                throw new BadRequestException(ValidationMessages.condicionAnteriorIncompleta(nombreAnterior));
-            }
-        }
+    // Bloqueo secuencial: no se puede acceder a una fase sin haber completado la anterior
+    // (PRETEST_POSTTEST por orden de fases, WITHIN_SUBJECTS por la secuencia contrabalanceada).
+    public void validateSequence(Enrollment enrollment, Phase phase, Long enrollmentId) {
+        DesignType designType = enrollment.getExperiment().getDesignType();
+        if (designType == null) return;
+        designTypeRulesRegistry.get(designType).validateSequence(enrollment, phase, enrollmentId);
     }
 
     // Las respuestas son inmutables: si ya existe rechazamos

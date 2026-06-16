@@ -1,0 +1,91 @@
+// Consolida los 5 banners explicativos (uno por DesignType) que antes vivían repetidos casi
+// idénticos dentro de ExperimentDetail/index.jsx — solo cambiaban colores y texto.
+const BANNER_CONTENT = {
+  PRETEST_POSTTEST: {
+    accent: '#00D4AA', titleColor: '#00D4AA', tipColor: '#00D4AA99',
+    title: 'Diseño Pretest–Postest',
+    intro: <>En este diseño los <strong>mismos participantes</strong> son medidos en dos momentos: antes y después de una intervención.
+      El objetivo es detectar el cambio producido por dicha intervención comparando ambas mediciones.</>,
+    items: [
+      <><strong>2 fases obligatorias.</strong> La primera se etiqueta automáticamente como <em>Pretest</em> y la segunda como <em>Postest</em>. El orden de creación importa.</>,
+      <>Cada fase debe tener sus propias <strong>preguntas</strong>. Pueden ser iguales en ambas fases (para comparar directamente) o distintas según tu hipótesis.</>,
+      <>La <strong>intervención</strong> ocurre fuera de la plataforma, entre las dos fases. La plataforma no la gestiona, solo recoge las mediciones antes y después.</>,
+    ],
+    tip: 'Consejo: activa el experimento cuando todos los participantes estén inscritos y hayas verificado que el Pretest está bien configurado antes de lanzarlo.',
+  },
+  BETWEEN_SUBJECTS: {
+    accent: '#6C4DE6', titleColor: '#A78BF9', tipColor: '#A78BF999',
+    title: 'Diseño Entre grupos (Between-Subjects)',
+    intro: <>Diferentes grupos de participantes reciben diferentes condiciones experimentales. Ningún participante está en más de un grupo,
+      por lo que no hay efecto de aprendizaje o contaminación entre condiciones.</>,
+    items: [
+      <><strong>Al menos 2 grupos</strong> (ej. "Control" y "Experimental"). Créalos primero en la pestaña <strong>Grupos</strong> antes de invitar participantes.</>,
+      <><strong>Al menos una fase</strong> con sus preguntas. Puedes asignar cada fase a un grupo concreto (solo la ve ese grupo) o dejarla como común (la ven todos).</>,
+      <>Los participantes se asignan a un grupo al aceptar la invitación. Una vez asignados, <strong>solo responden las fases de su grupo</strong> más las fases comunes.</>,
+    ],
+    tip: 'Consejo: crea los grupos con nombres claros que identifiquen la condición (ej. "Grupo A — sin instrucciones", "Grupo B — con instrucciones") para facilitar el análisis posterior.',
+  },
+  CROSS_SECTIONAL: {
+    accent: '#FB923C', titleColor: '#FB923C', tipColor: '#FB923C99',
+    title: 'Diseño Transversal (Cross-Sectional)',
+    intro: <>Todos los participantes son medidos en un <strong>único momento</strong>, sin seguimiento temporal ni condiciones distintas por grupo.
+      Es el diseño más sencillo: ideal para encuestas, cuestionarios de perfil o estudios de prevalencia.</>,
+    items: [
+      <><strong>Una sola fase</strong> con todas las preguntas del estudio. Técnicamente puedes crear más de una fase, pero este diseño no implica seguimiento temporal.</>,
+      <>No es necesario configurar grupos ni fechas. Todos los participantes ven exactamente el mismo cuestionario.</>,
+      <>En cuanto un participante responde <strong>todas las preguntas</strong>, su inscripción pasa automáticamente a <em>Completada</em>. No puede modificar sus respuestas después.</>,
+    ],
+    tip: 'Consejo: revisa el orden de las preguntas antes de activar el experimento, ya que los participantes no podrán volver atrás una vez completada la sesión.',
+  },
+  LONGITUDINAL: {
+    accent: '#60A5FA', titleColor: '#60A5FA', tipColor: '#60A5FA99',
+    title: 'Diseño Longitudinal',
+    intro: <>Los <strong>mismos participantes</strong> son seguidos a lo largo del tiempo y medidos en múltiples momentos (T1, T2, T3…).
+      Permite estudiar cómo evolucionan las variables de interés a lo largo de semanas, meses o años.</>,
+    items: [
+      <><strong>Al menos 2 fases</strong>, cada una representando un punto temporal (ej. T1 = semana 0, T2 = semana 4, T3 = semana 8).</>,
+      <>Cada fase debe tener <strong>fecha de inicio y fecha de cierre</strong>. Los participantes solo pueden responder esa fase dentro de esa ventana de tiempo.</>,
+      <>El badge de estado de cada fase (<em>Próxima / Ventana abierta / Cerrada</em>) se actualiza automáticamente en función de la fecha actual.</>,
+      <>Si una fase no tiene fechas configuradas, <strong>no se controla la ventana</strong> y los participantes podrían responderla en cualquier momento.</>,
+    ],
+    tip: 'Consejo: planifica las fechas con margen suficiente para que todos los participantes puedan responder dentro de cada ventana, especialmente en estudios con alta carga de seguimiento.',
+  },
+  WITHIN_SUBJECTS: {
+    accent: '#F472B6', titleColor: '#EC4899', tipColor: '#EC489999',
+    title: 'Diseño Intra-sujeto (Within-Subjects)',
+    intro: <>Los <strong>mismos participantes</strong> pasan por <strong>todas las condiciones</strong> experimentales, cada una representada por una fase.
+      Al exponer a todos al mismo conjunto de condiciones se eliminan las diferencias individuales como variable de confusión.</>,
+    items: [
+      <><strong>Al menos 2 fases</strong>, una por condición experimental (ej. "Condición A — con música", "Condición B — en silencio").</>,
+      <>No necesitas crear grupos. El sistema asigna automáticamente a cada participante una <strong>secuencia rotada</strong> de condiciones al inscribirse (contrabalanceo).</>,
+      <>El contrabalanceo sigue un esquema de rotación: participante 1 → A-B-C, participante 2 → B-C-A, participante 3 → C-A-B, etc. Esto neutraliza el <em>efecto de orden</em>.</>,
+      <>Puedes consultar la secuencia asignada a cada participante en la pestaña <strong>Participantes</strong>.</>,
+    ],
+    tip: 'Consejo: asegúrate de que haya suficiente tiempo o separación entre condiciones para evitar el efecto de arrastre (carry-over effect), especialmente si las condiciones implican aprendizaje o fatiga.',
+  },
+}
+
+export default function DesignTypeBanner({ designType }) {
+  const content = BANNER_CONTENT[designType]
+  if (!content) return null
+
+  return (
+    <div style={{ marginBottom: 20, padding: '16px 20px', background: content.accent + '10', borderRadius: 10, border: `1px solid ${content.accent}33` }}>
+      <div style={{ fontWeight: 600, fontSize: 13, color: content.titleColor, marginBottom: 8 }}>
+        {content.title}
+      </div>
+      <div style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.6 }}>
+        {content.intro}
+      </div>
+      <div style={{ marginTop: 10, fontSize: 13, color: 'var(--muted)', lineHeight: 1.7 }}>
+        <strong style={{ color: 'var(--fg)' }}>Qué necesitas configurar:</strong>
+        <ul style={{ margin: '4px 0 0 0', paddingLeft: 20 }}>
+          {content.items.map((item, i) => <li key={i}>{item}</li>)}
+        </ul>
+      </div>
+      <div style={{ marginTop: 10, fontSize: 12, color: content.tipColor }}>
+        {content.tip}
+      </div>
+    </div>
+  )
+}

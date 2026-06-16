@@ -3,14 +3,12 @@ package com.research.experimentplatform.service;
 import com.research.experimentplatform.dto.EnrollParticipantRequest;
 import com.research.experimentplatform.dto.EnrollmentDTO;
 import com.research.experimentplatform.exception.ForbiddenException;
-import com.research.experimentplatform.model.DesignType;
 import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.EnrollmentStatus;
 import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.model.Group;
 import com.research.experimentplatform.model.Participant;
-import com.research.experimentplatform.model.Phase;
 import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.exception.ConflictException;
@@ -19,9 +17,9 @@ import com.research.experimentplatform.repository.EnrollmentRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.ParticipantRepository;
-import com.research.experimentplatform.repository.PhaseRepository;
 import com.research.experimentplatform.repository.UserRepository;
 import com.research.experimentplatform.validation.EnrollmentValidator;
+import com.research.experimentplatform.validation.designtype.DesignTypeRulesRegistry;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,8 +27,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Random;
 
 @Service
 public class EnrollmentService {
@@ -39,24 +35,24 @@ public class EnrollmentService {
     private final ParticipantRepository participantRepository;
     private final ExperimentRepository experimentRepository;
     private final GroupRepository groupRepository;
-    private final PhaseRepository phaseRepository;
     private final UserRepository userRepository;
     private final EnrollmentValidator enrollmentValidator;
+    private final DesignTypeRulesRegistry designTypeRulesRegistry;
 
     public EnrollmentService(EnrollmentRepository enrollmentRepository,
                              ParticipantRepository participantRepository,
                              ExperimentRepository experimentRepository,
                              GroupRepository groupRepository,
-                             PhaseRepository phaseRepository,
                              UserRepository userRepository,
-                             EnrollmentValidator enrollmentValidator) {
+                             EnrollmentValidator enrollmentValidator,
+                             DesignTypeRulesRegistry designTypeRulesRegistry) {
         this.enrollmentRepository = enrollmentRepository;
         this.participantRepository = participantRepository;
         this.experimentRepository = experimentRepository;
         this.groupRepository = groupRepository;
-        this.phaseRepository = phaseRepository;
         this.userRepository = userRepository;
         this.enrollmentValidator = enrollmentValidator;
+        this.designTypeRulesRegistry = designTypeRulesRegistry;
     }
 
     @Transactional
@@ -89,30 +85,12 @@ public class EnrollmentService {
                 throw new BadRequestException("Group does not belong to this experiment");
             }
             enrollment.setGroup(group);
-
-        } else if (experiment.getDesignType() == DesignType.BETWEEN_SUBJECTS) {
-            List<Group> grupos = groupRepository.findByExperimentId(experiment.getId());
-            if (!grupos.isEmpty()) {
-                int indiceAleatorio = new Random().nextInt(grupos.size());
-                enrollment.setGroup(grupos.get(indiceAleatorio));
-            }
         }
 
-        if (experiment.getDesignType() == DesignType.WITHIN_SUBJECTS) {
-            List<Phase> fases = phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(experiment.getId());
-            if (!fases.isEmpty()) {
-                int numInscritos = enrollmentRepository.findByExperimentId(experiment.getId()).size();
-                int total = fases.size();
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < total; i++) {
-                    int indice = (i + numInscritos) % total;
-                    if (i > 0) {
-                        sb.append(",");
-                    }
-                    sb.append(fases.get(indice).getId());
-                }
-                enrollment.setPhaseSequence(sb.toString());
-            }
+        // Efectos específicos del diseño al inscribirse (auto-asignación de grupo en
+        // BETWEEN_SUBJECTS, generación de secuencia contrabalanceada en WITHIN_SUBJECTS).
+        if (experiment.getDesignType() != null) {
+            designTypeRulesRegistry.get(experiment.getDesignType()).onParticipantEnrolled(enrollment);
         }
 
         try {

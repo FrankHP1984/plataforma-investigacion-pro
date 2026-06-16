@@ -61,9 +61,8 @@ public class ResponseService {
         DesignType designType = enrollment.getExperiment().getDesignType();
 
         responseValidator.validateTimeWindow(designType, phase, now);
-        responseValidator.validateBetweenSubjectsGroup(designType, phase, enrollment);
-        responseValidator.validatePretestPosttestSequence(enrollment.getExperiment(), phase, enrollmentId);
-        responseValidator.validateWithinSubjectsSequence(enrollment, phase, enrollmentId);
+        responseValidator.validateGroupAccess(designType, phase, enrollment);
+        responseValidator.validateSequence(enrollment, phase, enrollmentId);
         responseValidator.validateResponseNotDuplicate(enrollmentId, request.getQuestionId());
 
         Response response = new Response(enrollment, question);

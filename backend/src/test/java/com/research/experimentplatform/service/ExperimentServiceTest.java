@@ -17,11 +17,19 @@ import com.research.experimentplatform.repository.EnrollmentRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.PhaseRepository;
+import com.research.experimentplatform.repository.QuestionRepository;
+import com.research.experimentplatform.repository.ResponseRepository;
 import com.research.experimentplatform.repository.UserRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
 import com.research.experimentplatform.validation.DateRangeValidator;
 import com.research.experimentplatform.validation.ExperimentValidator;
 import com.research.experimentplatform.validation.StatusTransitionValidator;
+import com.research.experimentplatform.validation.designtype.BetweenSubjectsRules;
+import com.research.experimentplatform.validation.designtype.CrossSectionalRules;
+import com.research.experimentplatform.validation.designtype.DesignTypeRulesRegistry;
+import com.research.experimentplatform.validation.designtype.LongitudinalRules;
+import com.research.experimentplatform.validation.designtype.PretestPosttestRules;
+import com.research.experimentplatform.validation.designtype.WithinSubjectsRules;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -52,6 +60,10 @@ class ExperimentServiceTest {
     @Mock
     private EnrollmentRepository enrollmentRepository;
     @Mock
+    private QuestionRepository questionRepository;
+    @Mock
+    private ResponseRepository responseRepository;
+    @Mock
     private OwnershipChecker ownershipChecker;
 
     // ExperimentValidator se construye real (no mockeado) para seguir verificando
@@ -65,8 +77,15 @@ class ExperimentServiceTest {
         investigador = new User("supa-inv-1", "investigador@test.com", UserRole.RESEARCHER);
         investigador.setId(1L);
 
+        DesignTypeRulesRegistry registry = new DesignTypeRulesRegistry(List.of(
+                new CrossSectionalRules(),
+                new PretestPosttestRules(phaseRepository, questionRepository, responseRepository),
+                new LongitudinalRules(),
+                new WithinSubjectsRules(phaseRepository, questionRepository, responseRepository, enrollmentRepository),
+                new BetweenSubjectsRules(groupRepository)
+        ));
         ExperimentValidator experimentValidator = new ExperimentValidator(
-                phaseRepository, groupRepository, new DateRangeValidator(), new StatusTransitionValidator());
+                phaseRepository, groupRepository, new DateRangeValidator(), new StatusTransitionValidator(), registry);
         experimentService = new ExperimentService(
                 experimentRepository, userRepository, enrollmentRepository, ownershipChecker, experimentValidator);
     }
