@@ -166,7 +166,7 @@ export default function ResponsesAnalytics() {
         setQuestionMap(mapaPreguntas)
 
       } catch (err) {
-        console.log('Error cargando analytics:', err)
+        console.error('Error cargando analytics:', err)
         setError('No se pudo cargar el análisis')
       } finally {
         setLoading(false)
@@ -387,7 +387,7 @@ export default function ResponsesAnalytics() {
                           <span className={styles.textRespName}>{r.participantName}</span>
                           <span className={styles.textRespGroup}>{r.groupName}</span>
                         </div>
-                        <div className={styles.textRespBody}>"{r.value}"</div>
+                        <div className={styles.textRespBody}>{'"'}{r.value}{'"'}</div>
                       </div>
                     ))}
                   </div>

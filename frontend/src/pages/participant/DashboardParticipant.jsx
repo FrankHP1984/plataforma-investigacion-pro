@@ -1,7 +1,6 @@
 ﻿import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Sidebar from '../../components/layout/Sidebar'
-import { useAuthContext } from '../../context/AuthContext'
 import { getMyEnrollments } from '../../api/enrollments'
 import { getEnrollmentResponses } from '../../api/responses'
 import styles from './DashboardParticipant.module.css'
@@ -28,9 +27,7 @@ const IconActivity = () => (
 
 export default function DashboardParticipant() {
   const navigate = useNavigate()
-  const { user } = useAuthContext()
   const [loading, setLoading] = useState(true)
-  const [enrollments, setEnrollments] = useState([])
   const [enrichedEnrollments, setEnrichedEnrollments] = useState([])
 
   useEffect(() => {
@@ -39,7 +36,6 @@ export default function DashboardParticipant() {
         setLoading(true)
         const enrollmentsData = await getMyEnrollments()
         const enrollmentsList = enrollmentsData.content || enrollmentsData
-        setEnrollments(enrollmentsList)
 
         // Enriquecer con respuestas
         const enriched = await Promise.all(
@@ -70,10 +66,6 @@ export default function DashboardParticipant() {
     if (hour < 12) return 'Buenos días'
     if (hour < 20) return 'Buenas tardes'
     return 'Buenas noches'
-  }
-
-  const getUserName = () => {
-    return user?.firstName || 'Participante'
   }
 
   const getStatusClass = (status) => {

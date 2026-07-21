@@ -19,7 +19,7 @@ const BANNER_CONTENT = {
     intro: <>Diferentes grupos de participantes reciben diferentes condiciones experimentales. Ningún participante está en más de un grupo,
       por lo que no hay efecto de aprendizaje o contaminación entre condiciones.</>,
     items: [
-      <><strong>Al menos 2 grupos</strong> (ej. "Control" y "Experimental"). Créalos primero en la pestaña <strong>Grupos</strong> antes de invitar participantes.</>,
+      <><strong>Al menos 2 grupos</strong> (ej. {'"'}Control{'"'} y {'"'}Experimental{'"'}). Créalos primero en la pestaña <strong>Grupos</strong> antes de invitar participantes.</>,
       <><strong>Al menos una fase</strong> con sus preguntas. Puedes asignar cada fase a un grupo concreto (solo la ve ese grupo) o dejarla como común (la ven todos).</>,
       <>Los participantes se asignan a un grupo al aceptar la invitación. Una vez asignados, <strong>solo responden las fases de su grupo</strong> más las fases comunes.</>,
     ],
@@ -56,7 +56,7 @@ const BANNER_CONTENT = {
     intro: <>Los <strong>mismos participantes</strong> pasan por <strong>todas las condiciones</strong> experimentales, cada una representada por una fase.
       Al exponer a todos al mismo conjunto de condiciones se eliminan las diferencias individuales como variable de confusión.</>,
     items: [
-      <><strong>Al menos 2 fases</strong>, una por condición experimental (ej. "Condición A — con música", "Condición B — en silencio").</>,
+      <><strong>Al menos 2 fases</strong>, una por condición experimental (ej. {'"'}Condición A — con música{'"'}, {'"'}Condición B — en silencio{'"'}).</>,
       <>No necesitas crear grupos. El sistema asigna automáticamente a cada participante una <strong>secuencia rotada</strong> de condiciones al inscribirse (contrabalanceo).</>,
       <>El contrabalanceo sigue un esquema de rotación: participante 1 → A-B-C, participante 2 → B-C-A, participante 3 → C-A-B, etc. Esto neutraliza el <em>efecto de orden</em>.</>,
       <>Puedes consultar la secuencia asignada a cada participante en la pestaña <strong>Participantes</strong>.</>,

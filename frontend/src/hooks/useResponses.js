@@ -7,7 +7,7 @@ export function useExperimentResponses(experimentId) {
   const [error, setError]         = useState(null)
 
   const fetch = useCallback(async () => {
-    if (\!experimentId) return
+    if (!experimentId) return
     setLoading(true)
     try {
       const data = await responsesApi.getExperimentResponses(experimentId)
@@ -30,7 +30,7 @@ export function useParticipantResponses(enrollmentId) {
   const [error, setError]         = useState(null)
 
   const fetch = useCallback(async () => {
-    if (\!enrollmentId) return
+    if (!enrollmentId) return
     setLoading(true)
     try {
       const data = await responsesApi.getParticipantResponses(enrollmentId)

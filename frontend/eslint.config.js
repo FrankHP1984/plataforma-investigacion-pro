@@ -1,4 +1,5 @@
 import js from '@eslint/js'
+import globals from 'globals'
 import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
@@ -8,6 +9,14 @@ export default [
     ignores: ['dist', 'node_modules']
   },
   js.configs.recommended,
+  {
+    files: ['vite.config.js'],
+    languageOptions: {
+      globals: {
+        ...globals.node
+      }
+    }
+  },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
@@ -19,10 +28,7 @@ export default [
         }
       },
       globals: {
-        window: 'readonly',
-        document: 'readonly',
-        navigator: 'readonly',
-        console: 'readonly',
+        ...globals.browser,
         process: 'readonly'
       }
     },
@@ -39,7 +45,12 @@ export default [
         'warn',
         { allowConstantExport: true }
       ],
-      'react/prop-types': 'off'
+      'react/prop-types': 'off',
+      'no-unused-vars': ['error', {
+        varsIgnorePattern: '^_',
+        argsIgnorePattern: '^_',
+        caughtErrorsIgnorePattern: '^_'
+      }]
     },
     settings: {
       react: {

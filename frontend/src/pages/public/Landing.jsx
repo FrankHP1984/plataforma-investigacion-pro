@@ -30,6 +30,7 @@ function AuthModal({ isOpen, initialTab, onClose }) {
   const { login, register, loading, error, clearError } = useAuth()
 
   useEffect(() => { setTab(initialTab) }, [initialTab])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (!isOpen) { clearError(); setEmail(''); setPassword(''); setName(''); setInstitution('') } }, [isOpen])
 
   if (!isOpen) return null

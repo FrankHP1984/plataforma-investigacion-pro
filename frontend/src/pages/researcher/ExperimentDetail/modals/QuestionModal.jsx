@@ -8,16 +8,19 @@ const IcoX = () => (
   </svg>
 )
 
+function makeDefaultForm(phaseId) {
+  return { text: '', type: 'TEXT', required: true, phaseId: phaseId || '', minValue: 1, maxValue: 10, options: [] }
+}
+
 export default function QuestionModal({ open, initial, phases, defaultPhaseId, onClose, onSave }) {
-  const defaultForm = { text: '', type: 'TEXT', required: true, phaseId: defaultPhaseId || '', minValue: 1, maxValue: 10, options: [] }
-  const [form, setForm] = useState({ ...defaultForm, ...initial })
+  const [form, setForm] = useState(() => ({ ...makeDefaultForm(defaultPhaseId), ...initial }))
   const [optionInput, setOptionInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (open) {
-      setForm({ ...defaultForm, ...initial })
+      setForm({ ...makeDefaultForm(defaultPhaseId), ...initial })
       setOptionInput('')
       setError('')
     }

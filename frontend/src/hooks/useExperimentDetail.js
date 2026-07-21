@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import * as experimentsApi from '../api/experiments'
 import * as phasesApi      from '../api/phases'
@@ -53,7 +53,7 @@ export function useExperimentDetail(id) {
         setInvitations(invData || [])
         if (phasesData.length > 0) setActivePhaseQ(phasesData[0].id)
       } catch (error) {
-        console.log('Error:', error)
+        console.error('Error:', error)
         setError('Error cargando datos del experimento')
       } finally {
         setLoading(false)
@@ -63,21 +63,20 @@ export function useExperimentDetail(id) {
   }, [id])
 
   /* ─── Load questions for a phase ─── */
-  const loadQuestions = async (phaseId) => {
-    if (questions[phaseId]) return
+  const loadQuestions = useCallback(async (phaseId) => {
     try {
       const data = await questionsApi.getQuestions(phaseId)
       setQuestions(q => ({ ...q, [phaseId]: data }))
     } catch (error) {
       console.error('Error:', error)
     }
-  }
+  }, [])
 
   useEffect(() => {
-    if (activeTab === 'questions' && activePhaseQ) {
+    if (activeTab === 'questions' && activePhaseQ && !questions[activePhaseQ]) {
       loadQuestions(activePhaseQ)
     }
-  }, [activeTab, activePhaseQ])
+  }, [activeTab, activePhaseQ, questions, loadQuestions])
 
   /* ─── Computed ─── */
   const totalQuestions = phases.reduce((s, p) => {

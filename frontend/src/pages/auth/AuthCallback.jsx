@@ -1,5 +1,4 @@
-﻿/* eslint-disable no-undef */
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../api/client'
 import { useAuthContext } from '../../context/AuthContext'

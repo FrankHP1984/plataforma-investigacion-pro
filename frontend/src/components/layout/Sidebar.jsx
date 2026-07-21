@@ -88,7 +88,7 @@ function ResearcherNav({ experimentCount }) {
 
       <NavLink
         to="/dashboard"
-        className={({ isActive }) =>
+        className={() =>
           `${styles.navItem} ${window.location.pathname.startsWith('/experiments') ? styles.navItemActive : ''}`
         }
       >
