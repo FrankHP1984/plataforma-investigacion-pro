@@ -28,3 +28,7 @@ memoria_*.txt
 
 # Notas internas de seguimiento (no se versionan)
 DEUDA_TECNICA.md
+TECH_DEBT.md
+
+# Editor local (raiz del repo)
+.vscode/
