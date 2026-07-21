@@ -101,33 +101,44 @@ public class ExperimentService {
             throw new ForbiddenException("You do not have permission to modify this experiment");
         }
 
-        if (experiment.getStatus() == ExperimentStatus.FINISHED) {
-            if (request.startDate() != null || request.endDate() != null) {
-                throw new BadRequestException("Cannot change dates of a finished experiment");
-            }
-        }
+        validateDateChangesAllowedForStatus(experiment, request);
+        validateNewDates(experiment, request);
+        applyFieldUpdates(experiment, request);
+        applyStatusTransition(experiment, request.status());
 
+        Experiment result = experimentRepository.save(experiment);
+        return convertToDTO(result);
+    }
+
+    // Algunas fechas se congelan según el estado: un experimento FINISHED no admite cambios de
+    // fechas, y uno ACTIVE no admite mover su fecha de inicio (ya empezó). Estas guardas se
+    // comprueban antes de validar el contenido de las fechas nuevas.
+    private void validateDateChangesAllowedForStatus(Experiment experiment, UpdateExperimentRequest request) {
+        if (experiment.getStatus() == ExperimentStatus.FINISHED
+                && (request.startDate() != null || request.endDate() != null)) {
+            throw new BadRequestException("Cannot change dates of a finished experiment");
+        }
         if (experiment.getStatus() == ExperimentStatus.ACTIVE && request.startDate() != null) {
             throw new BadRequestException("Cannot change the start date of an active experiment");
         }
+    }
 
-        LocalDateTime effectiveStart;
-        if (request.startDate() != null) {
-            effectiveStart = request.startDate();
-        } else {
-            effectiveStart = experiment.getStartDate();
-        }
+    // Valida el rango resultante de fusionar las fechas entrantes con las ya guardadas (un PATCH
+    // puede traer solo una de las dos), incluyendo que las fases existentes sigan dentro del rango.
+    private void validateNewDates(Experiment experiment, UpdateExperimentRequest request) {
+        LocalDateTime effectiveStart = request.startDate() != null
+                ? request.startDate() : experiment.getStartDate();
+        LocalDateTime effectiveEnd = request.endDate() != null
+                ? request.endDate() : experiment.getEndDate();
 
-        LocalDateTime effectiveEnd;
-        if (request.endDate() != null) {
-            effectiveEnd = request.endDate();
-        } else {
-            effectiveEnd = experiment.getEndDate();
-        }
         experimentValidator.validateStartDateNotInPast(request.startDate());
         experimentValidator.validateExperimentDates(effectiveStart, effectiveEnd);
         experimentValidator.validatePhasesWithinRange(experiment.getId(), effectiveStart, effectiveEnd);
+    }
 
+    // Aplica los campos editables presentes en el request (semántica PATCH: null = no tocar).
+    // El estado se trata aparte, en applyStatusTransition, por su lógica de activación asociada.
+    private void applyFieldUpdates(Experiment experiment, UpdateExperimentRequest request) {
         if (request.title() != null) {
             experiment.setTitle(request.title());
         }
@@ -144,28 +155,35 @@ public class ExperimentService {
         if (request.endDate() != null) {
             experiment.setEndDate(request.endDate());
         }
-        if (request.status() != null) {
-            experimentValidator.validateStatusTransition(experiment.getStatus(), request.status());
-            if (request.status() == ExperimentStatus.ACTIVE) {
-                experimentValidator.validateDesignTypeForActivation(experiment);
-                List<Enrollment> pending = enrollmentRepository.findByExperimentIdAndStatus(
-                        experiment.getId(), EnrollmentStatus.PENDING);
-                for (Enrollment e : pending) {
-                    e.setStatus(EnrollmentStatus.ACTIVE);
-                }
-                enrollmentRepository.saveAll(pending);
-            }
-            experiment.setStatus(request.status());
-        }
         if (request.consentText() != null) {
             experiment.setConsentText(request.consentText());
         }
         if (request.debriefingText() != null) {
             experiment.setDebriefingText(request.debriefingText());
         }
+    }
 
-        Experiment result = experimentRepository.save(experiment);
-        return convertToDTO(result);
+    private void applyStatusTransition(Experiment experiment, ExperimentStatus newStatus) {
+        if (newStatus == null) {
+            return;
+        }
+        experimentValidator.validateStatusTransition(experiment.getStatus(), newStatus);
+        if (newStatus == ExperimentStatus.ACTIVE) {
+            experimentValidator.validateDesignTypeForActivation(experiment);
+            activatePendingEnrollments(experiment);
+        }
+        experiment.setStatus(newStatus);
+    }
+
+    // Al activar un experimento, las inscripciones que estaban a la espera (PENDING) pasan a ACTIVE
+    // en bloque para que esos participantes puedan empezar a responder.
+    private void activatePendingEnrollments(Experiment experiment) {
+        List<Enrollment> pending = enrollmentRepository.findByExperimentIdAndStatus(
+                experiment.getId(), EnrollmentStatus.PENDING);
+        for (Enrollment e : pending) {
+            e.setStatus(EnrollmentStatus.ACTIVE);
+        }
+        enrollmentRepository.saveAll(pending);
     }
 
     @Transactional
