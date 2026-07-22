@@ -258,8 +258,9 @@ export default function ParticipantInvite() {
               {error && <div className={styles.errorMessage}>{error}</div>}
               
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Nombre</label>
+                <label className={styles.formLabel} htmlFor="pi-first-name">Nombre</label>
                 <input
+                  id="pi-first-name"
                   type="text"
                   className={styles.formInput}
                   value={formData.firstName}
@@ -269,8 +270,9 @@ export default function ParticipantInvite() {
               </div>
 
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Apellidos</label>
+                <label className={styles.formLabel} htmlFor="pi-last-name">Apellidos</label>
                 <input
+                  id="pi-last-name"
                   type="text"
                   className={styles.formInput}
                   value={formData.lastName}
@@ -280,8 +282,9 @@ export default function ParticipantInvite() {
               </div>
 
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Fecha de nacimiento</label>
+                <label className={styles.formLabel} htmlFor="pi-birth-date">Fecha de nacimiento</label>
                 <input
+                  id="pi-birth-date"
                   type="date"
                   className={styles.formInput}
                   value={formData.birthDate}
@@ -290,8 +293,9 @@ export default function ParticipantInvite() {
               </div>
 
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Género</label>
+                <label className={styles.formLabel} htmlFor="pi-gender">Género</label>
                 <select
+                  id="pi-gender"
                   className={styles.formSelect}
                   value={formData.gender}
                   onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
@@ -305,8 +309,9 @@ export default function ParticipantInvite() {
               </div>
 
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Correo electrónico</label>
+                <label className={styles.formLabel} htmlFor="pi-email">Correo electrónico</label>
                 <input
+                  id="pi-email"
                   type="email"
                   className={styles.formInput}
                   value={invitation?.invitedEmail || ''}
@@ -316,8 +321,9 @@ export default function ParticipantInvite() {
               </div>
 
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Elige una contraseña</label>
+                <label className={styles.formLabel} htmlFor="pi-password">Elige una contraseña</label>
                 <input
+                  id="pi-password"
                   type="password"
                   className={styles.formInput}
                   value={formData.password}
@@ -356,11 +362,12 @@ export default function ParticipantInvite() {
               
               <div className={styles.checkbox}>
                 <input
+                  id="pi-consent"
                   type="checkbox"
                   checked={formData.consent}
                   onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
                 />
-                <label className={styles.checkboxLabel}>
+                <label className={styles.checkboxLabel} htmlFor="pi-consent">
                   He leído y acepto participar voluntariamente en este estudio. Entiendo que mis datos serán tratados de forma confidencial y anónima según la{' '}
                   <a href="/politica-privacidad" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--violet)', textDecoration: 'underline' }}>
                     política de tratamiento de datos

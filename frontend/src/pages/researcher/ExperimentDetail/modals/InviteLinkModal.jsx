@@ -59,8 +59,9 @@ export default function InviteLinkModal({ open, experimentId, onClose, onCreated
         <p className={styles.modalSub}>Introduce el correo del participante para generar su enlace de invitacion unico.</p>
         <form onSubmit={handleSend}>
           <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Correo electronico</label>
+            <label className={styles.formLabel} htmlFor="invite-email">Correo electronico</label>
             <input
+              id="invite-email"
               className={styles.formInput}
               type="email"
               value={email}

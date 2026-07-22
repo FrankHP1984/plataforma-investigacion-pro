@@ -100,20 +100,20 @@ function AuthModal({ isOpen, initialTab, onClose }) {
         {tab === 'signup' ? (
           <form onSubmit={handleSignup}>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Nombre completo</label>
-              <input className={styles.formInput} type="text" placeholder="Dra. Elena Montiel" value={name} onChange={(e) => setName(e.target.value)} required />
+              <label className={styles.formLabel} htmlFor="register-name">Nombre completo</label>
+              <input id="register-name" className={styles.formInput} type="text" placeholder="Dra. Elena Montiel" value={name} onChange={(e) => setName(e.target.value)} required />
             </div>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Email institucional</label>
-              <input className={styles.formInput} type="email" placeholder="nombre@universidad.edu" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <label className={styles.formLabel} htmlFor="register-email">Email institucional</label>
+              <input id="register-email" className={styles.formInput} type="email" placeholder="nombre@universidad.edu" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Contraseña</label>
-              <input className={styles.formInput} type="password" placeholder="Mínimo 8 caracteres" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+              <label className={styles.formLabel} htmlFor="register-password">Contraseña</label>
+              <input id="register-password" className={styles.formInput} type="password" placeholder="Mínimo 8 caracteres" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
             </div>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Institución / Universidad</label>
-              <input className={styles.formInput} type="text" placeholder="Instituto Veltris de Ciencias del Comportamiento" value={institution} onChange={(e) => setInstitution(e.target.value)} />
+              <label className={styles.formLabel} htmlFor="register-institution">Institución / Universidad</label>
+              <input id="register-institution" className={styles.formInput} type="text" placeholder="Instituto Veltris de Ciencias del Comportamiento" value={institution} onChange={(e) => setInstitution(e.target.value)} />
             </div>
             <button className={styles.btnFilled} disabled={loading}>
               {loading ? 'Creando cuenta...' : 'Crear cuenta gratuita →'}
@@ -125,12 +125,12 @@ function AuthModal({ isOpen, initialTab, onClose }) {
         ) : (
           <form onSubmit={handleLogin}>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Email</label>
-              <input className={styles.formInput} type="email" placeholder="tu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <label className={styles.formLabel} htmlFor="login-email">Email</label>
+              <input id="login-email" className={styles.formInput} type="email" placeholder="tu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Contrasena</label>
-              <input className={styles.formInput} type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <label className={styles.formLabel} htmlFor="login-password">Contrasena</label>
+              <input id="login-password" className={styles.formInput} type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </div>
             <div className={styles.forgotRow}>
               <span className={styles.linkViolet}>¿Olvidaste tu contraseña?</span>
@@ -445,11 +445,11 @@ export default function Landing() {
             </div>
             <div className={`${styles.fadeIn}`} style={{ transitionDelay: '0.2s' }}>
               <div className={styles.contactForm}>
-                <div className={styles.formGroup}><label className={styles.formLabel}>Nombre</label><input className={styles.formInput} type="text" placeholder="Tu nombre completo" /></div>
-                <div className={styles.formGroup}><label className={styles.formLabel}>Email institucional</label><input className={styles.formInput} type="email" placeholder="nombre@universidad.edu" /></div>
+                <div className={styles.formGroup}><label className={styles.formLabel} htmlFor="contact-name">Nombre</label><input id="contact-name" className={styles.formInput} type="text" placeholder="Tu nombre completo" /></div>
+                <div className={styles.formGroup}><label className={styles.formLabel} htmlFor="contact-email">Email institucional</label><input id="contact-email" className={styles.formInput} type="email" placeholder="nombre@universidad.edu" /></div>
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Sobre qué nos escribes</label>
-                  <select className={styles.formInput}>
+                  <label className={styles.formLabel} htmlFor="contact-subject">Sobre qué nos escribes</label>
+                  <select id="contact-subject" className={styles.formInput}>
                     <option value="">Selecciona un tema...</option>
                     <option>Plan institucional</option>
                     <option>Soporte técnico</option>
@@ -457,7 +457,7 @@ export default function Landing() {
                     <option>Otro</option>
                   </select>
                 </div>
-                <div className={styles.formGroup}><label className={styles.formLabel}>Mensaje</label><textarea className={`${styles.formInput} ${styles.textarea}`} placeholder="Cuéntanos tu caso de uso o pregunta..." /></div>
+                <div className={styles.formGroup}><label className={styles.formLabel} htmlFor="contact-message">Mensaje</label><textarea id="contact-message" className={`${styles.formInput} ${styles.textarea}`} placeholder="Cuéntanos tu caso de uso o pregunta..." /></div>
                 <button className={styles.btnFilled}>Enviar mensaje</button>
               </div>
             </div>

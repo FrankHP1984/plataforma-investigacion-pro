@@ -72,13 +72,13 @@ export default function QuestionModal({ open, initial, phases, defaultPhaseId, o
         <p className={styles.modalSub}>Añade una pregunta al cuestionario de una fase.</p>
         <form onSubmit={handleSubmit}>
           <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Texto de la pregunta</label>
-            <input className={styles.formInput} value={form.text} onChange={e => { setForm(f => ({...f, text: e.target.value})); setError('') }} placeholder="Ej. ¿Cuantas horas duermes de media?" autoFocus />
+            <label className={styles.formLabel} htmlFor="question-text">Texto de la pregunta</label>
+            <input id="question-text" className={styles.formInput} value={form.text} onChange={e => { setForm(f => ({...f, text: e.target.value})); setError('') }} placeholder="Ej. ¿Cuantas horas duermes de media?" autoFocus />
           </div>
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Tipo de respuesta</label>
-              <select className={styles.formInput} value={form.type} onChange={e => setForm(f => ({...f, type: e.target.value}))}>
+              <label className={styles.formLabel} htmlFor="question-type">Tipo de respuesta</label>
+              <select id="question-type" className={styles.formInput} value={form.type} onChange={e => setForm(f => ({...f, type: e.target.value}))}>
                 <option value="TEXT">Texto libre</option>
                 <option value="NUMBER">Numerica</option>
                 <option value="SCALE">Escala numerica</option>
@@ -87,8 +87,8 @@ export default function QuestionModal({ open, initial, phases, defaultPhaseId, o
               </select>
             </div>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Fase</label>
-              <select className={styles.formInput} value={form.phaseId} onChange={e => { setForm(f => ({...f, phaseId: e.target.value})); setError('') }}>
+              <label className={styles.formLabel} htmlFor="question-phase">Fase</label>
+              <select id="question-phase" className={styles.formInput} value={form.phaseId} onChange={e => { setForm(f => ({...f, phaseId: e.target.value})); setError('') }}>
                 <option value="">Selecciona una fase</option>
                 {phases.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
@@ -98,21 +98,22 @@ export default function QuestionModal({ open, initial, phases, defaultPhaseId, o
           {form.type === 'SCALE' && (
             <div className={styles.formRow}>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Valor minimo</label>
-                <input className={styles.formInput} type="number" value={form.minValue} onChange={e => setForm(f => ({...f, minValue: e.target.value}))} min={0} />
+                <label className={styles.formLabel} htmlFor="question-min">Valor minimo</label>
+                <input id="question-min" className={styles.formInput} type="number" value={form.minValue} onChange={e => setForm(f => ({...f, minValue: e.target.value}))} min={0} />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Valor maximo</label>
-                <input className={styles.formInput} type="number" value={form.maxValue} onChange={e => setForm(f => ({...f, maxValue: e.target.value}))} min={1} />
+                <label className={styles.formLabel} htmlFor="question-max">Valor maximo</label>
+                <input id="question-max" className={styles.formInput} type="number" value={form.maxValue} onChange={e => setForm(f => ({...f, maxValue: e.target.value}))} min={1} />
               </div>
             </div>
           )}
 
           {form.type === 'MULTIPLE_CHOICE' && (
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Opciones <span className={styles.opt}>(minimo 2)</span></label>
+              <label className={styles.formLabel} htmlFor="question-option-input">Opciones <span className={styles.opt}>(minimo 2)</span></label>
               <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
                 <input
+                  id="question-option-input"
                   className={styles.formInput}
                   value={optionInput}
                   onChange={e => setOptionInput(e.target.value)}

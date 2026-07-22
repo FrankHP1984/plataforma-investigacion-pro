@@ -124,8 +124,9 @@ function NewExperimentModal({ open, onClose, onCreate }) {
 
         <form onSubmit={handleSubmit}>
           <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Titulo del experimento</label>
+            <label className={styles.formLabel} htmlFor="new-exp-title">Titulo del experimento</label>
             <input
+              id="new-exp-title"
               className={styles.formInput}
               name="title"
               value={form.title}
@@ -136,8 +137,9 @@ function NewExperimentModal({ open, onClose, onCreate }) {
           </div>
 
           <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Tipo de diseno</label>
+            <label className={styles.formLabel} htmlFor="new-exp-design">Tipo de diseno</label>
             <select
+              id="new-exp-design"
               className={styles.formInput}
               name="design"
               value={form.design}
@@ -153,8 +155,9 @@ function NewExperimentModal({ open, onClose, onCreate }) {
 
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Fecha y hora de inicio</label>
+              <label className={styles.formLabel} htmlFor="new-exp-start">Fecha y hora de inicio</label>
               <input
+                id="new-exp-start"
                 className={styles.formInput}
                 type="datetime-local"
                 name="startDate"
@@ -163,8 +166,9 @@ function NewExperimentModal({ open, onClose, onCreate }) {
               />
             </div>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Fecha y hora de fin</label>
+              <label className={styles.formLabel} htmlFor="new-exp-end">Fecha y hora de fin</label>
               <input
+                id="new-exp-end"
                 className={styles.formInput}
                 type="datetime-local"
                 name="endDate"

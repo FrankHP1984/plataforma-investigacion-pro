@@ -203,8 +203,9 @@ export default function ProfileParticipant() {
               Esta acción es permanente e irreversible. Para confirmar, escribe tu correo electrónico.
             </p>
             <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: 12, color: 'var(--muted)', display: 'block', marginBottom: 6 }}>Confirma tu correo</label>
+              <label htmlFor="pp-delete-confirm-email" style={{ fontSize: 12, color: 'var(--muted)', display: 'block', marginBottom: 6 }}>Confirma tu correo</label>
               <input
+                id="pp-delete-confirm-email"
                 type="email"
                 placeholder={formData.email}
                 value={deleteConfirm}

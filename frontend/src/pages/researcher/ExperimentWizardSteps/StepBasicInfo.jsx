@@ -23,8 +23,9 @@ export default function StepBasicInfo({ wizard }) {
       <div className={styles.formSection}>
         <div className={styles.formSectionTitle}>Identificacion</div>
         <div className={styles.field} style={{ marginBottom: 16 }}>
-          <label className={`${styles.fieldLabel} ${styles.required}`}>Titulo del experimento</label>
+          <label className={`${styles.fieldLabel} ${styles.required}`} htmlFor="wiz-title">Titulo del experimento</label>
           <input
+            id="wiz-title"
             className={styles.fieldInput}
             value={basic.title}
             onChange={e => setBasic(b => ({ ...b, title: e.target.value }))}
@@ -34,8 +35,9 @@ export default function StepBasicInfo({ wizard }) {
           <div className={styles.fieldChar}>{basic.title.length} / 120</div>
         </div>
         <div className={styles.field}>
-          <label className={styles.fieldLabel}>Descripcion del estudio</label>
+          <label className={styles.fieldLabel} htmlFor="wiz-description">Descripcion del estudio</label>
           <textarea
+            id="wiz-description"
             className={styles.fieldTextarea}
             value={basic.description}
             onChange={e => setBasic(b => ({ ...b, description: e.target.value }))}
@@ -71,8 +73,9 @@ export default function StepBasicInfo({ wizard }) {
         <div className={styles.formSectionTitle}>Periodo del estudio</div>
         <div className={styles.formGrid2}>
           <div className={styles.field}>
-            <label className={`${styles.fieldLabel} ${styles.required}`}>Fecha y hora de inicio</label>
+            <label className={`${styles.fieldLabel} ${styles.required}`} htmlFor="wiz-start-date">Fecha y hora de inicio</label>
             <input
+              id="wiz-start-date"
               className={styles.fieldInput}
               type="datetime-local"
               value={basic.startDate}
@@ -84,8 +87,9 @@ export default function StepBasicInfo({ wizard }) {
             />
           </div>
           <div className={styles.field}>
-            <label className={`${styles.fieldLabel} ${styles.required}`}>Fecha y hora de fin estimada</label>
+            <label className={`${styles.fieldLabel} ${styles.required}`} htmlFor="wiz-end-date">Fecha y hora de fin estimada</label>
             <input
+              id="wiz-end-date"
               className={styles.fieldInput}
               type="datetime-local"
               value={basic.endDate}
@@ -103,8 +107,9 @@ export default function StepBasicInfo({ wizard }) {
       <div className={styles.formSection}>
         <div className={styles.formSectionTitle}>Textos del estudio</div>
         <div className={styles.field} style={{ marginBottom: 16 }}>
-          <label className={styles.fieldLabel}>Texto de consentimiento informado</label>
+          <label className={styles.fieldLabel} htmlFor="wiz-consent-text">Texto de consentimiento informado</label>
           <textarea
+            id="wiz-consent-text"
             className={styles.fieldTextarea}
             value={basic.consentText}
             onChange={e => setBasic(b => ({ ...b, consentText: e.target.value }))}
@@ -114,8 +119,9 @@ export default function StepBasicInfo({ wizard }) {
           <div className={styles.fieldHint}>Opcional. Se mostrará al participante al inscribirse.</div>
         </div>
         <div className={styles.field}>
-          <label className={styles.fieldLabel}>Texto de desengaño (debriefing)</label>
+          <label className={styles.fieldLabel} htmlFor="wiz-debriefing-text">Texto de desengaño (debriefing)</label>
           <textarea
+            id="wiz-debriefing-text"
             className={styles.fieldTextarea}
             value={basic.debriefingText}
             onChange={e => setBasic(b => ({ ...b, debriefingText: e.target.value }))}

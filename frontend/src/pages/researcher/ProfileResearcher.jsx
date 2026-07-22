@@ -165,16 +165,16 @@ export default function ProfileResearcher() {
 
                 <div className={styles.formGrid}>
                   <div className={styles.field}>
-                    <label>Nombre</label>
-                    <input type="text" value={formData.firstName} readOnly />
+                    <label htmlFor="profile-first-name">Nombre</label>
+                    <input id="profile-first-name" type="text" value={formData.firstName} readOnly />
                   </div>
                   <div className={styles.field}>
-                    <label>Apellidos</label>
-                    <input type="text" value={formData.lastName} readOnly />
+                    <label htmlFor="profile-last-name">Apellidos</label>
+                    <input id="profile-last-name" type="text" value={formData.lastName} readOnly />
                   </div>
                   <div className={`${styles.field} ${styles.full}`}>
-                    <label>Correo electrónico</label>
-                    <input type="email" value={formData.email} readOnly />
+                    <label htmlFor="profile-email">Correo electrónico</label>
+                    <input id="profile-email" type="email" value={formData.email} readOnly />
                     <span className={styles.fieldHint}>El correo está vinculado a tu cuenta y no puede modificarse aquí.</span>
                   </div>
                 </div>
@@ -186,20 +186,20 @@ export default function ProfileResearcher() {
 
                 <div className={styles.formGrid}>
                   <div className={`${styles.field} ${styles.full}`}>
-                    <label>Institución o universidad</label>
-                    <input type="text" value={formData.institution} readOnly />
+                    <label htmlFor="profile-institution">Institución o universidad</label>
+                    <input id="profile-institution" type="text" value={formData.institution} readOnly />
                   </div>
                   <div className={styles.field}>
-                    <label>Departamento o facultad</label>
-                    <input type="text" value={formData.department} readOnly />
+                    <label htmlFor="profile-department">Departamento o facultad</label>
+                    <input id="profile-department" type="text" value={formData.department} readOnly />
                   </div>
                   <div className={styles.field}>
-                    <label>Cargo o posición</label>
-                    <input type="text" value={formData.position} readOnly />
+                    <label htmlFor="profile-position">Cargo o posición</label>
+                    <input id="profile-position" type="text" value={formData.position} readOnly />
                   </div>
                   <div className={`${styles.field} ${styles.full}`}>
-                    <label>ORCID iD</label>
-                    <input type="text" value={formData.orcidId} readOnly placeholder="Ej. 0000-0002-1234-5678" />
+                    <label htmlFor="profile-orcid">ORCID iD</label>
+                    <input id="profile-orcid" type="text" value={formData.orcidId} readOnly placeholder="Ej. 0000-0002-1234-5678" />
                     <span className={styles.fieldHint}>Identificador único de investigador. Mejora la visibilidad de tus estudios.</span>
                   </div>
                 </div>
@@ -450,16 +450,16 @@ export default function ProfileResearcher() {
             <h2 className={styles.modalTitle}>Cambiar contraseña</h2>
             <p className={styles.modalSub}>Introduce tu contraseña actual y la nueva contraseña que quieras usar.</p>
             <div className={styles.field}>
-              <label>Contraseña actual</label>
-              <input type="password" placeholder="••••••••••" />
+              <label htmlFor="pwd-current">Contraseña actual</label>
+              <input id="pwd-current" type="password" placeholder="••••••••••" />
             </div>
             <div className={styles.field}>
-              <label>Nueva contraseña</label>
-              <input type="password" placeholder="Mínimo 8 caracteres" />
+              <label htmlFor="pwd-new">Nueva contraseña</label>
+              <input id="pwd-new" type="password" placeholder="Mínimo 8 caracteres" />
             </div>
             <div className={styles.field}>
-              <label>Confirmar nueva contraseña</label>
-              <input type="password" placeholder="Repite la nueva contraseña" />
+              <label htmlFor="pwd-confirm">Confirmar nueva contraseña</label>
+              <input id="pwd-confirm" type="password" placeholder="Repite la nueva contraseña" />
             </div>
             <div className={styles.modalActions}>
               <button className={styles.btnGhost} onClick={() => setPwdModal(false)}>Cancelar</button>
@@ -486,8 +486,9 @@ export default function ProfileResearcher() {
               Se eliminarán todos tus experimentos, participantes, respuestas y cualquier dato asociado a tu cuenta.
             </div>
             <div className={styles.field}>
-              <label>Confirma tu correo</label>
+              <label htmlFor="delete-confirm-email">Confirma tu correo</label>
               <input
+                id="delete-confirm-email"
                 type="email"
                 placeholder={formData.email}
                 value={deleteConfirm}

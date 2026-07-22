@@ -73,23 +73,23 @@ export default function PhaseModal({ open, initial, designType, groups, onClose,
         <p className={styles.modalSub}>Define el nombre y el periodo temporal de esta fase. La fecha y hora determinan cuándo aparecen las preguntas al participante.</p>
         <form onSubmit={handleSubmit}>
           <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Nombre de la fase</label>
-            <input className={styles.formInput} value={form.name} onChange={e => { setForm(f => ({...f, name: e.target.value})); setError('') }} placeholder="Ej. Pretest, Intervencion, Postest..." autoFocus />
+            <label className={styles.formLabel} htmlFor="phase-name">Nombre de la fase</label>
+            <input id="phase-name" className={styles.formInput} value={form.name} onChange={e => { setForm(f => ({...f, name: e.target.value})); setError('') }} placeholder="Ej. Pretest, Intervencion, Postest..." autoFocus />
           </div>
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Inicio <span className={styles.opt}>(opcional)</span></label>
-              <input className={styles.formInput} type="datetime-local" value={form.startDate} onChange={e => setForm(f => ({...f, startDate: e.target.value}))} />
+              <label className={styles.formLabel} htmlFor="phase-start">Inicio <span className={styles.opt}>(opcional)</span></label>
+              <input id="phase-start" className={styles.formInput} type="datetime-local" value={form.startDate} onChange={e => setForm(f => ({...f, startDate: e.target.value}))} />
             </div>
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Fin <span className={styles.opt}>(opcional)</span></label>
-              <input className={styles.formInput} type="datetime-local" value={form.endDate} onChange={e => setForm(f => ({...f, endDate: e.target.value}))} />
+              <label className={styles.formLabel} htmlFor="phase-end">Fin <span className={styles.opt}>(opcional)</span></label>
+              <input id="phase-end" className={styles.formInput} type="datetime-local" value={form.endDate} onChange={e => setForm(f => ({...f, endDate: e.target.value}))} />
             </div>
           </div>
           {isBetween && (
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Grupo asignado <span className={styles.opt}>(opcional — dejar vacío para fase común)</span></label>
-              <select className={styles.formInput} value={form.groupId} onChange={e => setForm(f => ({...f, groupId: e.target.value}))}>
+              <label className={styles.formLabel} htmlFor="phase-group">Grupo asignado <span className={styles.opt}>(opcional — dejar vacío para fase común)</span></label>
+              <select id="phase-group" className={styles.formInput} value={form.groupId} onChange={e => setForm(f => ({...f, groupId: e.target.value}))}>
                 <option value="">Todos los participantes (fase común)</option>
                 {groups.map(g => <option key={g.id} value={String(g.id)}>{g.name}</option>)}
               </select>

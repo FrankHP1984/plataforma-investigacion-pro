@@ -38,12 +38,12 @@ export default function GroupModal({ open, initial, onClose, onSave }) {
         <p className={styles.modalSub}>Los grupos permiten comparar subconjuntos de participantes.</p>
         <form onSubmit={handleSubmit}>
           <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Nombre del grupo</label>
-            <input className={styles.formInput} value={form.name} onChange={e => { setForm(f => ({...f, name: e.target.value})); setError('') }} placeholder="Ej. Grupo Control, Grupo Experimental..." autoFocus />
+            <label className={styles.formLabel} htmlFor="group-name">Nombre del grupo</label>
+            <input id="group-name" className={styles.formInput} value={form.name} onChange={e => { setForm(f => ({...f, name: e.target.value})); setError('') }} placeholder="Ej. Grupo Control, Grupo Experimental..." autoFocus />
           </div>
           <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Descripcion <span className={styles.opt}>(opcional)</span></label>
-            <textarea className={`${styles.formInput} ${styles.textarea}`} value={form.description} onChange={e => setForm(f => ({...f, description: e.target.value}))} placeholder="Describe brevemente este grupo..." rows={2} />
+            <label className={styles.formLabel} htmlFor="group-description">Descripcion <span className={styles.opt}>(opcional)</span></label>
+            <textarea id="group-description" className={`${styles.formInput} ${styles.textarea}`} value={form.description} onChange={e => setForm(f => ({...f, description: e.target.value}))} placeholder="Describe brevemente este grupo..." rows={2} />
           </div>
           <div className={styles.formGroup}>
             <label className={styles.formLabel}>Color identificador</label>

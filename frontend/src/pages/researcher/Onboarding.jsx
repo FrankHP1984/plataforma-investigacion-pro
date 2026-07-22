@@ -116,10 +116,11 @@ export default function Onboarding() {
         {step === 1 && (
           <div className={styles.stepContent}>
             <div className={styles.formGroup}>
-              <label className={styles.label}>
+              <label className={styles.label} htmlFor="onboarding-role">
                 Tu rol  <span className={styles.optional}>(opcional)</span>
               </label>
               <input
+                id="onboarding-role"
                 className={styles.input}
                 value={form.role_title}
                 onChange={e => set('role_title', e.target.value)}
