@@ -26,6 +26,11 @@ public interface DesignTypeRules {
         return false;
     }
 
+    /** Si las fases de este diseño exigen fecha de fin obligatoria (evita fases abiertas que se solapen). */
+    default boolean requiresPhaseEndDate() {
+        return false;
+    }
+
     /** Si el orden de las fases (phaseOrder) representa una única línea temporal real. */
     default boolean usesSingleTimeline() {
         return false;
@@ -41,5 +46,20 @@ public interface DesignTypeRules {
 
     /** Efectos al inscribir un participante (auto-asignación de grupo, generación de secuencia). */
     default void onParticipantEnrolled(Enrollment enrollment) {
+    }
+
+    // Por defecto, las fases relevantes para completar la inscripción son las comunes (sin grupo)
+    // más las del grupo propio del participante (si tiene uno asignado). Esto ya cubre
+    // correctamente PRETEST_POSTTEST, WITHIN_SUBJECTS, LONGITUDINAL y CROSS_SECTIONAL (todas sus
+    // fases están sin grupo) y BETWEEN_SUBJECTS (mezcla de fases comunes y por grupo) sin
+    // necesidad de sobrescribir este método en cada implementación.
+    /** Fases cuyas preguntas debe haber respondido esta inscripción para poder marcarse como completada. */
+    default List<Long> relevantPhaseIdsForCompletion(Enrollment enrollment, List<Phase> allPhases) {
+        Long enrollmentGroupId = enrollment.getGroup() != null ? enrollment.getGroup().getId() : null;
+        return allPhases.stream()
+                .filter(p -> p.getGroup() == null
+                        || (enrollmentGroupId != null && p.getGroup().getId().equals(enrollmentGroupId)))
+                .map(Phase::getId)
+                .toList();
     }
 }

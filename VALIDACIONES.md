@@ -8,8 +8,8 @@ la lógica de negocio en `backend/src/main/java/com/research/experimentplatform/
 
 **Backend** (`com.research.experimentplatform.validation`):
 - `ValidationMessages` — todos los mensajes de error en español, centralizados.
-- `DateRangeValidator` — fecha fin al menos 1 hora posterior a fecha inicio (no es obligatorio que
-  sean días distintos; sí debe haber un margen mínimo razonable), y fecha fin no en el pasado. Usado
+- `DateRangeValidator` — fecha fin estrictamente posterior a fecha inicio (no es obligatorio que
+  sean días distintos, ni que haya un margen mínimo entre ambas), y fecha fin no en el pasado. Usado
   por Experiment y Phase.
 - `StatusTransitionValidator` — primitiva genérica de máquina de estados (`isAllowed(current, target, mapa)`).
 - `ExperimentValidator`, `PhaseValidator`, `QuestionValidator`, `ResponseValidator`,
@@ -38,9 +38,9 @@ Funciones puras (`isRequired`, `isDateRangeValid`, `hasMinOptions`, `isMinLength
 
 ## Reglas comunes a todos los experimentos
 
-- Fecha de fin del experimento **al menos 1 hora posterior** a la fecha de inicio (si ambas están
+- Fecha de fin del experimento **estrictamente posterior** a la fecha de inicio (si ambas están
   definidas). No es obligatorio que sean días distintos — un pretest a las 9:00 y un postest a las
-  15:00 del mismo día es válido — pero sí debe haber un margen mínimo de 1 hora.
+  9:05 del mismo día es válido — no se exige ningún margen mínimo entre ambas.
 - Fecha de fin no puede estar en el pasado al crear/activar.
 - **Fecha de inicio no puede estar en el pasado** al crearla o al editarla (`DateRangeValidator.validateStartNotInPast`).
   Solo se comprueba cuando se fija un `startDate` nuevo — como ya es inmutable una vez `ACTIVE`, en la
@@ -58,7 +58,7 @@ Funciones puras (`isRequired`, `isDateRangeValid`, `hasMinOptions`, `isMinLength
 - **El orden cronológico de las fases debe ser coherente con su `phaseOrder`**: si las fases tienen
   `startDate`, la fase con orden N+1 no puede tener una fecha anterior a la fase con orden N (antes no
   se validaba esta consistencia).
-- Cada fase: fecha de fin al menos 1 hora posterior a fecha de inicio (mismo criterio que el
+- Cada fase: fecha de fin estrictamente posterior a fecha de inicio (mismo criterio que el
   experimento); fechas dentro del rango del experimento (si este tiene fechas definidas); orden de
   fase único dentro del experimento; sin solapamiento temporal
   con otras fases **del mismo grupo** (o sin grupo asignado). Una fase sin `endDate` se considera

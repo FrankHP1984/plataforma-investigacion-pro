@@ -25,10 +25,18 @@ public class PhaseValidator {
     }
 
     // Para LONGITUDINAL y PRETEST_POSTTEST la fecha de inicio es obligatoria.
-    // La fecha de fin es siempre opcional: el investigador puede dejar la fase abierta
-    // y cerrarla manualmente cuando finalice el experimento.
+    // La fecha de fin es opcional en general (el investigador puede dejar la fase abierta
+    // y cerrarla manualmente), salvo en PRETEST_POSTTEST: al ser solo 2 fases sobre una única
+    // línea temporal, una Pre sin fecha de fin se trata como abierta indefinidamente y genera
+    // solapamiento/conflicto con la Post en cuanto esta se crea. Por eso ahí es obligatoria.
     public void validatePhaseDates(LocalDateTime startDate, LocalDateTime endDate) {
         dateRangeValidator.validateEndAfterStart(startDate, endDate);
+    }
+
+    public void validatePhaseEndDateRequired(LocalDateTime endDate, boolean requiresEndDate) {
+        if (requiresEndDate && endDate == null) {
+            throw new BadRequestException(ValidationMessages.PRETEST_POSTTEST_FECHA_FIN_OBLIGATORIA);
+        }
     }
 
     // Las fechas de la fase deben estar dentro del rango del experimento (si este tiene fechas definidas).
@@ -80,6 +88,33 @@ public class PhaseValidator {
 
             if (overlaps(newStart, newEnd, p.getStartDate(), p.getEndDate())) {
                 throw new BadRequestException(ValidationMessages.fasesSolapadas(p.getName()));
+            }
+        }
+    }
+
+    // Punto débil identificado: el orden cronológico entre fases (relevante en diseños de
+    // secuencia única, p. ej. LONGITUDINAL) solo se comprobaba al activar el experimento
+    // (ExperimentValidator.validateChronologicalOrder), así que se podía crear o editar una
+    // fase con un phaseOrder mayor pero fecha anterior a una fase con orden menor, y el
+    // investigador no se enteraba hasta el intento de activación. Ahora se comprueba también
+    // en creación/edición, cuando el diseño usa una única línea temporal (usesSingleTimeline).
+    public void validateChronologicalOrder(Long experimentId, String phaseName, Integer phaseOrder,
+                                            LocalDateTime startDate, Long excludePhaseId, Long groupId,
+                                            boolean usesSingleTimeline) {
+        if (!usesSingleTimeline || startDate == null || phaseOrder == null) return;
+
+        List<Phase> existing = phaseRepository.findByExperimentId(experimentId);
+        for (Phase p : existing) {
+            if (excludePhaseId != null && p.getId().equals(excludePhaseId)) continue;
+            if (p.getStartDate() == null || p.getPhaseOrder() == null) continue;
+
+            Long existingGroupId = p.getGroup() != null ? p.getGroup().getId() : null;
+            if (groupId != null && existingGroupId != null && !groupId.equals(existingGroupId)) continue;
+
+            boolean rompeOrden = (p.getPhaseOrder() < phaseOrder && p.getStartDate().isAfter(startDate))
+                    || (p.getPhaseOrder() > phaseOrder && p.getStartDate().isBefore(startDate));
+            if (rompeOrden) {
+                throw new BadRequestException(ValidationMessages.ordenCronologicoInconsistente(phaseName));
             }
         }
     }

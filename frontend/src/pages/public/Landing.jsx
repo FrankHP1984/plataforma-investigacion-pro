@@ -27,11 +27,11 @@ function AuthModal({ isOpen, initialTab, onClose }) {
   const [email, setEmail]             = useState('')
   const [password, setPassword]       = useState('')
   const [institution, setInstitution] = useState('')
-  const { login, register, loading, error, clearError } = useAuth()
+  const { login, register, loading, error, clearError, registeredEmail, clearRegisteredEmail } = useAuth()
 
   useEffect(() => { setTab(initialTab) }, [initialTab])
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { if (!isOpen) { clearError(); setEmail(''); setPassword(''); setName(''); setInstitution('') } }, [isOpen])
+  useEffect(() => { if (!isOpen) { clearError(); clearRegisteredEmail(); setEmail(''); setPassword(''); setName(''); setInstitution('') } }, [isOpen])
 
   if (!isOpen) return null
 
@@ -45,6 +45,26 @@ function AuthModal({ isOpen, initialTab, onClose }) {
   const handleLogin = async (e) => {
     e.preventDefault()
     await login({ email, password })
+  }
+
+  if (registeredEmail) {
+    return (
+      <div className={styles.modalOverlay} onClick={handleOverlay}>
+        <div className={styles.modal}>
+          <div className={styles.modalHeader}>
+            <div>
+              <div className={styles.modalTitle}>¡Registro exitoso!</div>
+            </div>
+            <button className={styles.modalClose} onClick={onClose}>&#x00D7;</button>
+          </div>
+          <p className={styles.modalSubtitle}>
+            Hemos enviado un enlace de confirmación a <strong>{registeredEmail}</strong>.
+            Revisa tu bandeja de entrada (y la carpeta de spam) y haz clic en el enlace para activar tu cuenta.
+          </p>
+          <button className={styles.btnFilled} onClick={onClose}>Entendido</button>
+        </div>
+      </div>
+    )
   }
 
   return (

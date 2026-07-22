@@ -60,10 +60,13 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(400, message));
     }
 
+    // Los mensajes de ValidationMessages ya son frases completas y autoexplicativas en
+    // español (p. ej. "El título es obligatorio"), así que no antepone el nombre técnico
+    // del campo/getter de Jakarta Validation (p. ej. "minLessThanMax: ...").
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
         String message = ex.getBindingResult().getFieldErrors().stream()
-                .map(e -> e.getField() + ": " + e.getDefaultMessage())
+                .map(org.springframework.validation.FieldError::getDefaultMessage)
                 .collect(Collectors.joining(", "));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse(400, message));

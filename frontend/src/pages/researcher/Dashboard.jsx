@@ -29,11 +29,6 @@ const IconShield = () => (
     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
   </svg>
 )
-const IconCheck = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-    <polyline points="20 6 9 17 4 12"/>
-  </svg>
-)
 const IconPlus = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     <line x1="12" y1="5" x2="12" y2="19"/>
@@ -70,20 +65,6 @@ const STATUS_CLASS = {
   ACTIVE:   'active',
   PAUSED:   'paused',
   FINISHED: 'finished',
-}
-
-/* ─── Onboarding steps computed from experiments data ─── */
-function computeOnboardingSteps(experiments) {
-  const hasExp = experiments.length > 0
-  const hasActive = experiments.some(e => e.status === 'ACTIVE')
-
-  const steps = [
-    { key: 'account', label: 'Cuenta creada',        done: true,     active: false },
-    { key: 'exp',     label: 'Experimento creado',   done: hasExp,   active: !hasExp },
-    { key: 'active',  label: 'Activar experimento',  done: hasActive, active: hasExp && !hasActive },
-  ]
-  const allDone = steps.every(s => s.done)
-  return { steps, allDone }
 }
 
 /* ─── New Experiment Modal ─── */
@@ -223,7 +204,6 @@ export default function Dashboard() {
   const { experiments, loading, create } = useExperiments()
   const navigate                        = useNavigate()
   const [showModal, setShowModal]       = useState(false)
-  const [bannerDismissed, setBannerDismissed] = useState(false)
   const firstName   = user?.name?.split(' ')[0] || 'Investigador'
   const greeting    = getGreeting()
 
@@ -233,8 +213,6 @@ export default function Dashboard() {
 
   const draftExps   = experiments.filter(e => e.status === 'DRAFT')
   const activeDraft = draftExps[0]
-
-  const { steps: onboardingSteps, allDone: onboardingDone } = computeOnboardingSteps(experiments)
 
   const handleCreate = async (data) => {
     await create(data)
@@ -280,45 +258,6 @@ export default function Dashboard() {
             <p className={styles.subtitulo}>Aquí tienes un resumen de tus experimentos activos</p>
           </div>
         </div>
-
-        {/* Onboarding banner */}
-        {!onboardingDone && !bannerDismissed && (
-          <div className={styles.banner}>
-            <div className={styles.bannerLeft}>
-              <div className={styles.bannerTitle}>
-                <div className={styles.bannerDot} />
-                Completa la configuracion de tu primer experimento
-              </div>
-              <div className={styles.bannerSteps}>
-                {onboardingSteps.map((step, i) => (
-                  <div key={step.key} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <div
-                      className={`${styles.bannerStep} ${
-                        step.done   ? styles.bannerStepDone   :
-                        step.active ? styles.bannerStepActive :
-                        styles.bannerStepPending
-                      }`}
-                    >
-                      {step.done && <IconCheck />}
-                      {step.label}
-                    </div>
-                    {i < onboardingSteps.length - 1 && (
-                      <span className={styles.bannerArr}><IconChevronRight /></span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <button
-              className={styles.bannerDismiss}
-              onClick={() => setBannerDismissed(true)}
-              aria-label="Cerrar"
-            >
-              <IconX />
-            </button>
-          </div>
-        )}
 
         {/* Stats row */}
         <div className={styles.statsRow}>

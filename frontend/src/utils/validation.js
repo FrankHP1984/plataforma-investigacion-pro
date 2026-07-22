@@ -15,15 +15,11 @@ export function isSelected(value, message) {
   return null
 }
 
-// No es necesario que inicio y fin sean días distintos, pero sí debe haber un margen mínimo
-// razonable entre ambos (mismo criterio que el backend, ver DateRangeValidator).
-const MIN_GAP_MS = 60 * 60 * 1000
-
 export function isDateRangeValid(startDate, endDate) {
   if (!startDate || !endDate) return null
   const diffMs = new Date(endDate) - new Date(startDate)
-  if (diffMs < MIN_GAP_MS) {
-    return 'La fecha de fin debe ser al menos 1 hora posterior a la de inicio'
+  if (diffMs <= 0) {
+    return 'La fecha de fin debe ser posterior a la de inicio'
   }
   return null
 }

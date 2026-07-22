@@ -19,7 +19,14 @@ export default function AuthCallback() {
         const refreshToken = hashParams.get('refresh_token')
 
         if (!accessToken) {
-          throw new Error('No se encontró el token de acceso en la URL')
+          // Si el enlace ha expirado o ya fue usado, Supabase redirige con el motivo real
+          // en vez de con los tokens (p. ej. error_code=otp_expired). Lo mostramos tal cual.
+          const errorDescription = hashParams.get('error_description')
+          throw new Error(
+            errorDescription
+              ? errorDescription.replace(/\+/g, ' ')
+              : 'No se encontró el token de acceso en la URL'
+          )
         }
 
         const { data: { session }, error: sessionError } = await supabase.auth.setSession({

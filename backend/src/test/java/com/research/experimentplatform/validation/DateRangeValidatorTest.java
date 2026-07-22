@@ -27,10 +27,10 @@ class DateRangeValidatorTest {
     }
 
     @Test
-    void validateEndAfterStart_menosDeUnaHoraDeDiferencia_lanzaBadRequest() {
+    void validateEndAfterStart_pocosMinutosDeDiferencia_noLanza() {
         LocalDateTime start = LocalDateTime.now();
-        assertThrows(BadRequestException.class, () ->
-                dateRangeValidator.validateEndAfterStart(start, start.plusMinutes(59)));
+        assertDoesNotThrow(() ->
+                dateRangeValidator.validateEndAfterStart(start, start.plusMinutes(1)));
     }
 
     @Test

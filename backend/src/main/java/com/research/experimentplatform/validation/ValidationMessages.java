@@ -11,7 +11,7 @@ public final class ValidationMessages {
 
     // --- Fechas (genérico, reusado por Experiment y Phase) ---
     public static final String FECHA_FIN_POSTERIOR_A_INICIO =
-            "La fecha de fin debe ser al menos 1 hora posterior a la de inicio";
+            "La fecha de fin debe ser posterior a la fecha de inicio";
     public static final String FECHA_FIN_NO_PASADO = "La fecha de fin no puede estar en el pasado";
     public static final String FECHA_INICIO_NO_PASADO = "La fecha de inicio no puede estar en el pasado";
 
@@ -82,6 +82,9 @@ public final class ValidationMessages {
         return "La fecha de fin de la fase no puede ser posterior a la del experimento (" + fechaExperimento + ")";
     }
 
+    public static final String PRETEST_POSTTEST_FECHA_FIN_OBLIGATORIA =
+            "En un diseño Pretest-Postest la fecha de finalización de la fase es obligatoria, para evitar solapamientos entre pretest y postest.";
+
     // --- Question ---
     public static final String MULTIPLE_CHOICE_MIN_OPCIONES = "Las preguntas de opción múltiple deben tener al menos 2 opciones";
     public static final String SCALE_REQUIERE_MIN_Y_MAX = "Las preguntas de escala deben definir un valor mínimo y máximo";
@@ -100,6 +103,11 @@ public final class ValidationMessages {
 
     public static String faseAnteriorIncompleta(String nombreFaseAnterior) {
         return "Debes completar la fase '" + nombreFaseAnterior + "' antes de acceder a esta fase.";
+    }
+
+    public static String inscripcionIncompleta(String nombreFase) {
+        return "No puedes completar la inscripción: la fase '" + nombreFase
+                + "' todavía no tiene todas sus preguntas respondidas.";
     }
 
     public static String condicionAnteriorIncompleta(String nombreCondicionAnterior) {

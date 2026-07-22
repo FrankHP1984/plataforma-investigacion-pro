@@ -13,12 +13,18 @@ import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.exception.ConflictException;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
+import com.research.experimentplatform.model.Phase;
 import com.research.experimentplatform.repository.EnrollmentRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.ParticipantRepository;
+import com.research.experimentplatform.repository.PhaseRepository;
+import com.research.experimentplatform.repository.QuestionRepository;
+import com.research.experimentplatform.repository.ResponseRepository;
 import com.research.experimentplatform.repository.UserRepository;
 import com.research.experimentplatform.validation.EnrollmentValidator;
+import com.research.experimentplatform.validation.ValidationMessages;
+import com.research.experimentplatform.validation.designtype.DesignTypeRules;
 import com.research.experimentplatform.validation.designtype.DesignTypeRulesRegistry;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -27,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class EnrollmentService {
@@ -38,6 +45,9 @@ public class EnrollmentService {
     private final UserRepository userRepository;
     private final EnrollmentValidator enrollmentValidator;
     private final DesignTypeRulesRegistry designTypeRulesRegistry;
+    private final PhaseRepository phaseRepository;
+    private final QuestionRepository questionRepository;
+    private final ResponseRepository responseRepository;
 
     public EnrollmentService(EnrollmentRepository enrollmentRepository,
                              ParticipantRepository participantRepository,
@@ -45,7 +55,10 @@ public class EnrollmentService {
                              GroupRepository groupRepository,
                              UserRepository userRepository,
                              EnrollmentValidator enrollmentValidator,
-                             DesignTypeRulesRegistry designTypeRulesRegistry) {
+                             DesignTypeRulesRegistry designTypeRulesRegistry,
+                             PhaseRepository phaseRepository,
+                             QuestionRepository questionRepository,
+                             ResponseRepository responseRepository) {
         this.enrollmentRepository = enrollmentRepository;
         this.participantRepository = participantRepository;
         this.experimentRepository = experimentRepository;
@@ -53,6 +66,9 @@ public class EnrollmentService {
         this.userRepository = userRepository;
         this.enrollmentValidator = enrollmentValidator;
         this.designTypeRulesRegistry = designTypeRulesRegistry;
+        this.phaseRepository = phaseRepository;
+        this.questionRepository = questionRepository;
+        this.responseRepository = responseRepository;
     }
 
     @Transactional
@@ -195,10 +211,35 @@ public class EnrollmentService {
         }
 
         enrollmentValidator.validateStatusTransition(enrollment.getStatus(), EnrollmentStatus.COMPLETED);
+        validateAllRelevantPhasesAnswered(enrollment);
         enrollment.setStatus(EnrollmentStatus.COMPLETED);
         enrollment.setCompletedAt(LocalDateTime.now());
 
         return toDTO(enrollmentRepository.save(enrollment));
+    }
+
+    // Punto débil identificado: nada comprobaba que el participante hubiera respondido todas
+    // las preguntas de las fases que le corresponden antes de poder marcar su inscripción como
+    // completada. Un participante podía completar solo una condición/fase de varias y quedar
+    // como COMPLETED igualmente. Sin designType no hay reglas que aplicar (compatibilidad con
+    // experimentos antiguos sin tipo de diseño asignado).
+    private void validateAllRelevantPhasesAnswered(Enrollment enrollment) {
+        Experiment experiment = enrollment.getExperiment();
+        if (experiment.getDesignType() == null) return;
+
+        List<Phase> allPhases = phaseRepository.findByExperimentId(experiment.getId());
+        DesignTypeRules rules = designTypeRulesRegistry.get(experiment.getDesignType());
+        List<Long> relevantPhaseIds = rules.relevantPhaseIdsForCompletion(enrollment, allPhases);
+
+        for (Long phaseId : relevantPhaseIds) {
+            long totalPreguntas = questionRepository.countByPhaseId(phaseId);
+            long respuestasDadas = responseRepository.findByEnrollmentIdAndPhaseId(enrollment.getId(), phaseId).size();
+            if (respuestasDadas < totalPreguntas) {
+                Phase fase = allPhases.stream().filter(p -> p.getId().equals(phaseId)).findFirst().orElse(null);
+                String nombreFase = fase != null ? fase.getName() : "una de las fases";
+                throw new BadRequestException(ValidationMessages.inscripcionIncompleta(nombreFase));
+            }
+        }
     }
 
     public long countActiveEnrollments(Long experimentId) {

@@ -53,17 +53,16 @@ describe('isDateRangeValid', () => {
 
   it('rechaza cuando la fecha de fin es anterior a la de inicio', () => {
     expect(isDateRangeValid('2026-06-16T10:00', '2026-06-16T09:00'))
-      .toBe('La fecha de fin debe ser al menos 1 hora posterior a la de inicio')
+      .toBe('La fecha de fin debe ser posterior a la de inicio')
   })
 
   it('rechaza cuando las fechas son iguales', () => {
     expect(isDateRangeValid('2026-06-16T10:00', '2026-06-16T10:00'))
-      .toBe('La fecha de fin debe ser al menos 1 hora posterior a la de inicio')
+      .toBe('La fecha de fin debe ser posterior a la de inicio')
   })
 
-  it('rechaza cuando la diferencia es menor de 1 hora (p.ej. 30 minutos)', () => {
-    expect(isDateRangeValid('2026-06-16T10:00', '2026-06-16T10:30'))
-      .toBe('La fecha de fin debe ser al menos 1 hora posterior a la de inicio')
+  it('acepta cuando la diferencia es de pocos minutos', () => {
+    expect(isDateRangeValid('2026-06-16T10:00', '2026-06-16T10:30')).toBeNull()
   })
 
   it('acepta cuando la diferencia es exactamente 1 hora', () => {

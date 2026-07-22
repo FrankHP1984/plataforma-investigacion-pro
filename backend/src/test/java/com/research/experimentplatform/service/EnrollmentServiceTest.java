@@ -90,7 +90,8 @@ class EnrollmentServiceTest {
                 new BetweenSubjectsRules(groupRepository)
         ));
         enrollmentService = new EnrollmentService(enrollmentRepository, participantRepository,
-                experimentRepository, groupRepository, userRepository, enrollmentValidator, registry);
+                experimentRepository, groupRepository, userRepository, enrollmentValidator, registry,
+                phaseRepository, questionRepository, responseRepository);
     }
 
     // --- enrollParticipant ---
@@ -270,5 +271,72 @@ class EnrollmentServiceTest {
 
         assertThrows(BadRequestException.class, () ->
                 enrollmentService.withdrawEnrollment(1L));
+    }
+
+    // --- completeEnrollment ---
+    // Regresión del hallazgo: un participante podía completar su inscripción sin haber
+    // respondido todas las preguntas de las fases que le correspondían.
+
+    @Test
+    void completeEnrollment_faseSinResponderCompleta_lanzaBadRequest() {
+        experiment.setDesignType(com.research.experimentplatform.model.DesignType.WITHIN_SUBJECTS);
+
+        com.research.experimentplatform.model.Phase faseA = new com.research.experimentplatform.model.Phase();
+        faseA.setId(10L);
+        faseA.setName("Condicion A");
+        com.research.experimentplatform.model.Phase faseB = new com.research.experimentplatform.model.Phase();
+        faseB.setId(11L);
+        faseB.setName("Condicion B");
+
+        Enrollment enrollment = new Enrollment(participant, experiment, EnrollmentStatus.ACTIVE);
+        enrollment.setId(1L);
+
+        when(enrollmentRepository.findById(1L)).thenReturn(Optional.of(enrollment));
+        when(userRepository.findBySupabaseId("supabase-123"))
+                .thenReturn(Optional.of(participant.getUser()));
+        when(participantRepository.findByUserId(1L)).thenReturn(Optional.of(participant));
+        when(phaseRepository.findByExperimentId(1L)).thenReturn(java.util.List.of(faseA, faseB));
+        when(questionRepository.countByPhaseId(10L)).thenReturn(2L);
+        when(questionRepository.countByPhaseId(11L)).thenReturn(2L);
+        // Solo respondió la condición A (Condicion B queda sin respuestas): "sujeto con datos
+        // en solo algunas condiciones" — exactamente el escenario del hallazgo original.
+        when(responseRepository.findByEnrollmentIdAndPhaseId(1L, 10L))
+                .thenReturn(java.util.List.of(new com.research.experimentplatform.model.Response(), new com.research.experimentplatform.model.Response()));
+        when(responseRepository.findByEnrollmentIdAndPhaseId(1L, 11L)).thenReturn(java.util.List.of());
+
+        assertThrows(BadRequestException.class, () ->
+                enrollmentService.completeEnrollment(1L, "supabase-123"));
+    }
+
+    @Test
+    void completeEnrollment_todasLasFasesRespondidas_completaInscripcion() {
+        experiment.setDesignType(com.research.experimentplatform.model.DesignType.WITHIN_SUBJECTS);
+
+        com.research.experimentplatform.model.Phase faseA = new com.research.experimentplatform.model.Phase();
+        faseA.setId(10L);
+        faseA.setName("Condicion A");
+        com.research.experimentplatform.model.Phase faseB = new com.research.experimentplatform.model.Phase();
+        faseB.setId(11L);
+        faseB.setName("Condicion B");
+
+        Enrollment enrollment = new Enrollment(participant, experiment, EnrollmentStatus.ACTIVE);
+        enrollment.setId(1L);
+
+        when(enrollmentRepository.findById(1L)).thenReturn(Optional.of(enrollment));
+        when(userRepository.findBySupabaseId("supabase-123"))
+                .thenReturn(Optional.of(participant.getUser()));
+        when(participantRepository.findByUserId(1L)).thenReturn(Optional.of(participant));
+        when(phaseRepository.findByExperimentId(1L)).thenReturn(java.util.List.of(faseA, faseB));
+        when(questionRepository.countByPhaseId(10L)).thenReturn(2L);
+        when(questionRepository.countByPhaseId(11L)).thenReturn(2L);
+        when(responseRepository.findByEnrollmentIdAndPhaseId(1L, 10L))
+                .thenReturn(java.util.List.of(new com.research.experimentplatform.model.Response(), new com.research.experimentplatform.model.Response()));
+        when(responseRepository.findByEnrollmentIdAndPhaseId(1L, 11L))
+                .thenReturn(java.util.List.of(new com.research.experimentplatform.model.Response(), new com.research.experimentplatform.model.Response()));
+        when(enrollmentRepository.save(any(Enrollment.class))).thenAnswer(i -> i.getArgument(0));
+
+        EnrollmentDTO result = enrollmentService.completeEnrollment(1L, "supabase-123");
+
+        assertEquals(EnrollmentStatus.COMPLETED, result.getStatus());
     }
 }

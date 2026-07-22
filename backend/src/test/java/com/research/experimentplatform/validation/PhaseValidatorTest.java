@@ -190,4 +190,46 @@ class PhaseValidatorTest {
         assertThrows(BadRequestException.class, () -> phaseValidator.validateNoOverlap(10L,
                 LocalDateTime.now().plusDays(5), LocalDateTime.now().plusDays(15), null, grupoA));
     }
+
+    // --- validateChronologicalOrder ---
+    // Regresión del hallazgo: se podía crear una fase con orden mayor pero fecha anterior a
+    // una fase con orden menor (p. ej. una oleada longitudinal "2" fechada antes que la "1"),
+    // y no se detectaba hasta el intento de activación del experimento.
+
+    @Test
+    void validateChronologicalOrder_ordenMayorConFechaAnterior_lanzaBadRequest() {
+        Phase ola1 = new Phase();
+        ola1.setId(1L);
+        ola1.setName("Ola 1");
+        ola1.setPhaseOrder(1);
+        ola1.setStartDate(LocalDateTime.now());
+        when(phaseRepository.findByExperimentId(10L)).thenReturn(List.of(ola1));
+
+        assertThrows(BadRequestException.class, () ->
+                phaseValidator.validateChronologicalOrder(10L, "Ola 2", 2,
+                        LocalDateTime.now().minusDays(1), null, null, true));
+    }
+
+    @Test
+    void validateChronologicalOrder_ordenCoherente_noLanza() {
+        Phase ola1 = new Phase();
+        ola1.setId(1L);
+        ola1.setName("Ola 1");
+        ola1.setPhaseOrder(1);
+        ola1.setStartDate(LocalDateTime.now());
+        when(phaseRepository.findByExperimentId(10L)).thenReturn(List.of(ola1));
+
+        assertDoesNotThrow(() ->
+                phaseValidator.validateChronologicalOrder(10L, "Ola 2", 2,
+                        LocalDateTime.now().plusDays(30), null, null, true));
+    }
+
+    @Test
+    void validateChronologicalOrder_disenoSinLineaTemporalUnica_noSeAplica() {
+        // usesSingleTimeline=false (p.ej. BETWEEN_SUBJECTS): no se exige orden cronológico,
+        // ni siquiera se consulta el repositorio.
+        assertDoesNotThrow(() ->
+                phaseValidator.validateChronologicalOrder(10L, "Ola 2", 2,
+                        LocalDateTime.now().minusDays(1), null, null, false));
+    }
 }

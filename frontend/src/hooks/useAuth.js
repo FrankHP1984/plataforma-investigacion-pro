@@ -7,10 +7,12 @@ import { useAuthContext } from '../context/AuthContext'
 export function useAuth() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [registeredEmail, setRegisteredEmail] = useState(null)
   const navigate = useNavigate()
   const { setUser, logout } = useAuthContext()
 
   const clearError = () => setError(null)
+  const clearRegisteredEmail = () => setRegisteredEmail(null)
 
   // Registro solo para investigadores (los participantes se invitan)
   const register = async ({ email, password, name, institution }) => {
@@ -31,7 +33,7 @@ export function useAuth() {
       if (!data.session) {
         const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({ email, password })
         if (loginError || !loginData.session) {
-          setError('Registro exitoso. Por favor, verifica tu email para continuar.')
+          setRegisteredEmail(email)
           return
         }
       }
@@ -96,5 +98,5 @@ export function useAuth() {
     navigate('/')
   }
 
-  return { login, register, logout: handleLogout, loading, error, clearError }
+  return { login, register, logout: handleLogout, loading, error, clearError, registeredEmail, clearRegisteredEmail }
 }

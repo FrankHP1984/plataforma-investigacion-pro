@@ -27,28 +27,8 @@ const IconArrowLeft = () => (
 
 /* ─── Step data ─── */
 const STEPS = [
-  { number: 1, title: 'Tu rol',            subtitle: 'Una última cosa antes de empezar' },
-  { number: 2, title: 'Tu investigación',  subtitle: 'Área y tipo de trabajo' },
-  { number: 3, title: 'Todo listo',        subtitle: 'Empieza a investigar' },
-]
-
-const RESEARCH_AREAS = [
-  'Psicología',
-  'Neurociencia',
-  'Educación',
-  'Ciencias de la salud',
-  'Ciencias sociales',
-  'Economía conductual',
-  'Ingeniería',
-  'Otra',
-]
-
-const EXPERIMENT_TYPES = [
-  { value: 'PRETEST_POSTTEST',    label: 'Pretest–Postest',   desc: 'Medición antes y después de una intervención' },
-  { value: 'BETWEEN_SUBJECTS',  label: 'Entre grupos',      desc: 'Comparar grupos de participantes distintos' },
-  { value: 'WITHIN_SUBJECTS',   label: 'Intra sujeto',      desc: 'El mismo participante en todas las condiciones' },
-  { value: 'LONGITUDINAL',      label: 'Longitudinal',      desc: 'Seguimiento a lo largo del tiempo' },
-  { value: 'CROSS_SECTIONAL',   label: 'Transversal',       desc: 'Muestra diversa en un único momento' },
+  { number: 1, title: 'Tu rol',     subtitle: 'Una última cosa antes de empezar' },
+  { number: 2, title: 'Todo listo', subtitle: 'Empieza a investigar' },
 ]
 
 export default function Onboarding() {
@@ -60,9 +40,7 @@ export default function Onboarding() {
   const [error, setError]   = useState('')
 
   const [form, setForm] = useState({
-    role_title:       '',
-    research_area:    '',
-    preferred_design: '',
+    role_title: '',
   })
 
   const set = (key, value) => {
@@ -72,7 +50,6 @@ export default function Onboarding() {
 
   /* ─── Step validations ─── */
   const canContinueStep1 = true
-  const canContinueStep2 = form.research_area !== ''
 
   /* ─── Submit final step ─── */
   const handleFinish = async () => {
@@ -80,9 +57,7 @@ export default function Onboarding() {
     setError('')
     try {
       const payload = {
-        roleTitle:        form.role_title.trim(),
-        researchArea:     form.research_area,
-        preferredDesign:  form.preferred_design,
+        roleTitle: form.role_title.trim(),
       }
       const updated = await updateMe(payload)
       setUser(updated)
@@ -155,48 +130,8 @@ export default function Onboarding() {
           </div>
         )}
 
-        {/* ── Step 2: Research area ── */}
+        {/* ── Step 2: Ready ── */}
         {step === 2 && (
-          <div className={styles.stepContent}>
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Área de investigación</label>
-              <div className={styles.chipGrid}>
-                {RESEARCH_AREAS.map(area => (
-                  <button
-                    key={area}
-                    type="button"
-                    className={`${styles.chip} ${form.research_area === area ? styles.chipActive : ''}`}
-                    onClick={() => set('research_area', area)}
-                  >
-                    {area}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label}>
-                Tipo de experimento favorito  <span className={styles.optional}>(opcional)</span>
-              </label>
-              <div className={styles.designList}>
-                {EXPERIMENT_TYPES.map(t => (
-                  <button
-                    key={t.value}
-                    type="button"
-                    className={`${styles.designOption} ${form.preferred_design === t.value ? styles.designOptionActive : ''}`}
-                    onClick={() => set('preferred_design', t.value)}
-                  >
-                    <div className={styles.designOptionLabel}>{t.label}</div>
-                    <div className={styles.designOptionDesc}>{t.desc}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── Step 3: Ready ── */}
-        {step === 3 && (
           <div className={styles.stepContent}>
             <div className={styles.readyBlock}>
               <div className={styles.readyAvatar}>
@@ -208,9 +143,6 @@ export default function Onboarding() {
               </div>
               {user?.institution && (
                 <div className={styles.readyInstitution}>{user.institution}</div>
-              )}
-              {form.research_area && (
-                <span className={styles.readyBadge}>{form.research_area}</span>
               )}
             </div>
 
@@ -252,17 +184,17 @@ export default function Onboarding() {
           </div>
 
           <div className={styles.footerRight}>
-            {step < 3 && (
+            {step < 2 && (
               <button
                 className={styles.btnNext}
                 onClick={() => setStep(s => s + 1)}
-                disabled={step === 1 ? !canContinueStep1 : !canContinueStep2}
+                disabled={!canContinueStep1}
               >
                 Continuar
                 <IconArrowRight />
               </button>
             )}
-            {step === 3 && (
+            {step === 2 && (
               <button
                 className={styles.btnFinish}
                 onClick={handleFinish}

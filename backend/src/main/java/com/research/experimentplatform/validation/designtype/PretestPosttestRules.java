@@ -45,6 +45,11 @@ public class PretestPosttestRules implements DesignTypeRules {
         return true;
     }
 
+    @Override
+    public boolean requiresPhaseEndDate() {
+        return true;
+    }
+
     // Bloqueamos una fase hasta que la anterior esté completamente respondida.
     @Override
     public void validateSequence(Enrollment enrollment, Phase phase, Long enrollmentId) {

@@ -16,6 +16,7 @@ import com.research.experimentplatform.repository.QuestionRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
 import com.research.experimentplatform.validation.ExperimentValidator;
 import com.research.experimentplatform.validation.PhaseValidator;
+import com.research.experimentplatform.validation.designtype.DesignTypeRulesRegistry;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,11 +33,12 @@ public class PhaseService {
     private final OwnershipChecker ownershipChecker;
     private final PhaseValidator phaseValidator;
     private final ExperimentValidator experimentValidator;
+    private final DesignTypeRulesRegistry designTypeRulesRegistry;
 
     public PhaseService(PhaseRepository phaseRepository, ExperimentRepository experimentRepository,
                         GroupRepository groupRepository, QuestionRepository questionRepository,
                         OwnershipChecker ownershipChecker, PhaseValidator phaseValidator,
-                        ExperimentValidator experimentValidator) {
+                        ExperimentValidator experimentValidator, DesignTypeRulesRegistry designTypeRulesRegistry) {
         this.phaseRepository = phaseRepository;
         this.experimentRepository = experimentRepository;
         this.groupRepository = groupRepository;
@@ -44,6 +46,17 @@ public class PhaseService {
         this.ownershipChecker = ownershipChecker;
         this.phaseValidator = phaseValidator;
         this.experimentValidator = experimentValidator;
+        this.designTypeRulesRegistry = designTypeRulesRegistry;
+    }
+
+    private boolean usesSingleTimeline(Experiment experiment) {
+        if (experiment.getDesignType() == null) return false;
+        return designTypeRulesRegistry.get(experiment.getDesignType()).usesSingleTimeline();
+    }
+
+    private boolean requiresPhaseEndDate(Experiment experiment) {
+        if (experiment.getDesignType() == null) return false;
+        return designTypeRulesRegistry.get(experiment.getDesignType()).requiresPhaseEndDate();
     }
 
     @Transactional
@@ -66,9 +79,12 @@ public class PhaseService {
 
         experimentValidator.validateStructureEditable(experiment);
         phaseValidator.validatePhaseDates(request.getStartDate(), request.getEndDate());
+        phaseValidator.validatePhaseEndDateRequired(request.getEndDate(), requiresPhaseEndDate(experiment));
         phaseValidator.validatePhaseWithinExperimentRange(experiment, request.getStartDate(), request.getEndDate());
         phaseValidator.validatePhaseOrderUnique(experiment.getId(), request.getPhaseOrder(), null);
         phaseValidator.validateNoOverlap(experiment.getId(), request.getStartDate(), request.getEndDate(), null, group);
+        phaseValidator.validateChronologicalOrder(experiment.getId(), request.getName(), request.getPhaseOrder(),
+                request.getStartDate(), null, group != null ? group.getId() : null, usesSingleTimeline(experiment));
 
         Phase phase = new Phase();
         phase.setName(request.getName());
@@ -118,6 +134,7 @@ public class PhaseService {
 
         experimentValidator.validateStructureEditable(experiment);
         phaseValidator.validatePhaseDates(request.getStartDate(), request.getEndDate());
+        phaseValidator.validatePhaseEndDateRequired(request.getEndDate(), requiresPhaseEndDate(experiment));
         phaseValidator.validatePhaseWithinExperimentRange(experiment, request.getStartDate(), request.getEndDate());
 
         int newOrder = request.getPhaseOrder() != null ? request.getPhaseOrder() : phase.getPhaseOrder();
@@ -126,6 +143,9 @@ public class PhaseService {
         }
 
         phaseValidator.validateNoOverlap(experiment.getId(), request.getStartDate(), request.getEndDate(), phaseId, effectiveGroup);
+        phaseValidator.validateChronologicalOrder(experiment.getId(), request.getName(), newOrder,
+                request.getStartDate(), phaseId, effectiveGroup != null ? effectiveGroup.getId() : null,
+                usesSingleTimeline(experiment));
 
         phase.setName(request.getName());
         phase.setPhaseOrder(newOrder);
