@@ -119,6 +119,8 @@
   background: rgba(255, 255, 255, 0.12);
   transition: all 0.3s;
   cursor: pointer;
+  border: none;
+  padding: 0;
 }
 
 .qDot.done {
