@@ -15,6 +15,7 @@ import com.research.experimentplatform.service.ExperimentService;
 import com.research.experimentplatform.service.GroupService;
 import com.research.experimentplatform.service.PhaseService;
 import com.research.experimentplatform.service.ResponseService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +31,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/experiments")
+@Tag(name = "Experimentos", description = "Gestión de experimentos, fases y grupos")
 public class ExperimentController {
 
     private final ExperimentService experimentService;

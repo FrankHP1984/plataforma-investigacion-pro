@@ -7,6 +7,7 @@ import com.research.experimentplatform.dto.ResponseDTO;
 import com.research.experimentplatform.dto.SubmitResponseRequest;
 import com.research.experimentplatform.service.QuestionService;
 import com.research.experimentplatform.service.ResponseService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,8 +17,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+
 @RestController
 @RequestMapping("/api/questions")
+@Tag(name = "Preguntas y respuestas", description = "Preguntas de cada fase y envío de respuestas")
 public class QuestionController {
 
     private final QuestionService questionService;

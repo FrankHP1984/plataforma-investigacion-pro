@@ -5,6 +5,7 @@ import com.research.experimentplatform.dto.UpdateUserRequest;
 import com.research.experimentplatform.dto.UserDTO;
 import com.research.experimentplatform.model.UserRole;
 import com.research.experimentplatform.service.UserService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
+@Tag(name = "Usuarios", description = "Sincronización y gestión del perfil de usuario autenticado")
 public class UserController {
 
     private final UserService userService;

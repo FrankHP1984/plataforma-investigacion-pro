@@ -4,6 +4,7 @@ import com.research.experimentplatform.dto.EnrollParticipantRequest;
 import com.research.experimentplatform.dto.EnrollmentDTO;
 import com.research.experimentplatform.model.EnrollmentStatus;
 import com.research.experimentplatform.service.EnrollmentService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/enrollments")
+@Tag(name = "Inscripciones", description = "Inscripción de participantes y su progreso en el experimento")
 public class EnrollmentController {
 
     private final EnrollmentService enrollmentService;

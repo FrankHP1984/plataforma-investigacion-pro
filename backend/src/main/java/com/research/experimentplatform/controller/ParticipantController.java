@@ -3,6 +3,7 @@ package com.research.experimentplatform.controller;
 import com.research.experimentplatform.dto.ParticipantDTO;
 import com.research.experimentplatform.dto.UpdateParticipantRequest;
 import com.research.experimentplatform.service.ParticipantService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/participants")
+@Tag(name = "Participantes", description = "Perfil y datos de los participantes")
 public class ParticipantController {
 
     private final ParticipantService participantService;

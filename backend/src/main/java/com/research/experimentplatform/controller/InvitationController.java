@@ -5,6 +5,7 @@ import com.research.experimentplatform.dto.CreateInvitationRequest;
 import com.research.experimentplatform.dto.EnrollmentDTO;
 import com.research.experimentplatform.dto.InvitationDTO;
 import com.research.experimentplatform.service.InvitationService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@Tag(name = "Invitaciones", description = "Invitación de participantes a un experimento")
 public class InvitationController {
 
     private final InvitationService invitationService;
