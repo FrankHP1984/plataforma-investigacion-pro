@@ -7,6 +7,7 @@ import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.model.UserRole;
+import com.research.experimentplatform.repository.EnrollmentRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,9 @@ class OwnershipCheckerTest {
 
     @Mock
     private ExperimentRepository experimentRepository;
+
+    @Mock
+    private EnrollmentRepository enrollmentRepository;
 
     @InjectMocks
     private OwnershipChecker ownershipChecker;
@@ -79,5 +83,24 @@ class OwnershipCheckerTest {
 
         assertThrows(ResourceNotFoundException.class,
                 () -> ownershipChecker.checkExperimentOwnership(99L, "supa-dueno"));
+    }
+
+    // --- checkParticipantOwnership ---
+
+    @Test
+    void checkParticipantOwnership_tieneEnrollmentEnExperimentoDelInvestigador_noLanza() {
+        when(enrollmentRepository.existsByParticipantIdAndExperimentOwnerSupabaseId(7L, "supa-dueno"))
+                .thenReturn(true);
+
+        assertDoesNotThrow(() -> ownershipChecker.checkParticipantOwnership(7L, "supa-dueno"));
+    }
+
+    @Test
+    void checkParticipantOwnership_sinRelacionConElInvestigador_lanzaForbidden() {
+        when(enrollmentRepository.existsByParticipantIdAndExperimentOwnerSupabaseId(7L, "supa-otro"))
+                .thenReturn(false);
+
+        assertThrows(ForbiddenException.class,
+                () -> ownershipChecker.checkParticipantOwnership(7L, "supa-otro"));
     }
 }

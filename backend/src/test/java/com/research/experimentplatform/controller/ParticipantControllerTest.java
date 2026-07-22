@@ -58,11 +58,19 @@ class ParticipantControllerTest {
     }
 
     @Test
-    void getParticipant_comoResearcher_devuelve200() throws Exception {
+    void getParticipant_comoResearcher_devuelve200YPasaSupabaseIdSinAdmin() throws Exception {
         mockMvc.perform(get("/api/participants/7").with(TestAuth.researcher(SUPA_ID)))
                 .andExpect(status().isOk());
 
-        verify(participantService).getParticipant(7L);
+        verify(participantService).getParticipant(7L, SUPA_ID, false);
+    }
+
+    @Test
+    void getParticipant_comoAdmin_devuelve200YPasaFlagAdmin() throws Exception {
+        mockMvc.perform(get("/api/participants/7").with(TestAuth.admin(SUPA_ID)))
+                .andExpect(status().isOk());
+
+        verify(participantService).getParticipant(7L, SUPA_ID, true);
     }
 
     @Test

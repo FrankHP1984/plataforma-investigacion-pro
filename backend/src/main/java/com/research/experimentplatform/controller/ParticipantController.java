@@ -38,8 +38,11 @@ public class ParticipantController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
-    public ResponseEntity<ParticipantDTO> getParticipant(@PathVariable Long id) {
-        ParticipantDTO participant = participantService.getParticipant(id);
+    public ResponseEntity<ParticipantDTO> getParticipant(@PathVariable Long id, Authentication authentication) {
+        String supabaseId = (String) authentication.getDetails();
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        ParticipantDTO participant = participantService.getParticipant(id, supabaseId, isAdmin);
         return ResponseEntity.ok(participant);
     }
 

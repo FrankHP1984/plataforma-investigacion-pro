@@ -34,4 +34,8 @@ public final class TestAuth {
     public static RequestPostProcessor participant(String supabaseId) {
         return as("PARTICIPANT", supabaseId);
     }
+
+    public static RequestPostProcessor admin(String supabaseId) {
+        return as("ADMIN", supabaseId);
+    }
 }

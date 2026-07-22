@@ -29,6 +29,17 @@ memoria_*.txt
 # Notas internas de seguimiento (no se versionan)
 DEUDA_TECNICA.md
 TECH_DEBT.md
+KICKOFF.md
+INFORME_PRUEBAS.md
+HALLAZGOS_TESTING_VALIDACIONES.md
+
+# Infraestructura de testing local generada por subagentes (no se versiona)
+/testing/
+/tests/
+/validation-specs/
+frontend/e2e/
+frontend/test-results/
+frontend/playwright.config.js
 
 # Editor local (raiz del repo)
 .vscode/

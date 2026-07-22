@@ -85,11 +85,12 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(405, ex.getMessage()));
     }
 
+    // No se expone ex.getMessage()/getClass() al cliente: podría filtrar detalles internos
+    // (stacktraces parciales, mensajes de driver JDBC). El detalle completo ya queda en el log.
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneric(Exception ex) {
         logger.error("Excepción no controlada", ex);
-        String msg = ex.getClass().getSimpleName() + ": " + ex.getMessage();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorResponse(500, msg));
+                .body(new ErrorResponse(500, "Internal server error"));
     }
 }

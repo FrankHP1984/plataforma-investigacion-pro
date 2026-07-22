@@ -9,6 +9,7 @@ import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.repository.ParticipantRepository;
 import com.research.experimentplatform.repository.UserRepository;
+import com.research.experimentplatform.security.OwnershipChecker;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +18,14 @@ public class ParticipantService {
 
     private final ParticipantRepository participantRepository;
     private final UserRepository userRepository;
+    private final OwnershipChecker ownershipChecker;
 
     public ParticipantService(ParticipantRepository participantRepository,
-                             UserRepository userRepository) {
+                             UserRepository userRepository,
+                             OwnershipChecker ownershipChecker) {
         this.participantRepository = participantRepository;
         this.userRepository = userRepository;
+        this.ownershipChecker = ownershipChecker;
     }
 
     @Transactional
@@ -45,7 +49,10 @@ public class ParticipantService {
         return convertToDTO(participant);
     }
 
-    public ParticipantDTO getParticipant(Long id) {
+    public ParticipantDTO getParticipant(Long id, String supabaseId, boolean isAdmin) {
+        if (!isAdmin) {
+            ownershipChecker.checkParticipantOwnership(id, supabaseId);
+        }
         Participant participant = participantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Participant not found"));
         return convertToDTO(participant);

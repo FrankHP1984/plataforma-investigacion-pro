@@ -26,6 +26,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     Optional<Enrollment> findByParticipantIdAndExperimentId(Long participantId, Long experimentId);
     
     boolean existsByParticipantIdAndExperimentId(Long participantId, Long experimentId);
+
+    boolean existsByParticipantIdAndExperimentOwnerSupabaseId(Long participantId, String supabaseId);
     
     long countByExperimentIdAndStatus(Long experimentId, EnrollmentStatus status);
 
