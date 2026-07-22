@@ -13,7 +13,6 @@ import PrivacyPolicy     from '../pages/public/PrivacyPolicy'
 import Onboarding          from '../pages/researcher/Onboarding'
 import Dashboard           from '../pages/researcher/Dashboard'
 import ExperimentDetail    from '../pages/researcher/ExperimentDetail'
-import ExperimentWizard    from '../pages/researcher/ExperimentWizard'
 import ResponsesAnalytics  from '../pages/researcher/ResponsesAnalytics'
 import ProfileResearcher   from '../pages/researcher/ProfileResearcher'
 
@@ -64,9 +63,6 @@ export default function AppRouter() {
       } />
       <Route path="/experiments/:id" element={
         <PrivateRoute role="RESEARCHER"><ExperimentDetail /></PrivateRoute>
-      } />
-      <Route path="/experiments/:id/wizard" element={
-        <PrivateRoute role="RESEARCHER"><ExperimentWizard /></PrivateRoute>
       } />
       <Route path="/experiments/:id/analytics" element={
         <PrivateRoute role="RESEARCHER"><ResponsesAnalytics /></PrivateRoute>
