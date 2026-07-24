@@ -1,5 +1,9 @@
 # Plataforma Investigación Pro
 
+[![CI](https://github.com/FrankHP1984/plataforma-investigacion-pro/actions/workflows/ci.yml/badge.svg)](https://github.com/FrankHP1984/plataforma-investigacion-pro/actions/workflows/ci.yml)
+
+La cobertura de tests del backend se mide con JaCoCo en cada ejecución de CI y se publica como artefacto descargable del workflow (no hay badge de cobertura en vivo para no depender de un servicio externo con token).
+
 Plataforma web para diseñar, configurar y gestionar experimentos con participantes humanos en entornos académicos y de investigación. Cubre el ciclo de vida completo del estudio: diseño metodológico → captación de participantes → recogida de datos → exportación para análisis.
 
 ---
