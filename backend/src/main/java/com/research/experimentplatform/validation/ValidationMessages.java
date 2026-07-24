@@ -85,6 +85,9 @@ public final class ValidationMessages {
     public static final String PRETEST_POSTTEST_FECHA_FIN_OBLIGATORIA =
             "En un diseño Pretest-Postest la fecha de finalización de la fase es obligatoria, para evitar solapamientos entre pretest y postest.";
 
+    public static final String FASE_ABIERTA_DEBE_SER_LA_ULTIMA =
+            "Solo la última fase de la secuencia puede quedar sin fecha de finalización. Añade una fecha de fin o cambia el orden de las fases.";
+
     // --- Question ---
     public static final String MULTIPLE_CHOICE_MIN_OPCIONES = "Las preguntas de opción múltiple deben tener al menos 2 opciones";
     public static final String SCALE_REQUIERE_MIN_Y_MAX = "Las preguntas de escala deben definir un valor mínimo y máximo";

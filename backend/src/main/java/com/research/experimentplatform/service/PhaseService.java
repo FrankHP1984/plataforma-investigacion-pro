@@ -77,14 +77,19 @@ public class PhaseService {
             }
         }
 
+        boolean singleTimeline = usesSingleTimeline(experiment);
+
         experimentValidator.validateStructureEditable(experiment);
         phaseValidator.validatePhaseDates(request.getStartDate(), request.getEndDate());
         phaseValidator.validatePhaseEndDateRequired(request.getEndDate(), requiresPhaseEndDate(experiment));
+        phaseValidator.validateOpenEndedOnlyIfLast(experiment.getId(), request.getPhaseOrder(),
+                request.getEndDate(), null, singleTimeline);
         phaseValidator.validatePhaseWithinExperimentRange(experiment, request.getStartDate(), request.getEndDate());
         phaseValidator.validatePhaseOrderUnique(experiment.getId(), request.getPhaseOrder(), null);
-        phaseValidator.validateNoOverlap(experiment.getId(), request.getStartDate(), request.getEndDate(), null, group);
+        phaseValidator.validateNoOverlap(experiment.getId(), request.getStartDate(), request.getEndDate(), null, group,
+                request.getPhaseOrder(), singleTimeline);
         phaseValidator.validateChronologicalOrder(experiment.getId(), request.getName(), request.getPhaseOrder(),
-                request.getStartDate(), null, group != null ? group.getId() : null, usesSingleTimeline(experiment));
+                request.getStartDate(), null, group != null ? group.getId() : null, singleTimeline);
 
         Phase phase = new Phase();
         phase.setName(request.getName());
@@ -132,6 +137,8 @@ public class PhaseService {
             }
         }
 
+        boolean singleTimeline = usesSingleTimeline(experiment);
+
         experimentValidator.validateStructureEditable(experiment);
         phaseValidator.validatePhaseDates(request.getStartDate(), request.getEndDate());
         phaseValidator.validatePhaseEndDateRequired(request.getEndDate(), requiresPhaseEndDate(experiment));
@@ -142,10 +149,13 @@ public class PhaseService {
             phaseValidator.validatePhaseOrderUnique(experiment.getId(), newOrder, phaseId);
         }
 
-        phaseValidator.validateNoOverlap(experiment.getId(), request.getStartDate(), request.getEndDate(), phaseId, effectiveGroup);
+        phaseValidator.validateOpenEndedOnlyIfLast(experiment.getId(), newOrder, request.getEndDate(),
+                phaseId, singleTimeline);
+        phaseValidator.validateNoOverlap(experiment.getId(), request.getStartDate(), request.getEndDate(), phaseId,
+                effectiveGroup, newOrder, singleTimeline);
         phaseValidator.validateChronologicalOrder(experiment.getId(), request.getName(), newOrder,
                 request.getStartDate(), phaseId, effectiveGroup != null ? effectiveGroup.getId() : null,
-                usesSingleTimeline(experiment));
+                singleTimeline);
 
         phase.setName(request.getName());
         phase.setPhaseOrder(newOrder);

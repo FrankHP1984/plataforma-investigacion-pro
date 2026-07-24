@@ -101,7 +101,7 @@ class PhaseValidatorTest {
 
         assertThrows(BadRequestException.class, () ->
                 phaseValidator.validateNoOverlap(10L,
-                        LocalDateTime.now().plusDays(5), LocalDateTime.now().plusDays(15), null, null));
+                        LocalDateTime.now().plusDays(5), LocalDateTime.now().plusDays(15), null, null, null, false));
     }
 
     @Test
@@ -114,7 +114,7 @@ class PhaseValidatorTest {
         when(phaseRepository.findByExperimentId(10L)).thenReturn(List.of(existente));
 
         assertDoesNotThrow(() -> phaseValidator.validateNoOverlap(10L,
-                LocalDateTime.now().plusDays(11), LocalDateTime.now().plusDays(20), null, null));
+                LocalDateTime.now().plusDays(11), LocalDateTime.now().plusDays(20), null, null, null, false));
     }
 
     @Test
@@ -128,7 +128,7 @@ class PhaseValidatorTest {
 
         assertThrows(BadRequestException.class, () ->
                 phaseValidator.validateNoOverlap(10L,
-                        LocalDateTime.now().plusDays(5), LocalDateTime.now().plusDays(15), null, null));
+                        LocalDateTime.now().plusDays(5), LocalDateTime.now().plusDays(15), null, null, null, false));
     }
 
     @Test
@@ -142,7 +142,7 @@ class PhaseValidatorTest {
 
         assertThrows(BadRequestException.class, () ->
                 phaseValidator.validateNoOverlap(10L,
-                        LocalDateTime.now().plusDays(5), null, null, null));
+                        LocalDateTime.now().plusDays(5), null, null, null, null, false));
     }
 
     @Test
@@ -154,7 +154,7 @@ class PhaseValidatorTest {
         when(phaseRepository.findByExperimentId(10L)).thenReturn(List.of(existente));
 
         assertThrows(BadRequestException.class, () ->
-                phaseValidator.validateNoOverlap(10L, LocalDateTime.now().plusDays(1), null, null, null));
+                phaseValidator.validateNoOverlap(10L, LocalDateTime.now().plusDays(1), null, null, null, null, false));
     }
 
     @Test
@@ -172,7 +172,7 @@ class PhaseValidatorTest {
         when(phaseRepository.findByExperimentId(10L)).thenReturn(List.of(faseGrupoA));
 
         assertDoesNotThrow(() -> phaseValidator.validateNoOverlap(10L,
-                LocalDateTime.now(), LocalDateTime.now().plusDays(10), null, grupoB));
+                LocalDateTime.now(), LocalDateTime.now().plusDays(10), null, grupoB, null, false));
     }
 
     @Test
@@ -188,7 +188,7 @@ class PhaseValidatorTest {
         when(phaseRepository.findByExperimentId(10L)).thenReturn(List.of(faseGrupoA));
 
         assertThrows(BadRequestException.class, () -> phaseValidator.validateNoOverlap(10L,
-                LocalDateTime.now().plusDays(5), LocalDateTime.now().plusDays(15), null, grupoA));
+                LocalDateTime.now().plusDays(5), LocalDateTime.now().plusDays(15), null, grupoA, null, false));
     }
 
     // --- validateChronologicalOrder ---
@@ -231,5 +231,57 @@ class PhaseValidatorTest {
         assertDoesNotThrow(() ->
                 phaseValidator.validateChronologicalOrder(10L, "Ola 2", 2,
                         LocalDateTime.now().minusDays(1), null, null, false));
+    }
+
+    // --- validateOpenEndedOnlyIfLast / regresión: fase abierta en LONGITUDINAL bloqueando fases posteriores ---
+    // Hallazgo real: en LONGITUDINAL no se exige fecha de fin (a diferencia de Pretest-Postest),
+    // pero una fase sin fecha de fin se trataba como abierta indefinidamente en validateNoOverlap,
+    // bloqueando cualquier fase posterior de la secuencia. Ahora solo se permite dejar abierta la
+    // última fase de la secuencia (mayor phaseOrder).
+
+    @Test
+    void validateOpenEndedOnlyIfLast_hayFaseConOrdenMayor_lanzaBadRequest() {
+        Phase ola2 = new Phase();
+        ola2.setId(2L);
+        ola2.setPhaseOrder(2);
+        when(phaseRepository.findByExperimentId(10L)).thenReturn(List.of(ola2));
+
+        assertThrows(BadRequestException.class, () ->
+                phaseValidator.validateOpenEndedOnlyIfLast(10L, 1, null, null, true));
+    }
+
+    @Test
+    void validateOpenEndedOnlyIfLast_esLaUltima_noLanza() {
+        Phase ola1 = new Phase();
+        ola1.setId(1L);
+        ola1.setPhaseOrder(1);
+        when(phaseRepository.findByExperimentId(10L)).thenReturn(List.of(ola1));
+
+        assertDoesNotThrow(() ->
+                phaseValidator.validateOpenEndedOnlyIfLast(10L, 2, null, null, true));
+    }
+
+    @Test
+    void validateOpenEndedOnlyIfLast_tieneFechaDeFin_noSeAplicaAunqueNoSeaLaUltima() {
+        // Con endDate presente, el método no necesita consultar el repositorio: no hay nada que validar.
+        assertDoesNotThrow(() ->
+                phaseValidator.validateOpenEndedOnlyIfLast(10L, 1, LocalDateTime.now().plusDays(10), null, true));
+    }
+
+    @Test
+    void validateNoOverlap_faseAbiertaAnteriorEnLineaTemporalUnica_noBloqueaLaSiguiente() {
+        // Antes del fix: esta fase (Ola 1, sin endDate, phaseOrder=1) hacía que crear la Ola 2
+        // (phaseOrder=2, posterior) fallara por "solapamiento", ya que se trataba como abierta
+        // para siempre. Ahora, al ser anterior por orden en una línea temporal única, no bloquea.
+        Phase ola1 = new Phase();
+        ola1.setId(1L);
+        ola1.setName("Ola 1 (abierta)");
+        ola1.setPhaseOrder(1);
+        ola1.setStartDate(LocalDateTime.now());
+        when(phaseRepository.findByExperimentId(10L)).thenReturn(List.of(ola1));
+
+        assertDoesNotThrow(() -> phaseValidator.validateNoOverlap(10L,
+                LocalDateTime.now().plusDays(30), LocalDateTime.now().plusDays(40),
+                null, null, 2, true));
     }
 }

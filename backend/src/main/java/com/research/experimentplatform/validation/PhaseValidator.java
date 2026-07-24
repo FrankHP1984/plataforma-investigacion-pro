@@ -39,6 +39,24 @@ public class PhaseValidator {
         }
     }
 
+    // Trampa detectada en diseños de línea temporal única con más de 2 fases (p. ej.
+    // LONGITUDINAL, que no exige fecha de fin como Pretest-Postest): una fase sin fecha de fin
+    // se trata como abierta indefinidamente en validateNoOverlap, lo que bloquearía cualquier
+    // fase posterior de la secuencia. Solo se permite dejarla abierta si es la última (mayor
+    // phaseOrder); las fases intermedias deben tener fecha de fin.
+    public void validateOpenEndedOnlyIfLast(Long experimentId, Integer phaseOrder, LocalDateTime endDate,
+                                             Long excludePhaseId, boolean usesSingleTimeline) {
+        if (!usesSingleTimeline || endDate != null || phaseOrder == null) return;
+
+        List<Phase> existing = phaseRepository.findByExperimentId(experimentId);
+        boolean existsLaterPhase = existing.stream()
+                .filter(p -> excludePhaseId == null || !p.getId().equals(excludePhaseId))
+                .anyMatch(p -> p.getPhaseOrder() != null && p.getPhaseOrder() > phaseOrder);
+        if (existsLaterPhase) {
+            throw new BadRequestException(ValidationMessages.FASE_ABIERTA_DEBE_SER_LA_ULTIMA);
+        }
+    }
+
     // Las fechas de la fase deben estar dentro del rango del experimento (si este tiene fechas definidas).
     public void validatePhaseWithinExperimentRange(Experiment experiment, LocalDateTime startDate, LocalDateTime endDate) {
         if (experiment.getStartDate() != null && startDate != null
@@ -71,8 +89,14 @@ public class PhaseValidator {
     //   se ignoran entre sí: en BETWEEN_SUBJECTS las fases de distintos grupos son pistas paralelas
     //   independientes que se ejecutan a propósito al mismo tiempo, no un solapamiento real.
     // excludePhaseId sirve para ignorar la propia fase al actualizar.
+    // newPhaseOrder/usesSingleTimeline: en una línea temporal única el orden de las fases (ya
+    // garantizado coherente por validateChronologicalOrder, y por validateOpenEndedOnlyIfLast
+    // para la fase abierta) basta para saber cuál va antes; una fase sin fecha de fin que
+    // precede a otra por orden no debe tratarse como si esa fase posterior nunca pudiera
+    // empezar (y viceversa si la fase nueva es la abierta y va antes que una existente).
     public void validateNoOverlap(Long experimentId, LocalDateTime newStart, LocalDateTime newEnd,
-                                   Long excludePhaseId, Group newGroup) {
+                                   Long excludePhaseId, Group newGroup,
+                                   Integer newPhaseOrder, boolean usesSingleTimeline) {
         if (newStart == null) return;
 
         Long newGroupId = newGroup != null ? newGroup.getId() : null;
@@ -84,6 +108,13 @@ public class PhaseValidator {
             Long existingGroupId = p.getGroup() != null ? p.getGroup().getId() : null;
             if (newGroupId != null && existingGroupId != null && !newGroupId.equals(existingGroupId)) {
                 continue;
+            }
+
+            if (usesSingleTimeline && newPhaseOrder != null && p.getPhaseOrder() != null
+                    && !p.getPhaseOrder().equals(newPhaseOrder)) {
+                boolean existingIsBeforeNew = p.getPhaseOrder() < newPhaseOrder;
+                if (existingIsBeforeNew && p.getEndDate() == null) continue;
+                if (!existingIsBeforeNew && newEnd == null) continue;
             }
 
             if (overlaps(newStart, newEnd, p.getStartDate(), p.getEndDate())) {
