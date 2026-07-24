@@ -40,6 +40,12 @@ const IconChevronRight = () => (
     <polyline points="9 18 15 12 9 6"/>
   </svg>
 )
+const IconUser = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </svg>
+)
 const IconX = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     <line x1="18" y1="6" x2="6" y2="18"/>
@@ -230,6 +236,13 @@ export default function Dashboard() {
           <span className={`${styles.breadcrumbItem} ${styles.breadcrumbActive}`}>Dashboard</span>
         </div>
         <div className={styles.topbarActions}>
+          <button
+            className={`${styles.topbarBtn} ${styles.topbarBtnGhost}`}
+            onClick={() => navigate('/profile')}
+          >
+            <IconUser />
+            Mi perfil
+          </button>
           <button
             className={`${styles.topbarBtn} ${styles.topbarBtnGhost}`}
             onClick={() => setShowModal(true)}

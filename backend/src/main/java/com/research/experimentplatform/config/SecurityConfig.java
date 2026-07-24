@@ -1,5 +1,6 @@
 package com.research.experimentplatform.config;
 
+import com.research.experimentplatform.security.ApiKeyAuthenticationFilter;
 import com.research.experimentplatform.security.SupabaseAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -22,12 +23,15 @@ import java.util.List;
 public class SecurityConfig {
 
     private final SupabaseAuthenticationFilter supabaseAuthenticationFilter;
+    private final ApiKeyAuthenticationFilter apiKeyAuthenticationFilter;
 
     @Value("${cors.allowed-origins:http://localhost:3000,http://localhost:5173}")
     private String allowedOrigins;
 
-    public SecurityConfig(SupabaseAuthenticationFilter supabaseAuthenticationFilter) {
+    public SecurityConfig(SupabaseAuthenticationFilter supabaseAuthenticationFilter,
+                           ApiKeyAuthenticationFilter apiKeyAuthenticationFilter) {
         this.supabaseAuthenticationFilter = supabaseAuthenticationFilter;
+        this.apiKeyAuthenticationFilter = apiKeyAuthenticationFilter;
     }
 
     @Bean
@@ -50,6 +54,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
+                // Filtro que valida claves de acceso personales (prefijo "pit_")
+                .addFilterBefore(apiKeyAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 // Filtro que valida tokens de Supabase
                 .addFilterBefore(supabaseAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

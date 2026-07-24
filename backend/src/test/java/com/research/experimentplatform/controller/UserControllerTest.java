@@ -2,6 +2,7 @@ package com.research.experimentplatform.controller;
 
 import com.research.experimentplatform.controller.support.TestAuth;
 import com.research.experimentplatform.controller.support.WebMvcTestSecurityConfig;
+import com.research.experimentplatform.security.ApiKeyAuthenticationFilter;
 import com.research.experimentplatform.security.SupabaseAuthenticationFilter;
 import com.research.experimentplatform.service.UserService;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 
 @WebMvcTest(controllers = UserController.class,
         excludeFilters = @ComponentScan.Filter(
-                type = FilterType.ASSIGNABLE_TYPE, classes = SupabaseAuthenticationFilter.class))
+                type = FilterType.ASSIGNABLE_TYPE,
+                classes = { SupabaseAuthenticationFilter.class, ApiKeyAuthenticationFilter.class }))
 @Import(WebMvcTestSecurityConfig.class)
 class UserControllerTest {
 

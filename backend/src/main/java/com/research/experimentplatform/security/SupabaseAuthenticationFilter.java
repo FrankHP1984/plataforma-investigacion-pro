@@ -82,6 +82,13 @@ public class SupabaseAuthenticationFilter extends OncePerRequestFilter {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
 
+            // Las claves de acceso personales las gestiona ApiKeyAuthenticationFilter; evita
+            // intentar parsearlas como JWT (y loguear un error espurio en cada petición).
+            if (token.startsWith(com.research.experimentplatform.service.ApiKeyService.TOKEN_PREFIX)) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             try {
                 // Lazy load si el init falló (con cooldown, ver loadEcPublicKeyIfNeeded)
                 loadEcPublicKeyIfNeeded();

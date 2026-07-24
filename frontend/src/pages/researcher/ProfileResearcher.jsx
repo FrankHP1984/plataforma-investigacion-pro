@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import Sidebar from '../../components/layout/Sidebar'
 import { useAuthContext } from '../../context/AuthContext'
 import { fetchMe, deleteMe } from '../../api/users'
+import { listApiKeys, createApiKey, revokeApiKey } from '../../api/apiKeys'
 import styles from './ProfileResearcher.module.css'
 
 const IconCheck = () => (
@@ -40,14 +41,6 @@ const IconStar = () => (
   </svg>
 )
 
-const IconDownload = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-    <polyline points="7 10 12 15 17 10"/>
-    <line x1="12" y1="15" x2="12" y2="3"/>
-  </svg>
-)
-
 export default function ProfileResearcher() {
   const { user, logout } = useAuthContext()
   const navigate = useNavigate()
@@ -69,6 +62,13 @@ export default function ProfileResearcher() {
   })
   
   const [researchAreas] = useState([])
+
+  const [apiKeys, setApiKeys] = useState([])
+  const [loadingKeys, setLoadingKeys] = useState(true)
+  const [newKeyLabel, setNewKeyLabel] = useState('')
+  const [creatingKey, setCreatingKey] = useState(false)
+  const [justCreatedToken, setJustCreatedToken] = useState(null) // { token, label } — solo se muestra una vez
+  const [keyError, setKeyError] = useState('')
 
   // Cargar datos del usuario al montar
   useEffect(() => {
@@ -92,6 +92,52 @@ export default function ProfileResearcher() {
     }
     loadUserData()
   }, [])
+
+  const loadApiKeys = async () => {
+    setLoadingKeys(true)
+    try {
+      const data = await listApiKeys()
+      setApiKeys(data)
+    } catch (error) {
+      console.error('Error loading api keys:', error)
+    } finally {
+      setLoadingKeys(false)
+    }
+  }
+
+  useEffect(() => { loadApiKeys() }, [])
+
+  const handleCreateApiKey = async (e) => {
+    e.preventDefault()
+    if (!newKeyLabel.trim()) return
+    setCreatingKey(true)
+    setKeyError('')
+    try {
+      const created = await createApiKey(newKeyLabel.trim())
+      setJustCreatedToken({ token: created.token, label: created.label })
+      setNewKeyLabel('')
+      await loadApiKeys()
+    } catch (error) {
+      setKeyError(error.message || 'No se pudo crear la clave')
+    } finally {
+      setCreatingKey(false)
+    }
+  }
+
+  const handleRevokeApiKey = async (id) => {
+    if (!window.confirm('¿Revocar esta clave? Cualquier integración que la use dejará de funcionar de inmediato.')) return
+    try {
+      await revokeApiKey(id)
+      await loadApiKeys()
+    } catch (error) {
+      alert(error.message || 'No se pudo revocar la clave')
+    }
+  }
+
+  const fmtFecha = (iso) => {
+    if (!iso) return 'Nunca'
+    return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+  }
 
   const getInitials = (name) => {
     return name.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase()
@@ -136,12 +182,6 @@ export default function ProfileResearcher() {
                 onClick={() => setActiveTab('security')}
               >
                 Seguridad
-              </button>
-              <button
-                className={`${styles.profileTab} ${activeTab === 'notifications' ? styles.active : ''}`}
-                onClick={() => setActiveTab('notifications')}
-              >
-                Notificaciones
               </button>
             </div>
 
@@ -243,20 +283,6 @@ export default function ProfileResearcher() {
 
                 <div className={styles.securityItem}>
                   <div className={styles.secInfo}>
-                    <div className={styles.secLabel}>Autenticación en dos pasos (2FA)</div>
-                    <div className={styles.secSub}>Protege tu cuenta con un segundo factor</div>
-                  </div>
-                  <span className={`${styles.secStatus} ${styles.secWarn}`}>
-                    <IconAlert />
-                    No activado
-                  </span>
-                  <button className={styles.btnGhost} style={{ fontSize: 12, padding: '6px 14px' }}>
-                    Activar
-                  </button>
-                </div>
-
-                <div className={styles.securityItem}>
-                  <div className={styles.secInfo}>
                     <div className={styles.secLabel}>Sesiones activas</div>
                     <div className={styles.secSub}>1 sesión activa · Chrome en macOS</div>
                   </div>
@@ -264,6 +290,100 @@ export default function ProfileResearcher() {
                     Ver sesiones
                   </button>
                 </div>
+              </div>
+
+              <div className={styles.card}>
+                <div className={styles.cardTitle}>Claves de acceso personales</div>
+                <div className={styles.cardSub}>
+                  Permiten que una aplicación externa (p. ej. un servidor MCP) actúe en tu nombre sin usar tu contraseña.
+                  El valor completo solo se muestra una vez, al crearla.
+                </div>
+
+                {justCreatedToken && (
+                  <div style={{
+                    background: 'rgba(0,212,170,0.08)', border: '1px solid rgba(0,212,170,0.3)',
+                    borderRadius: 10, padding: '14px 16px', marginBottom: 16
+                  }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--cyan)', marginBottom: 6 }}>
+                      Clave &quot;{justCreatedToken.label}&quot; creada — cópiala ahora, no volverá a mostrarse
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <code style={{
+                        flex: 1, fontSize: 12.5, padding: '8px 10px', background: 'var(--bg)',
+                        border: '1px solid var(--border)', borderRadius: 6, overflowX: 'auto', whiteSpace: 'nowrap'
+                      }}>
+                        {justCreatedToken.token}
+                      </code>
+                      <button
+                        className={styles.btnGhost}
+                        style={{ fontSize: 12, padding: '6px 14px', whiteSpace: 'nowrap' }}
+                        onClick={() => navigator.clipboard.writeText(justCreatedToken.token)}
+                      >
+                        Copiar
+                      </button>
+                      <button
+                        className={styles.btnGhost}
+                        style={{ fontSize: 12, padding: '6px 14px' }}
+                        onClick={() => setJustCreatedToken(null)}
+                      >
+                        Listo
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <form onSubmit={handleCreateApiKey} style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+                  <div className={styles.field} style={{ flex: 1, marginBottom: 0 }}>
+                    <label htmlFor="new-api-key-label" style={{ fontSize: 11 }}>Etiqueta</label>
+                    <input
+                      id="new-api-key-label"
+                      type="text"
+                      placeholder="Ej. Servidor MCP local"
+                      value={newKeyLabel}
+                      onChange={e => setNewKeyLabel(e.target.value)}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className={styles.btnGhost}
+                    style={{ fontSize: 12, padding: '6px 14px', alignSelf: 'flex-end', height: 38 }}
+                    disabled={creatingKey || !newKeyLabel.trim()}
+                  >
+                    {creatingKey ? 'Creando...' : 'Nueva clave'}
+                  </button>
+                </form>
+                {keyError && <p style={{ color: 'var(--danger)', fontSize: 12.5, marginTop: -8, marginBottom: 12 }}>{keyError}</p>}
+
+                {loadingKeys ? (
+                  <div style={{ fontSize: 13, color: 'var(--muted)' }}>Cargando claves...</div>
+                ) : apiKeys.length === 0 ? (
+                  <div style={{ fontSize: 13, color: 'var(--muted)' }}>Todavía no has creado ninguna clave.</div>
+                ) : (
+                  apiKeys.map(k => (
+                    <div key={k.id} className={styles.securityItem}>
+                      <div className={styles.secInfo}>
+                        <div className={styles.secLabel}>{k.label}</div>
+                        <div className={styles.secSub}>
+                          {k.prefix}… · creada el {fmtFecha(k.createdAt)} · último uso: {fmtFecha(k.lastUsedAt)}
+                        </div>
+                      </div>
+                      {k.revoked ? (
+                        <span className={`${styles.secStatus} ${styles.secWarn}`}>
+                          <IconAlert />
+                          Revocada
+                        </span>
+                      ) : (
+                        <button
+                          className={styles.btnGhost}
+                          style={{ fontSize: 12, padding: '6px 14px' }}
+                          onClick={() => handleRevokeApiKey(k.id)}
+                        >
+                          Revocar
+                        </button>
+                      )}
+                    </div>
+                  ))
+                )}
               </div>
 
               <div className={styles.dangerZone}>
@@ -276,52 +396,6 @@ export default function ProfileResearcher() {
                 </button>
               </div>
 
-            </div>
-
-            {/* TAB: NOTIFICATIONS */}
-            <div className={`${styles.tabPanel} ${activeTab === 'notifications' ? styles.active : ''}`}>
-              <div className={styles.card}>
-                <div className={styles.cardTitle}>Preferencias de notificación</div>
-                <div className={styles.cardSub}>Elige cuándo quieres recibir emails de Sopheron.</div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-                  <div className={styles.securityItem}>
-                    <div className={styles.secInfo}>
-                      <div className={styles.secLabel}>Nueva inscripción en experimento</div>
-                      <div className={styles.secSub}>Cuando un participante confirma su inscripción</div>
-                    </div>
-                    <div className={styles.toggle}><div className={styles.toggleKnob} /></div>
-                  </div>
-                  <div className={styles.securityItem}>
-                    <div className={styles.secInfo}>
-                      <div className={styles.secLabel}>Cuestionario completado</div>
-                      <div className={styles.secSub}>Cuando un participante finaliza una fase</div>
-                    </div>
-                    <div className={styles.toggle}><div className={styles.toggleKnob} /></div>
-                  </div>
-                  <div className={styles.securityItem}>
-                    <div className={styles.secInfo}>
-                      <div className={styles.secLabel}>Baja voluntaria de participante</div>
-                      <div className={styles.secSub}>Cuando un participante se da de baja del estudio</div>
-                    </div>
-                    <div className={styles.toggle}><div className={styles.toggleKnob} /></div>
-                  </div>
-                  <div className={styles.securityItem}>
-                    <div className={styles.secInfo}>
-                      <div className={styles.secLabel}>Resumen semanal del experimento</div>
-                      <div className={styles.secSub}>Métricas de participación cada lunes</div>
-                    </div>
-                    <div className={styles.toggle}><div className={styles.toggleKnob} /></div>
-                  </div>
-                  <div className={styles.securityItem}>
-                    <div className={styles.secInfo}>
-                      <div className={styles.secLabel}>Novedades y actualizaciones de Sopheron</div>
-                      <div className={styles.secSub}>Nuevas funcionalidades y mejoras de la plataforma</div>
-                    </div>
-                    <div className={styles.toggle}><div className={styles.toggleKnob} /></div>
-                  </div>
-                </div>
-              </div>
             </div>
 
           </div>
@@ -404,37 +478,6 @@ export default function ProfileResearcher() {
               <div className={styles.statRow}>
                 <span className={styles.statLabel}>Ultimo acceso</span>
                 <span className={styles.statVal}>Hoy, 10:42</span>
-              </div>
-            </div>
-
-            {/* Integrations */}
-            <div className={styles.statsCard}>
-              <div className={styles.statsTitle}>Integraciones</div>
-              <div className={styles.integrationItem}>
-                <div className={`${styles.intIcon} ${styles.intSb}`}>SB</div>
-                <div className={styles.intInfo}>
-                  <div className={styles.intName}>Supabase Auth</div>
-                  <div className={`${styles.intStatus} ${styles.connected}`}>Conectado</div>
-                </div>
-                <button className={styles.intBtn}>Gestionar</button>
-              </div>
-              <div className={styles.integrationItem}>
-                <div className={`${styles.intIcon} ${styles.intOrcid}`}>ID</div>
-                <div className={styles.intInfo}>
-                  <div className={styles.intName}>ORCID</div>
-                  <div className={`${styles.intStatus} ${styles.connected}`}>Vinculado</div>
-                </div>
-                <button className={styles.intBtn}>Desvincular</button>
-              </div>
-              <div className={styles.integrationItem}>
-                <div className={`${styles.intIcon} ${styles.intExport}`}>
-                  <IconDownload />
-                </div>
-                <div className={styles.intInfo}>
-                  <div className={styles.intName}>Exportación a SPSS / R</div>
-                  <div className={styles.intStatus}>Disponible en todos los planes</div>
-                </div>
-                <button className={styles.intBtn}>Exportar</button>
               </div>
             </div>
 

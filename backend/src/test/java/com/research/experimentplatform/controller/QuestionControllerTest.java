@@ -2,6 +2,7 @@ package com.research.experimentplatform.controller;
 
 import com.research.experimentplatform.controller.support.TestAuth;
 import com.research.experimentplatform.controller.support.WebMvcTestSecurityConfig;
+import com.research.experimentplatform.security.ApiKeyAuthenticationFilter;
 import com.research.experimentplatform.security.SupabaseAuthenticationFilter;
 import com.research.experimentplatform.service.QuestionService;
 import com.research.experimentplatform.service.ResponseService;
@@ -25,7 +26,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = QuestionController.class,
         excludeFilters = @ComponentScan.Filter(
-                type = FilterType.ASSIGNABLE_TYPE, classes = SupabaseAuthenticationFilter.class))
+                type = FilterType.ASSIGNABLE_TYPE,
+                classes = { SupabaseAuthenticationFilter.class, ApiKeyAuthenticationFilter.class }))
 @Import(WebMvcTestSecurityConfig.class)
 class QuestionControllerTest {
 

@@ -22,7 +22,7 @@ class SecurityConfigTest {
     @BeforeEach
     void setUp() {
         // El filtro de autenticación no lo usa corsConfigurationSource(), no hace falta uno real.
-        SecurityConfig securityConfig = new SecurityConfig(null);
+        SecurityConfig securityConfig = new SecurityConfig(null, null);
         ReflectionTestUtils.setField(securityConfig, "allowedOrigins",
                 "http://localhost:3000,http://localhost:5173");
 
