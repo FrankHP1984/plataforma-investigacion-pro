@@ -42,6 +42,13 @@ public class SupabaseAuthenticationFilter extends OncePerRequestFilter {
     private static final long RETRY_COOLDOWN_MILLIS = 60_000;
     private volatile long nextRetryAtMillis = 0;
 
+    // Sin timeout explícito, JWKSet.load() puede bloquear indefinidamente si Supabase no
+    // responde, y al ejecutarse en @PostConstruct eso cuelga todo el arranque de Spring
+    // (y hace que la plataforma de despliegue mate el contenedor por timeout de arranque).
+    private static final int JWKS_CONNECT_TIMEOUT_MILLIS = 5_000;
+    private static final int JWKS_READ_TIMEOUT_MILLIS = 5_000;
+    private static final int JWKS_SIZE_LIMIT_BYTES = 50_000;
+
     public SupabaseAuthenticationFilter(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
@@ -62,7 +69,7 @@ public class SupabaseAuthenticationFilter extends OncePerRequestFilter {
         if (ecPublicKey != null) return; // ya la cargó otro hilo mientras esperábamos el lock
         try {
             URL jwksUrl = new URL(supabaseUrl + "/auth/v1/.well-known/jwks.json");
-            JWKSet jwkSet = JWKSet.load(jwksUrl);
+            JWKSet jwkSet = JWKSet.load(jwksUrl, JWKS_CONNECT_TIMEOUT_MILLIS, JWKS_READ_TIMEOUT_MILLIS, JWKS_SIZE_LIMIT_BYTES);
             ECKey ecKey = (ECKey) jwkSet.getKeys().get(0);
             ecPublicKey = ecKey.toECPublicKey();
             logger.info("Clave pública EC cargada desde JWKS: " + supabaseUrl);
