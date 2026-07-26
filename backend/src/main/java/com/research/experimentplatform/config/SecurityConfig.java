@@ -42,7 +42,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/",
-                                "/error"
+                                "/error",
+                                "/healthz"
                         ).permitAll()
                         // GET /api/invitations/{token} es público para que el participante
                         // pueda ver los detalles del experimento y el contrato antes de autenticarse
