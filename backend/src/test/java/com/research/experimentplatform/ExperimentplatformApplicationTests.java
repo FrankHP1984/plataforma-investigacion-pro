@@ -11,6 +11,7 @@ import org.springframework.test.context.TestPropertySource;
 	"spring.jpa.hibernate.ddl-auto=create-drop",
 	"spring.flyway.enabled=false",
 	"supabase.url=https://placeholder.supabase.co",
+	"supabase.anon-key=placeholder-anon-key",
 	"cors.allowed-origins=http://localhost:3000"
 })
 class ExperimentplatformApplicationTests {
