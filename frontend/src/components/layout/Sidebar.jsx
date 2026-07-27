@@ -72,13 +72,6 @@ const IconX = () => (
   </svg>
 )
 
-const IconPlug = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-    <path d="M9 2v6M15 2v6M6 8h12l-1 5a5 5 0 0 1-10 0L6 8z"/>
-    <path d="M12 17v5"/>
-  </svg>
-)
-
 function ResearcherNav({ experimentCount }) {
   return (
     <nav className={styles.nav}>
@@ -107,28 +100,8 @@ function ResearcherNav({ experimentCount }) {
         )}
       </NavLink>
 
-      <div className={styles.sectionLabel}>Cuenta</div>
-
-      <NavLink
-        to="/profile"
-        end
-        className={({ isActive }) =>
-          `${styles.navItem} ${isActive && !window.location.search.includes('tab=mcp') ? styles.navItemActive : ''}`
-        }
-      >
-        <IconProfile />
-        Perfil
-      </NavLink>
-
-      <NavLink
-        to="/profile?tab=mcp"
-        className={() =>
-          `${styles.navItem} ${window.location.search.includes('tab=mcp') ? styles.navItemActive : ''}`
-        }
-      >
-        <IconPlug />
-        Integración IA
-      </NavLink>
+      {/* Sección "Cuenta" (Perfil) oculta temporalmente a petición del usuario;
+          la integración MCP vive ahora directamente en el Dashboard. */}
     </nav>
   )
 }

@@ -1,10 +1,9 @@
 ﻿import { useState, useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import Sidebar from '../../components/layout/Sidebar'
 import { useAuthContext } from '../../context/AuthContext'
 import { fetchMe, deleteMe } from '../../api/users'
 import { listApiKeys, createApiKey, revokeApiKey } from '../../api/apiKeys'
-import { MCP_URL } from '../../utils/mcp'
 import styles from './ProfileResearcher.module.css'
 
 const IconCheck = () => (
@@ -30,13 +29,6 @@ const IconCalendar = () => (
   </svg>
 )
 
-const IconPlug = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M9 2v6M15 2v6M6 8h12l-1 5a5 5 0 0 1-10 0L6 8z"/>
-    <path d="M12 17v5"/>
-  </svg>
-)
-
 const IconStar = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="url(#pg)" strokeWidth="2">
     <defs>
@@ -52,10 +44,7 @@ const IconStar = () => (
 export default function ProfileResearcher() {
   const { user, logout } = useAuthContext()
   const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const initialTab = searchParams.get('tab') === 'mcp' ? 'mcp' : 'personal'
-  const [activeTab, setActiveTab] = useState(initialTab)
-  const [mcpUrlCopied, setMcpUrlCopied] = useState(false)
+  const [activeTab, setActiveTab] = useState('personal')
   const [pwdModal, setPwdModal] = useState(false)
   const [deleteModal, setDeleteModal] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState('')
@@ -184,21 +173,15 @@ export default function ProfileResearcher() {
             <div className={styles.profileTabs}>
               <button
                 className={`${styles.profileTab} ${activeTab === 'personal' ? styles.active : ''}`}
-                onClick={() => { setActiveTab('personal'); setSearchParams({}) }}
+                onClick={() => setActiveTab('personal')}
               >
                 Datos personales
               </button>
               <button
                 className={`${styles.profileTab} ${activeTab === 'security' ? styles.active : ''}`}
-                onClick={() => { setActiveTab('security'); setSearchParams({}) }}
+                onClick={() => setActiveTab('security')}
               >
                 Seguridad
-              </button>
-              <button
-                className={`${styles.profileTab} ${activeTab === 'mcp' ? styles.active : ''}`}
-                onClick={() => { setActiveTab('mcp'); setSearchParams({ tab: 'mcp' }) }}
-              >
-                <IconPlug /> Integración IA
               </button>
             </div>
 
@@ -309,67 +292,11 @@ export default function ProfileResearcher() {
                 </div>
               </div>
 
-              <div className={styles.dangerZone}>
-                <div className={styles.dangerTitle}>Zona de peligro</div>
-                <div className={styles.dangerText}>
-                  La eliminación de tu cuenta es permanente. Todos tus experimentos, participantes y respuestas serán borrados de forma irreversible. Esta acción no puede deshacerse.
-                </div>
-                <button className={styles.btnDanger} onClick={() => { setDeleteConfirm(''); setDeleteModal(true) }}>
-                  Eliminar cuenta permanentemente
-                </button>
-              </div>
-
-            </div>
-
-            {/* TAB: INTEGRACIÓN IA (MCP) */}
-            <div className={`${styles.tabPanel} ${activeTab === 'mcp' ? styles.active : ''}`}>
-
-              <div className={styles.card}>
-                <div className={styles.cardTitle}>Conecta tu asistente de IA</div>
-                <div className={styles.cardSub}>
-                  Epistelaris expone un servidor MCP (Model Context Protocol) de solo lectura: tu asistente de IA
-                  (Claude Desktop, Claude Code, u otro cliente compatible) puede consultar tus experimentos, grupos,
-                  fases y respuestas directamente, sin cambiar de herramienta.
-                </div>
-
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 20 }}>
-                  <code style={{
-                    flex: 1, fontSize: 12.5, padding: '8px 10px', background: 'var(--bg)',
-                    border: '1px solid var(--border)', borderRadius: 6, overflowX: 'auto', whiteSpace: 'nowrap'
-                  }}>
-                    {MCP_URL}
-                  </code>
-                  <button
-                    className={styles.btnGhost}
-                    style={{ fontSize: 12, padding: '6px 14px', whiteSpace: 'nowrap' }}
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(MCP_URL)
-                        setMcpUrlCopied(true)
-                        setTimeout(() => setMcpUrlCopied(false), 2000)
-                      } catch {
-                        // Portapapeles no disponible; el usuario puede seleccionar el texto a mano.
-                      }
-                    }}
-                  >
-                    {mcpUrlCopied ? 'Copiado' : 'Copiar'}
-                  </button>
-                </div>
-
-                <div className={styles.cardTitle} style={{ fontSize: 13 }}>Cómo conectarlo</div>
-                <ol style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.8, paddingLeft: 20, marginTop: 8 }}>
-                  <li>Copia la URL de arriba.</li>
-                  <li>En tu cliente de IA, añade un nuevo conector o servidor MCP remoto pegando esa URL.</li>
-                  <li>Te pedirá iniciar sesión: usa tu mismo email y contraseña de Epistelaris. El login ocurre en tu navegador — tu asistente de IA nunca ve tu contraseña.</li>
-                  <li>Ya puedes preguntarle por tus experimentos, fases, grupos y respuestas.</li>
-                </ol>
-              </div>
-
               <div className={styles.card}>
                 <div className={styles.cardTitle}>Claves de acceso personales</div>
                 <div className={styles.cardSub}>
-                  Alternativa al login anterior para integraciones que no soportan el flujo de inicio de sesión
-                  (p. ej. un servidor MCP local o un script propio). El valor completo solo se muestra una vez, al crearla.
+                  Permiten que una aplicación externa (p. ej. un servidor MCP) actúe en tu nombre sin usar tu contraseña.
+                  El valor completo solo se muestra una vez, al crearla.
                 </div>
 
                 {justCreatedToken && (
@@ -457,6 +384,16 @@ export default function ProfileResearcher() {
                     </div>
                   ))
                 )}
+              </div>
+
+              <div className={styles.dangerZone}>
+                <div className={styles.dangerTitle}>Zona de peligro</div>
+                <div className={styles.dangerText}>
+                  La eliminación de tu cuenta es permanente. Todos tus experimentos, participantes y respuestas serán borrados de forma irreversible. Esta acción no puede deshacerse.
+                </div>
+                <button className={styles.btnDanger} onClick={() => { setDeleteConfirm(''); setDeleteModal(true) }}>
+                  Eliminar cuenta permanentemente
+                </button>
               </div>
 
             </div>

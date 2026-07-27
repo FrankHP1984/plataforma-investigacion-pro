@@ -1,8 +1,10 @@
-﻿import { useState } from 'react'
+﻿import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthContext } from '../../context/AuthContext'
 import { useExperiments } from '../../hooks/useExperiments'
 import { isRequired, isDateRangeValid, firstError } from '../../utils/validation'
+import { listApiKeys, createApiKey, revokeApiKey } from '../../api/apiKeys'
+import { MCP_URL } from '../../utils/mcp'
 import styles from './Dashboard.module.css'
 
 /* ─── SVG icons ─── */
@@ -40,10 +42,17 @@ const IconChevronRight = () => (
     <polyline points="9 18 15 12 9 6"/>
   </svg>
 )
-const IconUser = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-    <circle cx="12" cy="7" r="4"/>
+const IconPlug = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <path d="M9 2v6M15 2v6M6 8h12l-1 5a5 5 0 0 1-10 0L6 8z"/>
+    <path d="M12 17v5"/>
+  </svg>
+)
+const IconAlert = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="12" y1="8" x2="12" y2="12"/>
+    <line x1="12" y1="16" x2="12.01" y2="16"/>
   </svg>
 )
 const IconX = () => (
@@ -228,6 +237,72 @@ export default function Dashboard() {
     await create(data)
   }
 
+  /* ─── Integración MCP ─── */
+  const [mcpUrlCopied, setMcpUrlCopied] = useState(false)
+  const [apiKeys, setApiKeys]           = useState([])
+  const [loadingKeys, setLoadingKeys]   = useState(true)
+  const [newKeyLabel, setNewKeyLabel]   = useState('')
+  const [creatingKey, setCreatingKey]   = useState(false)
+  const [justCreatedToken, setJustCreatedToken] = useState(null) // { token, label } — solo se muestra una vez
+  const [keyError, setKeyError]         = useState('')
+  const [showApiKeys, setShowApiKeys]   = useState(false)
+
+  const loadApiKeys = async () => {
+    setLoadingKeys(true)
+    try {
+      const data = await listApiKeys()
+      setApiKeys(data)
+    } catch (error) {
+      console.error('Error loading api keys:', error)
+    } finally {
+      setLoadingKeys(false)
+    }
+  }
+
+  useEffect(() => { loadApiKeys() }, [])
+
+  const handleCopyMcpUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(MCP_URL)
+      setMcpUrlCopied(true)
+      setTimeout(() => setMcpUrlCopied(false), 2000)
+    } catch {
+      // Portapapeles no disponible; el usuario puede seleccionar el texto a mano.
+    }
+  }
+
+  const handleCreateApiKey = async (e) => {
+    e.preventDefault()
+    if (!newKeyLabel.trim()) return
+    setCreatingKey(true)
+    setKeyError('')
+    try {
+      const created = await createApiKey(newKeyLabel.trim())
+      setJustCreatedToken({ token: created.token, label: created.label })
+      setNewKeyLabel('')
+      await loadApiKeys()
+    } catch (error) {
+      setKeyError(error.message || 'No se pudo crear la clave')
+    } finally {
+      setCreatingKey(false)
+    }
+  }
+
+  const handleRevokeApiKey = async (id) => {
+    if (!window.confirm('¿Revocar esta clave? Cualquier integración que la use dejará de funcionar de inmediato.')) return
+    try {
+      await revokeApiKey(id)
+      await loadApiKeys()
+    } catch (error) {
+      alert(error.message || 'No se pudo revocar la clave')
+    }
+  }
+
+  const fmtFecha = (iso) => {
+    if (!iso) return 'Nunca'
+    return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+  }
+
   return (
     <>
       {/* Topbar */}
@@ -236,13 +311,6 @@ export default function Dashboard() {
           <span className={`${styles.breadcrumbItem} ${styles.breadcrumbActive}`}>Dashboard</span>
         </div>
         <div className={styles.topbarActions}>
-          <button
-            className={`${styles.topbarBtn} ${styles.topbarBtnGhost}`}
-            onClick={() => navigate('/profile')}
-          >
-            <IconUser />
-            Mi perfil
-          </button>
           <button
             className={`${styles.topbarBtn} ${styles.topbarBtnGhost}`}
             onClick={() => setShowModal(true)}
@@ -273,6 +341,149 @@ export default function Dashboard() {
             </button>
             <h1 className={styles.title}>{greeting}, {firstName}</h1>
             <p className={styles.subtitulo}>Aquí tienes un resumen de tus experimentos activos</p>
+          </div>
+        </div>
+
+        {/* Integración MCP — conectar un asistente de IA */}
+        <div className={styles.card} style={{ borderColor: 'var(--violet)', marginBottom: 24 }}>
+          <div className={styles.cardHeader}>
+            <span className={styles.cardTitle} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <IconPlug />
+              Conecta tu asistente de IA (MCP)
+            </span>
+          </div>
+          <div style={{ padding: '16px 20px' }}>
+          <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 16px' }}>
+            Epistelaris expone un servidor MCP (Model Context Protocol) de solo lectura: tu asistente de IA
+            (Claude Desktop, Claude Code, u otro cliente compatible) puede consultar tus experimentos, grupos,
+            fases y respuestas directamente, sin cambiar de herramienta.
+          </p>
+
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 16 }}>
+            <code style={{
+              flex: 1, fontSize: 12.5, padding: '8px 10px', background: 'var(--bg)',
+              border: '1px solid var(--border)', borderRadius: 6, overflowX: 'auto', whiteSpace: 'nowrap'
+            }}>
+              {MCP_URL}
+            </code>
+            <button className={`${styles.btnSm} ${styles.btnSmPrimary}`} onClick={handleCopyMcpUrl}>
+              {mcpUrlCopied ? 'Copiado' : 'Copiar'}
+            </button>
+          </div>
+
+          <ol style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.8, paddingLeft: 20, margin: '0 0 16px' }}>
+            <li>Copia la URL de arriba.</li>
+            <li>En tu cliente de IA, añade un nuevo conector o servidor MCP remoto pegando esa URL.</li>
+            <li>Te pedirá iniciar sesión: usa tu mismo email y contraseña de Epistelaris. El login ocurre en tu navegador — tu asistente de IA nunca ve tu contraseña.</li>
+            <li>Ya puedes preguntarle por tus experimentos, fases, grupos y respuestas.</li>
+          </ol>
+
+          <button
+            className={styles.btnGhost}
+            style={{ fontSize: 12.5, padding: '6px 14px' }}
+            onClick={() => setShowApiKeys(v => !v)}
+          >
+            {showApiKeys ? 'Ocultar claves de acceso personales' : 'Ver claves de acceso personales (avanzado)'}
+          </button>
+
+          {showApiKeys && (
+            <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+              <p style={{ fontSize: 12.5, color: 'var(--muted)', margin: '0 0 12px' }}>
+                Alternativa al login anterior para integraciones que no soportan ese flujo
+                (p. ej. un servidor MCP local o un script propio). El valor completo solo se muestra una vez, al crearla.
+              </p>
+
+              {justCreatedToken && (
+                <div style={{
+                  background: 'rgba(0,212,170,0.08)', border: '1px solid rgba(0,212,170,0.3)',
+                  borderRadius: 10, padding: '14px 16px', marginBottom: 16
+                }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--cyan)', marginBottom: 6 }}>
+                    Clave &quot;{justCreatedToken.label}&quot; creada — cópiala ahora, no volverá a mostrarse
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <code style={{
+                      flex: 1, fontSize: 12.5, padding: '8px 10px', background: 'var(--bg)',
+                      border: '1px solid var(--border)', borderRadius: 6, overflowX: 'auto', whiteSpace: 'nowrap'
+                    }}>
+                      {justCreatedToken.token}
+                    </code>
+                    <button
+                      className={styles.btnGhost}
+                      style={{ fontSize: 12, padding: '6px 14px', whiteSpace: 'nowrap' }}
+                      onClick={() => navigator.clipboard.writeText(justCreatedToken.token)}
+                    >
+                      Copiar
+                    </button>
+                    <button
+                      className={styles.btnGhost}
+                      style={{ fontSize: 12, padding: '6px 14px' }}
+                      onClick={() => setJustCreatedToken(null)}
+                    >
+                      Listo
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleCreateApiKey} style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+                <div className={styles.formGroup} style={{ flex: 1, marginBottom: 0 }}>
+                  <label className={styles.formLabel} htmlFor="new-api-key-label">Etiqueta</label>
+                  <input
+                    id="new-api-key-label"
+                    className={styles.formInput}
+                    type="text"
+                    placeholder="Ej. Servidor MCP local"
+                    value={newKeyLabel}
+                    onChange={e => setNewKeyLabel(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className={`${styles.btnSm} ${styles.btnSmPrimary}`}
+                  style={{ alignSelf: 'flex-end', height: 38 }}
+                  disabled={creatingKey || !newKeyLabel.trim()}
+                >
+                  {creatingKey ? 'Creando...' : 'Nueva clave'}
+                </button>
+              </form>
+              {keyError && <p style={{ color: 'var(--danger)', fontSize: 12.5, marginTop: -8, marginBottom: 12 }}>{keyError}</p>}
+
+              {loadingKeys ? (
+                <div style={{ fontSize: 13, color: 'var(--muted)' }}>Cargando claves...</div>
+              ) : apiKeys.length === 0 ? (
+                <div style={{ fontSize: 13, color: 'var(--muted)' }}>Todavía no has creado ninguna clave.</div>
+              ) : (
+                apiKeys.map(k => (
+                  <div key={k.id} style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    padding: '10px 0', borderBottom: '1px solid var(--border)'
+                  }}>
+                    <div>
+                      <div style={{ fontSize: 13, fontWeight: 600 }}>{k.label}</div>
+                      <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                        {k.prefix}… · creada el {fmtFecha(k.createdAt)} · último uso: {fmtFecha(k.lastUsedAt)}
+                      </div>
+                    </div>
+                    {k.revoked ? (
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--muted)' }}>
+                        <IconAlert />
+                        Revocada
+                      </span>
+                    ) : (
+                      <button
+                        className={styles.btnGhost}
+                        style={{ fontSize: 12, padding: '6px 14px' }}
+                        onClick={() => handleRevokeApiKey(k.id)}
+                      >
+                        Revocar
+                      </button>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          )}
           </div>
         </div>
 
