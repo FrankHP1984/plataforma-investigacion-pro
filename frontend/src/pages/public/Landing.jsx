@@ -189,7 +189,9 @@ export default function Landing() {
   const whyRef       = useFadeIn()
   const plansRef     = useFadeIn()
   const aboutRef     = useFadeIn()
+  const aboutStatsRef = useFadeIn()
   const contactRef   = useFadeIn()
+  const contactFormRef = useFadeIn()
 
   return (
     <div className={styles.page}>
@@ -318,6 +320,7 @@ export default function Landing() {
 
       {/* ─── QUE HACEMOS ─── */}
       <section className={styles.section} id="que-hacemos">
+        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgQue}`} />
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={featuresRef}>
             <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Qué hacemos</div>
@@ -345,7 +348,7 @@ export default function Landing() {
 
       {/* ─── COMO FUNCIONA ─── */}
       <section className={styles.sectionGradient} id="como-funciona">
-        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={styles.sectionBgTexture} />
+        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgComo}`} />
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={howRef}>
             <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Cómo funciona</div>
@@ -377,6 +380,7 @@ export default function Landing() {
 
       {/* ─── POR QUE ─── */}
       <section className={styles.section} id="por-que">
+        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgPorque}`} />
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={whyRef}>
             <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Por qué Epistelaris</div>
@@ -404,9 +408,10 @@ export default function Landing() {
 
       {/* ─── PLANES ─── */}
       <section className={styles.sectionVioletTint} id="planes">
+        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgPlanes}`} />
         <div className={styles.container}>
           <div className={`${styles.fadeIn} ${styles.textCenter}`} ref={plansRef}>
-            <div className={`${styles.sectionTag} ${styles.tagCenter}`}>⬡ Planes</div>
+            <div className={`${styles.sectionTag} ${styles.tagCenter}`}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Planes</div>
             <h2 className={styles.sectionTitle}>Actualmente gratuito.<br />Planes de pago, próximamente.</h2>
             <p className={`${styles.sectionSubtitle} ${styles.subtitleCenter}`}>Durante la fase beta, Epistelaris es completamente gratuita. Los planes de pago llegarán más adelante — te avisaremos con tiempo.</p>
           </div>
@@ -454,6 +459,7 @@ export default function Landing() {
 
       {/* ─── SOBRE NOSOTROS ─── */}
       <section className={styles.section} id="sobre-nosotros">
+        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgSobre}`} />
         <div className={styles.container}>
           <div className={styles.aboutInner}>
             <div className={`${styles.fadeIn} ${styles.aboutText}`} ref={aboutRef}>
@@ -467,7 +473,7 @@ export default function Landing() {
                 ))}
               </div>
             </div>
-            <div className={`${styles.fadeIn} ${styles.aboutStats}`} style={{ transitionDelay: '0.2s' }}>
+            <div className={`${styles.fadeIn} ${styles.aboutStats}`} style={{ transitionDelay: '0.2s' }} ref={aboutStatsRef}>
               {[
                 { val: 'UAX', sup: '', label: 'Universidad' },
                 { val: '2026', sup: '', label: 'Año de desarrollo' },
@@ -486,6 +492,7 @@ export default function Landing() {
 
       {/* ─── CONTACTO ─── */}
       <section className={styles.sectionContactTint} id="contacto">
+        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgContacto}`} />
         <div className={styles.container}>
           <div className={styles.contactInner}>
             <div className={`${styles.fadeIn} ${styles.contactInfo}`} ref={contactRef}>
@@ -503,7 +510,7 @@ export default function Landing() {
                 </div>
               ))}
             </div>
-            <div className={`${styles.fadeIn}`} style={{ transitionDelay: '0.2s' }}>
+            <div className={`${styles.fadeIn}`} style={{ transitionDelay: '0.2s' }} ref={contactFormRef}>
               <div className={styles.contactForm}>
                 <div className={styles.formGroup}><label className={styles.formLabel} htmlFor="contact-name">Nombre</label><input id="contact-name" className={styles.formInput} type="text" placeholder="Tu nombre completo" /></div>
                 <div className={styles.formGroup}><label className={styles.formLabel} htmlFor="contact-email">Email institucional</label><input id="contact-email" className={styles.formInput} type="email" placeholder="nombre@universidad.edu" /></div>

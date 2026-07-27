@@ -134,18 +134,19 @@
 /* ─── Sections base ─── */
 section { position: relative; z-index: 1; }
 
-.section          { padding: 100px 0; }
+.section          { padding: 100px 0; overflow: hidden; }
 .sectionGradient  { padding: 100px 0; background: linear-gradient(180deg, transparent, rgba(11,19,36,0.03), transparent); overflow: hidden; }
+.sectionVioletTint{ padding: 100px 0; background: linear-gradient(180deg, transparent, rgba(59,107,255,0.04), transparent); overflow: hidden; }
+.sectionContactTint{ padding: 100px 0; background: linear-gradient(180deg, transparent, rgba(59,107,255,0.05)); overflow: hidden; }
 
+/* ─── Section background constellation motifs ───
+   Same source asset reused per section with different crop-safe
+   positioning: the dense/bright cluster + sparkle (right side of the
+   source image) always stays fully inside the section; only the
+   sparse fading dots (left side) are allowed to bleed past an edge,
+   since that end is already fading to nothing visually. */
 .sectionBgTexture {
   position: absolute;
-  top: 50%;
-  right: -5%;
-  transform: translateY(-50%);
-  width: 62%;
-  max-width: 760px;
-  min-width: 480px;
-  opacity: 0.5;
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -153,8 +154,57 @@ section { position: relative; z-index: 1; }
 @media (max-width: 900px) {
   .sectionBgTexture { display: none; }
 }
-.sectionVioletTint{ padding: 100px 0; background: linear-gradient(180deg, transparent, rgba(59,107,255,0.04), transparent); }
-.sectionContactTint{ padding: 100px 0; background: linear-gradient(180deg, transparent, rgba(59,107,255,0.05)); }
+
+.bgQue {
+  top: 30px;
+  right: 2%;
+  width: 34%;
+  max-width: 420px;
+  min-width: 280px;
+  opacity: 0.32;
+}
+.bgComo {
+  top: 50%;
+  right: 4%;
+  width: 46%;
+  max-width: 520px;
+  min-width: 320px;
+  opacity: 0.45;
+  transform: translateY(-50%);
+}
+.bgPorque {
+  bottom: -10px;
+  left: 2%;
+  width: 32%;
+  max-width: 400px;
+  min-width: 260px;
+  opacity: 0.28;
+  transform: scaleX(-1);
+}
+.bgPlanes {
+  bottom: -20px;
+  right: 4%;
+  width: 26%;
+  max-width: 320px;
+  min-width: 220px;
+  opacity: 0.2;
+}
+.bgSobre {
+  top: 20px;
+  left: -6%;
+  width: 36%;
+  max-width: 440px;
+  min-width: 280px;
+  opacity: 0.18;
+}
+.bgContacto {
+  bottom: 0;
+  left: 3%;
+  width: 30%;
+  max-width: 380px;
+  min-width: 240px;
+  opacity: 0.22;
+}
 
 /* ─── Section headers ─── */
 .sectionTag {
@@ -216,6 +266,7 @@ section { position: relative; z-index: 1; }
   padding: 150px 0 90px;
   position: relative;
   z-index: 1;
+  overflow: hidden;
 }
 
 .heroInner {
@@ -328,8 +379,8 @@ section { position: relative; z-index: 1; }
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 140%;
-  max-width: 640px;
+  width: 96%;
+  max-width: 440px;
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -765,7 +816,7 @@ section { position: relative; z-index: 1; }
   .heroInner    { grid-template-columns: 1fr; }
   .heroTitle    { font-size: 42px; }
   .heroVisual   { justify-content: center; min-height: 400px; overflow: hidden; }
-  .heroConstellation { width: 110%; }
+  .heroConstellation { width: 78%; max-width: 340px; }
   .featuresGrid { grid-template-columns: 1fr; }
   .howInner     { grid-template-columns: 1fr; }
   .reasonsGrid  { grid-template-columns: 1fr; }
