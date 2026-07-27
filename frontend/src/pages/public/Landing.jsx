@@ -379,7 +379,6 @@ export default function Landing() {
 
       {/* ─── POR QUE ─── */}
       <section className={styles.section} id="por-que">
-        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgPorque}`} />
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={whyRef}>
             <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Por qué Epistelaris</div>
@@ -407,7 +406,6 @@ export default function Landing() {
 
       {/* ─── PLANES ─── */}
       <section className={styles.sectionVioletTint} id="planes">
-        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgPlanes}`} />
         <div className={styles.container}>
           <div className={`${styles.fadeIn} ${styles.textCenter}`} ref={plansRef}>
             <div className={`${styles.sectionTag} ${styles.tagCenter}`}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Planes</div>
@@ -458,26 +456,26 @@ export default function Landing() {
 
       {/* ─── SOBRE NOSOTROS ─── */}
       <section className={styles.section} id="sobre-nosotros">
-        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgSobre}`} />
+        <img src="/src/assets/bg-spiral.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgSobre}`} />
         <div className={styles.container}>
           <div className={styles.aboutInner}>
             <div className={`${styles.fadeIn} ${styles.aboutText}`} ref={aboutRef}>
               <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Sobre nosotros</div>
-              <h2 className={styles.sectionTitle}>Un proyecto<br />de la Universidad Alfonso X el Sabio</h2>
-              <p className={styles.aboutPara}>Epistelaris es un proyecto de fin de módulo desarrollado en la Universidad Alfonso X el Sabio, nacido con el objetivo de abordar una problemática real en el ámbito de la investigación científica: la falta de herramientas accesibles y específicamente diseñadas para la metodología experimental.</p>
-              <p className={styles.aboutPara}>La motivación detrás de este proyecto surge de observar cómo muchos investigadores, especialmente en etapas formativas, se enfrentan a la necesidad de diseñar y ejecutar estudios experimentales con herramientas inadecuadas — formularios genéricos, hojas de cálculo manuales o sistemas complejos pensados para grandes empresas. Epistelaris busca democratizar el acceso a metodologías rigurosas, facilitando que cualquier investigador pueda diseñar experimentos estructurados, gestionar participantes y recoger datos con la precisión que la ciencia exige.</p>
+              <h2 className={styles.sectionTitle}>Un proyecto con vocación<br />científica, en expansión</h2>
+              <p className={styles.aboutPara}>Epistelaris nace de un afán genuino de investigación: la convicción de que el rigor metodológico y la filosofía de la ciencia no deberían ser privilegio de unos pocos, sino una herramienta accesible para cualquier persona con curiosidad e interés científico.</p>
+              <p className={styles.aboutPara}>Actualmente el proyecto se encuentra en fase de pruebas, y evoluciona con cada estudio que se diseña en la plataforma. Nuestro horizonte es de expansión constante: aspiramos a construir una auténtica mancomunidad científica — una comunidad de investigadores e instituciones que comparten protocolos, datos y conocimiento bajo un mismo compromiso con el método experimental.</p>
               <div className={styles.aboutValues}>
-                {['Proyecto académico UAX', 'Enfoque metodológico riguroso', 'Diseño experimental estructurado', 'Accesible para investigadores'].map(v => (
+                {['Vocación investigadora', 'Filosofía de la ciencia aplicada', 'Actualmente en fase de pruebas', 'Comunidad científica en expansión'].map(v => (
                   <div key={v} className={styles.aboutValue}>{v}</div>
                 ))}
               </div>
             </div>
             <div className={`${styles.fadeIn} ${styles.aboutStats}`} style={{ transitionDelay: '0.2s' }} ref={aboutStatsRef}>
               {[
-                { val: 'UAX', sup: '', label: 'Universidad' },
-                { val: '2026', sup: '', label: 'Año de desarrollo' },
-                { val: 'Fin de', sup: '', label: 'Tipo de proyecto' },
-                { val: 'Módulo', sup: '', label: 'Académico' },
+                { val: 'Beta', sup: '', label: 'Fase actual del proyecto' },
+                { val: '2026', sup: '', label: 'Año de origen' },
+                { val: 'Abierta', sup: '', label: 'A la comunidad científica' },
+                { val: '∞', sup: '', label: 'Vocación de expansión' },
               ].map(({ val, sup, label }) => (
                 <div key={label} className={styles.aboutStatCard}>
                   <div className={styles.aboutStatValue}>{val}<span>{sup}</span></div>
@@ -491,7 +489,6 @@ export default function Landing() {
 
       {/* ─── CONTACTO ─── */}
       <section className={styles.sectionContactTint} id="contacto">
-        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgContacto}`} />
         <div className={styles.container}>
           <div className={styles.contactInner}>
             <div className={`${styles.fadeIn} ${styles.contactInfo}`} ref={contactRef}>

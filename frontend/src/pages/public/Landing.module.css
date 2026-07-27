@@ -156,38 +156,14 @@ section { position: relative; z-index: 1; }
   .sectionBgTexture { display: none; }
 }
 
-.bgPorque {
-  bottom: -10px;
-  left: 2%;
-  width: 32%;
-  max-width: 400px;
-  min-width: 260px;
-  opacity: 0.28;
-  transform: scaleX(-1);
-}
-.bgPlanes {
-  bottom: -20px;
-  right: 4%;
-  width: 26%;
-  max-width: 320px;
-  min-width: 220px;
-  opacity: 0.2;
-}
 .bgSobre {
-  top: 20px;
-  left: -6%;
-  width: 36%;
-  max-width: 440px;
-  min-width: 280px;
-  opacity: 0.18;
-}
-.bgContacto {
-  bottom: 0;
-  left: 3%;
-  width: 30%;
-  max-width: 380px;
-  min-width: 240px;
-  opacity: 0.22;
+  top: 50%;
+  right: -2%;
+  transform: translateY(-50%);
+  width: 60%;
+  max-width: 680px;
+  min-width: 380px;
+  opacity: 0.3;
 }
 
 /* ─── Section headers ─── */
