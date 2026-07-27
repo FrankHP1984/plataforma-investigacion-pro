@@ -3,21 +3,34 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useAuthContext } from '../../context/AuthContext'
 import styles from './Landing.module.css'
+import iconParticipantes from '../../assets/icons/01_participantes.svg'
+import iconExperimentos from '../../assets/icons/02_experimentos.svg'
+import iconDatos from '../../assets/icons/03_datos.svg'
+import iconColaboracion from '../../assets/icons/04_colaboracion.svg'
+import iconAnalisis from '../../assets/icons/05_analisis.svg'
+import iconEtica from '../../assets/icons/06_etica.svg'
+import iconPublicaciones from '../../assets/icons/07_publicaciones.svg'
+import iconValidacion from '../../assets/icons/08_validacion.svg'
+import logoFullClean from '../../assets/epistelaris-logo-full-clean.png'
+import heroConstellation from '../../assets/hero-constellation.png'
+import sparkleAccent from '../../assets/sparkle-accent.png'
+import bgConstellation from '../../assets/bg-constellation.png'
+import bgSpiral from '../../assets/bg-spiral.png'
 
 // ─── Iconografía de marca (set ilustrado, brand board) ─────────
 const ICON_FILES = {
-  participantes: 'icons/01_participantes.svg',
-  experimentos: 'icons/02_experimentos.svg',
-  datos: 'icons/03_datos.svg',
-  colaboracion: 'icons/04_colaboracion.svg',
-  analisis: 'icons/05_analisis.svg',
-  etica: 'icons/06_etica.svg',
-  publicaciones: 'icons/07_publicaciones.svg',
-  validacion: 'icons/08_validacion.svg',
+  participantes: iconParticipantes,
+  experimentos: iconExperimentos,
+  datos: iconDatos,
+  colaboracion: iconColaboracion,
+  analisis: iconAnalisis,
+  etica: iconEtica,
+  publicaciones: iconPublicaciones,
+  validacion: iconValidacion,
 }
 
 function Icon({ name, className }) {
-  return <img src={`/src/assets/${ICON_FILES[name]}`} alt="" className={className} />
+  return <img src={ICON_FILES[name]} alt="" className={className} />
 }
 
 // ─── Scroll fade-in hook ──────────────────────────────────────
@@ -200,7 +213,7 @@ export default function Landing() {
       {/* ─── NAV ─── */}
       <nav className={styles.nav}>
         <a href="#" className={styles.navLogo}>
-          <img src="/src/assets/epistelaris-logo-full-clean.png" alt="epistelaris — Estrella del conocimiento" className={styles.navLogoImg} />
+          <img src={logoFullClean} alt="epistelaris — Estrella del conocimiento" className={styles.navLogoImg} />
         </a>
         <ul className={styles.navLinks}>
           <li><button onClick={() => scrollTo('que-hacemos')}>Qué hacemos</button></li>
@@ -255,7 +268,7 @@ export default function Landing() {
 
           <div className={styles.heroVisual}>
             <img
-              src="/src/assets/hero-constellation.png"
+              src={heroConstellation}
               alt=""
               aria-hidden="true"
               className={styles.heroConstellation}
@@ -323,7 +336,7 @@ export default function Landing() {
       <section className={styles.section} id="que-hacemos">
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={featuresRef}>
-            <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Qué hacemos</div>
+            <div className={styles.sectionTag}><img src={sparkleAccent} alt="" className={styles.tagSparkle} /> Qué hacemos</div>
             <h2 className={styles.sectionTitle}>Una plataforma completa<br />para la investigación moderna</h2>
             <p className={styles.sectionSubtitle}>Desde el diseño del protocolo hasta la exportación de datos, Epistelaris gestiona cada etapa de tu estudio.</p>
           </div>
@@ -349,9 +362,9 @@ export default function Landing() {
       {/* ─── COMO FUNCIONA ─── */}
       <section className={styles.sectionGradient} id="como-funciona">
         <div className={styles.container}>
-          <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={styles.howConstellation} />
+          <img src={bgConstellation} alt="" aria-hidden="true" className={styles.howConstellation} />
           <div className={`${styles.fadeIn}`} ref={howRef}>
-            <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Cómo funciona</div>
+            <div className={styles.sectionTag}><img src={sparkleAccent} alt="" className={styles.tagSparkle} /> Cómo funciona</div>
             <h2 className={styles.sectionTitle}>De la hipótesis<br />a los datos en minutos</h2>
           </div>
           <div className={styles.howInner}>
@@ -382,7 +395,7 @@ export default function Landing() {
       <section className={styles.sectionVioletTint} id="integracion-ia">
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={mcpRef}>
-            <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Integración con IA</div>
+            <div className={styles.sectionTag}><img src={sparkleAccent} alt="" className={styles.tagSparkle} /> Integración con IA</div>
             <h2 className={styles.sectionTitle}>Tu investigación, accesible<br />desde cualquier IA compatible con MCP</h2>
             <p className={styles.sectionSubtitle}>Epistelaris expone un servidor MCP (Model Context Protocol) para que puedas consultar tus experimentos, grupos, fases y respuestas directamente desde tu asistente de IA — sin cambiar de herramienta ni escribir consultas técnicas.</p>
           </div>
@@ -406,7 +419,7 @@ export default function Landing() {
       <section className={styles.section} id="por-que">
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={whyRef}>
-            <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Por qué Epistelaris</div>
+            <div className={styles.sectionTag}><img src={sparkleAccent} alt="" className={styles.tagSparkle} /> Por qué Epistelaris</div>
             <h2 className={styles.sectionTitle}>Construida por y para<br />investigadores</h2>
             <p className={styles.sectionSubtitle}>No es una herramienta de encuestas genérica. Epistelaris está diseñada entendiendo la lógica del método científico.</p>
           </div>
@@ -433,7 +446,7 @@ export default function Landing() {
       <section className={styles.sectionVioletTint} id="planes">
         <div className={styles.container}>
           <div className={`${styles.fadeIn} ${styles.textCenter}`} ref={plansRef}>
-            <div className={`${styles.sectionTag} ${styles.tagCenter}`}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Planes</div>
+            <div className={`${styles.sectionTag} ${styles.tagCenter}`}><img src={sparkleAccent} alt="" className={styles.tagSparkle} /> Planes</div>
             <h2 className={styles.sectionTitle}>Actualmente gratuito.<br />Planes de pago, próximamente.</h2>
             <p className={`${styles.sectionSubtitle} ${styles.subtitleCenter}`}>Durante la fase beta, Epistelaris es completamente gratuita. Los planes de pago llegarán más adelante — te avisaremos con tiempo.</p>
           </div>
@@ -481,11 +494,11 @@ export default function Landing() {
 
       {/* ─── SOBRE NOSOTROS ─── */}
       <section className={styles.section} id="sobre-nosotros">
-        <img src="/src/assets/bg-spiral.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgSobre}`} />
+        <img src={bgSpiral} alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgSobre}`} />
         <div className={styles.container}>
           <div className={styles.aboutInner}>
             <div className={`${styles.fadeIn} ${styles.aboutText}`} ref={aboutRef}>
-              <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Sobre nosotros</div>
+              <div className={styles.sectionTag}><img src={sparkleAccent} alt="" className={styles.tagSparkle} /> Sobre nosotros</div>
               <h2 className={styles.sectionTitle}>Un proyecto con vocación<br />científica, en expansión</h2>
               <p className={styles.aboutPara}>Epistelaris nace de un afán genuino de investigación: la convicción de que el rigor metodológico y la filosofía de la ciencia no deberían ser privilegio de unos pocos, sino una herramienta accesible para cualquier persona con curiosidad e interés científico.</p>
               <p className={styles.aboutPara}>Actualmente el proyecto se encuentra en fase de pruebas, y evoluciona con cada estudio que se diseña en la plataforma. Nuestro horizonte es de expansión constante: aspiramos a construir una auténtica mancomunidad científica — una comunidad de investigadores e instituciones que comparten protocolos, datos y conocimiento bajo un mismo compromiso con el método experimental.</p>
@@ -517,7 +530,7 @@ export default function Landing() {
         <div className={styles.container}>
           <div className={styles.contactInner}>
             <div className={`${styles.fadeIn} ${styles.contactInfo}`} ref={contactRef}>
-              <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Contacto</div>
+              <div className={styles.sectionTag}><img src={sparkleAccent} alt="" className={styles.tagSparkle} /> Contacto</div>
               <h2 className={styles.sectionTitle}>¿Hablamos?</h2>
               <p className={styles.contactInfoPara}>Si tienes preguntas sobre la plataforma, quieres un plan institucional o simplemente quieres compartir tu caso de uso, estamos aqui.</p>
               {[
@@ -559,7 +572,7 @@ export default function Landing() {
           <div className={styles.footerGrid}>
             <div className={styles.footerBrand}>
               <div className={styles.navLogo}>
-                <img src="/src/assets/epistelaris-logo-full-clean.png" alt="epistelaris — Estrella del conocimiento" className={`${styles.navLogoImg} ${styles.footerLogoImg}`} />
+                <img src={logoFullClean} alt="epistelaris — Estrella del conocimiento" className={`${styles.navLogoImg} ${styles.footerLogoImg}`} />
               </div>
               <p className={styles.footerTagline}>Plataforma de investigación científica</p>
             </div>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuthContext } from '../../context/AuthContext'
 import styles from './Sidebar.module.css'
+import iconOnDark from '../../assets/epistelaris-icon-onDark.png'
 
 function getInitials(name, email) {
   if (name) {
@@ -181,7 +182,7 @@ export default function Sidebar({ experimentCount = 0 }) {
 
         <div className={styles.sidebarHeader}>
         <div className={styles.logo}>
-          <img src="/src/assets/epistelaris-icon-onDark.png" alt="epistelaris" className={styles.logoIcon} />
+          <img src={iconOnDark} alt="epistelaris" className={styles.logoIcon} />
           <span className={styles.logoText}>epistelaris</span>
         </div>
 
