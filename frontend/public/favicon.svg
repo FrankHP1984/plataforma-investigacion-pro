@@ -1,17 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <!-- Fondo redondeado -->
-  <rect width="32" height="32" rx="8" fill="#0a0f1e"/>
-  <!-- S estilizada con trazo de gradiente violeta-cyan -->
-  <defs>
-    <linearGradient id="g" x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6C4DE6"/>
-      <stop offset="100%" stop-color="#00D4AA"/>
-    </linearGradient>
-  </defs>
-  <path
-    d="M20 9.5C20 9.5 18 8 15 8C11.5 8 9 10 9 12.5C9 15 11 16 14 17C17 18 19.5 19 19.5 21.5C19.5 23.5 17.5 24.5 15 24.5C12.5 24.5 10 23 10 23"
-    stroke="url(#g)"
-    stroke-width="2.5"
-    stroke-linecap="round"
-  />
+  <rect width="32" height="32" rx="8" fill="#0B1324"></rect>
+  <g transform="translate(6,4) scale(0.076)" stroke="#E6E8EE" stroke-width="18" fill="none">
+    <line x1="106" y1="14" x2="226" y2="14"></line>
+    <line x1="106" y1="14" x2="37" y2="75"></line>
+    <line x1="37" y1="75" x2="29" y2="150"></line>
+    <line x1="29" y1="150" x2="41" y2="224"></line>
+    <line x1="41" y1="224" x2="106" y2="274"></line>
+    <line x1="106" y1="274" x2="226" y2="274"></line>
+    <line x1="29" y1="150" x2="226" y2="150"></line>
+    <circle cx="226" cy="14" r="16" fill="#E6E8EE" stroke="none"></circle>
+    <circle cx="106" cy="14" r="16" fill="#E6E8EE" stroke="none"></circle>
+    <circle cx="37" cy="75" r="16" fill="#E6E8EE" stroke="none"></circle>
+    <circle cx="29" cy="150" r="16" fill="#E6E8EE" stroke="none"></circle>
+    <circle cx="41" cy="224" r="16" fill="#E6E8EE" stroke="none"></circle>
+    <circle cx="106" cy="274" r="16" fill="#E6E8EE" stroke="none"></circle>
+    <circle cx="226" cy="274" r="16" fill="#E6E8EE" stroke="none"></circle>
+    <circle cx="226" cy="150" r="16" fill="#E6E8EE" stroke="none"></circle>
+    <path d="M117,118 L125,142 L152,150 L125,158 L117,182 L109,158 L82,150 L109,142 Z" fill="#3B6BFF" stroke="none"></path>
+  </g>
 </svg>

@@ -16,16 +16,16 @@ export default function PrivacyPolicy() {
             Los datos personales recogidos a través de esta plataforma son tratados por el
             investigador responsable del estudio al que has sido invitado, en el marco de
             un proyecto de investigación académica gestionado a través de{' '}
-            <strong>Plataforma Investigación Pro</strong>.
+            <strong>Epistelaris</strong>.
           </p>
           <p>
-            Plataforma Investigación Pro actúa como encargado del tratamiento: proporciona la infraestructura
+            Epistelaris actúa como encargado del tratamiento: proporciona la infraestructura
             técnica para recoger y almacenar los datos, pero no los utiliza para ningún
             fin propio ni los comparte con terceros ajenos al estudio.
           </p>
           <ul>
-            <li><strong>Plataforma:</strong> Plataforma Investigación Pro</li>
-            <li><strong>Contacto:</strong> <a href="mailto:privacidad@plataformainvestigacionpro.io" className={styles.link}>privacidad@plataformainvestigacionpro.io</a></li>
+            <li><strong>Plataforma:</strong> Epistelaris</li>
+            <li><strong>Contacto:</strong> <a href="mailto:privacidad@epistelaris.com" className={styles.link}>privacidad@epistelaris.com</a></li>
           </ul>
         </section>
 
@@ -106,7 +106,7 @@ export default function PrivacyPolicy() {
           </p>
           <ul>
             <li><strong>El equipo investigador responsable del estudio</strong> al que perteneces. Solo pueden ver los datos de sus propios estudios.</li>
-            <li><strong>El personal técnico de Plataforma Investigación Pro</strong> en la medida estrictamente necesaria para el mantenimiento y soporte de la plataforma.</li>
+            <li><strong>El personal técnico de Epistelaris</strong> en la medida estrictamente necesaria para el mantenimiento y soporte de la plataforma.</li>
           </ul>
           <p>
             Tus datos <strong>no se ceden a terceros</strong>, salvo obligación legal. No se
@@ -132,7 +132,7 @@ export default function PrivacyPolicy() {
           </ul>
           <p>
             Para ejercer cualquiera de estos derechos, escríbenos a{' '}
-            <a href="mailto:privacidad@plataformainvestigacionpro.io" className={styles.link}>privacidad@plataformainvestigacionpro.io</a>{' '}
+            <a href="mailto:privacidad@epistelaris.com" className={styles.link}>privacidad@epistelaris.com</a>{' '}
             indicando el estudio en el que participas y el derecho que deseas ejercer.
             Responderemos en un plazo máximo de 30 días.
           </p>
@@ -161,7 +161,7 @@ export default function PrivacyPolicy() {
         <section className={styles.section}>
           <h2>9. Seguridad de los datos</h2>
           <p>
-            Plataforma Investigación Pro implementa medidas técnicas y organizativas adecuadas para proteger tus
+            Epistelaris implementa medidas técnicas y organizativas adecuadas para proteger tus
             datos frente a accesos no autorizados, pérdida o alteración:
           </p>
           <ul>
@@ -176,7 +176,7 @@ export default function PrivacyPolicy() {
           <h2>10. Contacto</h2>
           <p>
             Para cualquier consulta relacionada con el tratamiento de tus datos, puedes contactarnos en:{' '}
-            <a href="mailto:privacidad@plataformainvestigacionpro.io" className={styles.link}>privacidad@plataformainvestigacionpro.io</a>
+            <a href="mailto:privacidad@epistelaris.com" className={styles.link}>privacidad@epistelaris.com</a>
           </p>
         </section>
       </div>

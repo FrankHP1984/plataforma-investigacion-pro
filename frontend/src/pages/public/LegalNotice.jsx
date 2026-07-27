@@ -18,16 +18,16 @@ export default function LegalNotice() {
             de la entidad titular de este sitio web:
           </p>
           <ul>
-            <li><strong>Denominación social:</strong> Plataforma Investigación Pro</li>
-            <li><strong>Dominio:</strong> plataformainvestigacionpro.io</li>
-            <li><strong>Correo electrónico:</strong> legal@plataformainvestigacionpro.io</li>
+            <li><strong>Denominación social:</strong> Epistelaris</li>
+            <li><strong>Dominio:</strong> epistelaris.com</li>
+            <li><strong>Correo electrónico:</strong> legal@epistelaris.com</li>
           </ul>
         </section>
 
         <section className={styles.section}>
           <h2>2. Objeto</h2>
           <p>
-            Plataforma Investigación Pro es una plataforma digital diseñada para facilitar la investigación científica mediante 
+            Epistelaris es una plataforma digital diseñada para facilitar la investigación científica mediante 
             la creación, gestión y análisis de experimentos estructurados. El sitio web proporciona herramientas 
             para investigadores y participantes en estudios académicos.
           </p>
@@ -51,7 +51,7 @@ export default function LegalNotice() {
           <h2>4. Propiedad Intelectual</h2>
           <p>
             Todos los contenidos del sitio web, incluyendo textos, imágenes, diseños, logotipos, código fuente 
-            y cualquier otro elemento, son propiedad de Plataforma Investigación Pro o de terceros que han autorizado su uso,
+            y cualquier otro elemento, son propiedad de Epistelaris o de terceros que han autorizado su uso,
             y están protegidos por las leyes de propiedad intelectual e industrial.
           </p>
           <p>
@@ -63,7 +63,7 @@ export default function LegalNotice() {
         <section className={styles.section}>
           <h2>5. Responsabilidad</h2>
           <p>
-            Plataforma Investigación Pro no se hace responsable de los daños y perjuicios que pudieran derivarse de:
+            Epistelaris no se hace responsable de los daños y perjuicios que pudieran derivarse de:
           </p>
           <ul>
             <li>Interrupciones, errores u omisiones en el servicio</li>
@@ -95,7 +95,7 @@ export default function LegalNotice() {
           <h2>8. Contacto</h2>
           <p>
             Para cualquier consulta relacionada con este Aviso Legal, puede contactarnos en:{' '}
-            <a href="mailto:legal@plataformainvestigacionpro.io" className={styles.link}>legal@plataformainvestigacionpro.io</a>
+            <a href="mailto:legal@epistelaris.com" className={styles.link}>legal@epistelaris.com</a>
           </p>
         </section>
       </div>

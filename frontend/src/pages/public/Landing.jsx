@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useAuthContext } from '../../context/AuthContext'
@@ -73,7 +73,7 @@ function AuthModal({ isOpen, initialTab, onClose }) {
         <div className={styles.modalHeader}>
           <div>
             <div className={styles.modalTitle}>
-              {tab === 'signup' ? 'Únete a Plataforma Investigación Pro' : 'Bienvenido de nuevo'}
+              {tab === 'signup' ? 'Únete a Epistelaris' : 'Bienvenido de nuevo'}
             </div>
           </div>
           <button className={styles.modalClose} onClick={onClose}>&#x00D7;</button>
@@ -181,8 +181,7 @@ export default function Landing() {
       {/* ─── NAV ─── */}
       <nav className={styles.nav}>
         <a href="#" className={styles.navLogo}>
-          <div className={styles.navLogoIcon}>P</div>
-          <span className={styles.navLogoText}>Plataforma Investigación<span> Pro</span></span>
+          <img src="/src/assets/epistelaris-logo-notag.png" alt="epistelaris" className={styles.navLogoImg} />
         </a>
         <ul className={styles.navLinks}>
           <li><button onClick={() => scrollTo('que-hacemos')}>Qué hacemos</button></li>
@@ -219,7 +218,7 @@ export default function Landing() {
               <span className={styles.heroHighlight}>Haz ciencia.</span>
             </h1>
             <p className={styles.heroSubtitle}>
-              Plataforma Investigación Pro es la plataforma que permite a investigadores diseñar experimentos estructurados,
+              Epistelaris es la plataforma que permite a investigadores diseñar experimentos estructurados,
               gestionar participantes y recoger datos de forma rigurosa — sin fricción técnica.
             </p>
             <div className={styles.heroCtas}>
@@ -263,7 +262,7 @@ export default function Landing() {
           <div className={`${styles.fadeIn}`} ref={featuresRef}>
             <div className={styles.sectionTag}>⬡ Qué hacemos</div>
             <h2 className={styles.sectionTitle}>Una plataforma completa<br />para la investigación moderna</h2>
-            <p className={styles.sectionSubtitle}>Desde el diseño del protocolo hasta la exportación de datos, Plataforma Investigación Pro gestiona cada etapa de tu estudio.</p>
+            <p className={styles.sectionSubtitle}>Desde el diseño del protocolo hasta la exportación de datos, Epistelaris gestiona cada etapa de tu estudio.</p>
           </div>
           <div className={styles.featuresGrid}>
             {[
@@ -319,9 +318,9 @@ export default function Landing() {
       <section className={styles.section} id="por-que">
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={whyRef}>
-            <div className={styles.sectionTag}>⬡ Por qué Plataforma Investigación Pro</div>
+            <div className={styles.sectionTag}>⬡ Por qué Epistelaris</div>
             <h2 className={styles.sectionTitle}>Construida por y para<br />investigadores</h2>
-            <p className={styles.sectionSubtitle}>No es una herramienta de encuestas genérica. Plataforma Investigación Pro está diseñada entendiendo la lógica del método científico.</p>
+            <p className={styles.sectionSubtitle}>No es una herramienta de encuestas genérica. Epistelaris está diseñada entendiendo la lógica del método científico.</p>
           </div>
           <div className={styles.reasonsGrid}>
             {[
@@ -348,7 +347,7 @@ export default function Landing() {
           <div className={`${styles.fadeIn} ${styles.textCenter}`} ref={plansRef}>
             <div className={`${styles.sectionTag} ${styles.tagCenter}`}>⬡ Planes</div>
             <h2 className={styles.sectionTitle}>Actualmente gratuito.<br />Planes de pago, próximamente.</h2>
-            <p className={`${styles.sectionSubtitle} ${styles.subtitleCenter}`}>Durante la fase beta, Plataforma Investigación Pro es completamente gratuita. Los planes de pago llegarán más adelante — te avisaremos con tiempo.</p>
+            <p className={`${styles.sectionSubtitle} ${styles.subtitleCenter}`}>Durante la fase beta, Epistelaris es completamente gratuita. Los planes de pago llegarán más adelante — te avisaremos con tiempo.</p>
           </div>
           <div className={styles.plansGrid}>
             <div className={`${styles.planCard} ${styles.planCardFeatured}`}>
@@ -399,8 +398,8 @@ export default function Landing() {
             <div className={`${styles.fadeIn} ${styles.aboutText}`} ref={aboutRef}>
               <div className={styles.sectionTag}>⬡ Sobre nosotros</div>
               <h2 className={styles.sectionTitle}>Un proyecto<br />de la Universidad Alfonso X el Sabio</h2>
-              <p className={styles.aboutPara}>Plataforma Investigación Pro es un proyecto de fin de módulo desarrollado en la Universidad Alfonso X el Sabio, nacido con el objetivo de abordar una problemática real en el ámbito de la investigación científica: la falta de herramientas accesibles y específicamente diseñadas para la metodología experimental.</p>
-              <p className={styles.aboutPara}>La motivación detrás de este proyecto surge de observar cómo muchos investigadores, especialmente en etapas formativas, se enfrentan a la necesidad de diseñar y ejecutar estudios experimentales con herramientas inadecuadas — formularios genéricos, hojas de cálculo manuales o sistemas complejos pensados para grandes empresas. Plataforma Investigación Pro busca democratizar el acceso a metodologías rigurosas, facilitando que cualquier investigador pueda diseñar experimentos estructurados, gestionar participantes y recoger datos con la precisión que la ciencia exige.</p>
+              <p className={styles.aboutPara}>Epistelaris es un proyecto de fin de módulo desarrollado en la Universidad Alfonso X el Sabio, nacido con el objetivo de abordar una problemática real en el ámbito de la investigación científica: la falta de herramientas accesibles y específicamente diseñadas para la metodología experimental.</p>
+              <p className={styles.aboutPara}>La motivación detrás de este proyecto surge de observar cómo muchos investigadores, especialmente en etapas formativas, se enfrentan a la necesidad de diseñar y ejecutar estudios experimentales con herramientas inadecuadas — formularios genéricos, hojas de cálculo manuales o sistemas complejos pensados para grandes empresas. Epistelaris busca democratizar el acceso a metodologías rigurosas, facilitando que cualquier investigador pueda diseñar experimentos estructurados, gestionar participantes y recoger datos con la precisión que la ciencia exige.</p>
               <div className={styles.aboutValues}>
                 {['Proyecto académico UAX', 'Enfoque metodológico riguroso', 'Diseño experimental estructurado', 'Accesible para investigadores'].map(v => (
                   <div key={v} className={styles.aboutValue}>{v}</div>
@@ -433,7 +432,7 @@ export default function Landing() {
               <h2 className={styles.sectionTitle}>¿Hablamos?</h2>
               <p className={styles.contactInfoPara}>Si tienes preguntas sobre la plataforma, quieres un plan institucional o simplemente quieres compartir tu caso de uso, estamos aqui.</p>
               {[
-                { icon: '@', text: 'hola@plataformainvestigacionpro.io' },
+                { icon: '@', text: 'hola@epistelaris.com' },
                 { icon: '#', text: 'Disponible para instituciones académicas en toda España y Latinoamérica' },
                 { icon: '~', text: 'Respondemos en menos de 24h en días laborables' },
               ].map(({ icon, text }) => (
@@ -471,15 +470,14 @@ export default function Landing() {
           <div className={styles.footerGrid}>
             <div className={styles.footerBrand}>
               <div className={styles.navLogo}>
-                <div className={styles.navLogoIcon}>P</div>
-                <span className={styles.navLogoText}>Plataforma Investigación<span> Pro</span></span>
+                <img src="/src/assets/epistelaris-logo-notag.png" alt="epistelaris" className={styles.navLogoImg} />
               </div>
               <p className={styles.footerTagline}>Plataforma de investigación científica</p>
             </div>
             <div className={styles.footerCol}>
               <h4>Contacto</h4>
               <ul>
-                <li><a href="#contacto">hola@plataformainvestigacionpro.io</a></li>
+                <li><a href="#contacto">hola@epistelaris.com</a></li>
               </ul>
             </div>
             <div className={styles.footerCol}>
@@ -491,7 +489,7 @@ export default function Landing() {
             </div>
           </div>
           <div className={styles.footerBottom}>
-            <p>© 2026 Plataforma Investigación Pro. Todos los derechos reservados.</p>
+            <p>© 2026 Epistelaris. Todos los derechos reservados.</p>
           </div>
         </div>
       </footer>

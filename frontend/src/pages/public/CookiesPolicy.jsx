@@ -90,7 +90,7 @@ export default function CookiesPolicy() {
             <li><strong>Edge:</strong> Configuración → Cookies y permisos del sitio</li>
           </ul>
 
-          <h3>Panel de configuración de Plataforma Investigación Pro</h3>
+          <h3>Panel de configuración de Epistelaris</h3>
           <p>
             Puede gestionar sus preferencias de cookies directamente desde su cuenta en la sección 
             de Configuración → Privacidad.
@@ -127,7 +127,7 @@ export default function CookiesPolicy() {
           </p>
           <p>
             Si tiene preguntas sobre nuestra Política de Cookies, puede contactarnos en:{' '}
-            <a href="mailto:privacy@plataformainvestigacionpro.io" className={styles.link}>privacy@plataformainvestigacionpro.io</a>
+            <a href="mailto:privacy@epistelaris.com" className={styles.link}>privacy@epistelaris.com</a>
           </p>
         </section>
       </div>

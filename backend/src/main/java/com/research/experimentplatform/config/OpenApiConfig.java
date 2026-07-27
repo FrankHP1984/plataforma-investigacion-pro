@@ -17,7 +17,7 @@ public class OpenApiConfig {
     public OpenAPI experimentPlatformOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Plataforma Investigación Pro API")
+                        .title("Epistelaris API")
                         .description("API para la gestión de experimentos de investigación, "
                                 + "participantes y respuestas.")
                         .version("v1"))

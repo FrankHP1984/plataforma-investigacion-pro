@@ -165,8 +165,8 @@ export default function ParticipantInvite() {
       <div className={styles.layout}>
         <div className={styles.left}>
           <div className={styles.logo}>
-            <div className={styles.logoIcon}>{getInitials('Plataforma Investigación Pro')}</div>
-            <div className={styles.logoText}>Plataforma Investigación Pro</div>
+            <div className={styles.logoIcon}>{getInitials('Epistelaris')}</div>
+            <div className={styles.logoText}>Epistelaris</div>
           </div>
         </div>
 
@@ -197,8 +197,8 @@ export default function ParticipantInvite() {
     <div className={styles.layout}>
       <div className={styles.left}>
         <div className={styles.logo}>
-          <div className={styles.logoIcon}>{getInitials('Plataforma Investigación Pro')}</div>
-          <div className={styles.logoText}>Plataforma Investigación Pro</div>
+          <div className={styles.logoIcon}>{getInitials('Epistelaris')}</div>
+          <div className={styles.logoText}>Epistelaris</div>
         </div>
 
         <div className={styles.studyTag}>

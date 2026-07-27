@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuthContext } from '../../context/AuthContext'
 import styles from './Sidebar.module.css'
@@ -181,10 +181,8 @@ export default function Sidebar({ experimentCount = 0 }) {
 
         <div className={styles.sidebarHeader}>
         <div className={styles.logo}>
-          <div className={styles.logoIcon}>S</div>
-          <span className={styles.logoText}>
-            Plataforma Investigación Pro
-          </span>
+          <img src="/src/assets/epistelaris-icon.png" alt="epistelaris" className={styles.logoIcon} />
+          <span className={styles.logoText}>epistelaris</span>
         </div>
 
         <div className={styles.userCard}>
