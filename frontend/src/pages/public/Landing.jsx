@@ -186,6 +186,7 @@ export default function Landing() {
   const statsRef     = useFadeIn()
   const featuresRef  = useFadeIn()
   const howRef       = useFadeIn()
+  const mcpRef       = useFadeIn()
   const whyRef       = useFadeIn()
   const plansRef     = useFadeIn()
   const aboutRef     = useFadeIn()
@@ -373,6 +374,30 @@ export default function Landing() {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── INTEGRACIÓN MCP ─── */}
+      <section className={styles.sectionVioletTint} id="integracion-ia">
+        <div className={styles.container}>
+          <div className={`${styles.fadeIn}`} ref={mcpRef}>
+            <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Integración con IA</div>
+            <h2 className={styles.sectionTitle}>Tu investigación, accesible<br />desde cualquier IA compatible con MCP</h2>
+            <p className={styles.sectionSubtitle}>Epistelaris expone un servidor MCP (Model Context Protocol) para que puedas consultar tus experimentos, grupos, fases y respuestas directamente desde tu asistente de IA — sin cambiar de herramienta ni escribir consultas técnicas.</p>
+          </div>
+          <div className={styles.featuresGrid}>
+            {[
+              { color: 'violet', icon: 'analisis',     title: 'Consulta en lenguaje natural', desc: 'Pregunta por el estado de tus experimentos, fases o respuestas y obtén el dato directamente, sin pasar por el panel.' },
+              { color: 'cyan',   icon: 'etica',         title: 'Solo lectura, siempre',        desc: 'El acceso vía MCP es de solo lectura: nunca crea, modifica ni elimina datos de tu cuenta ni de tus estudios.' },
+              { color: 'mixed',  icon: 'datos',         title: 'Compatible con Claude y más',  desc: 'Conecta Epistelaris a Claude o a cualquier cliente compatible con el estándar abierto Model Context Protocol.' },
+            ].map(({ color, icon, title, desc }) => (
+              <div key={title} className={styles.featureCard}>
+                <div className={`${styles.featureIcon} ${styles[`fi_${color}`]}`}><Icon name={icon} className={styles.featureIconImg} /></div>
+                <div className={styles.featureTitle}>{title}</div>
+                <div className={styles.featureDesc}>{desc}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
