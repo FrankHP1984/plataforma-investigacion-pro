@@ -21,6 +21,7 @@
 
 /* ─── Container ─── */
 .container {
+  position: relative;
   max-width: 1100px;
   margin: 0 auto;
   padding: 0 5%;
@@ -473,27 +474,23 @@ section { position: relative; z-index: 1; }
 
 .steps { display: flex; flex-direction: column; gap: 0; }
 
-.howVisual {
-  position: relative;
-  min-height: 320px;
-  height: 100%;
-  overflow: visible;
-}
-
+/* Fondo grande de la sección: arranca justo a la altura del título
+   (top:0 del .container, donde empieza el texto) y se extiende
+   detrás de todo el contenido (steps incluidos). */
 .howConstellation {
   position: absolute;
-  top: 50%;
-  left: 0;
-  transform: translateY(-50%);
-  width: 100%;
-  max-width: 480px;
-  opacity: 0.45;
+  top: 0;
+  right: -4%;
+  width: 78%;
+  max-width: 880px;
+  min-width: 520px;
+  opacity: 0.32;
   pointer-events: none;
   user-select: none;
   z-index: 0;
 }
 @media (max-width: 900px) {
-  .howVisual { display: none; }
+  .howConstellation { display: none; }
 }
 
 .step {

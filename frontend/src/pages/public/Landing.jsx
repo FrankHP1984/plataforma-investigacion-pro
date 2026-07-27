@@ -348,6 +348,7 @@ export default function Landing() {
       {/* ─── COMO FUNCIONA ─── */}
       <section className={styles.sectionGradient} id="como-funciona">
         <div className={styles.container}>
+          <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={styles.howConstellation} />
           <div className={`${styles.fadeIn}`} ref={howRef}>
             <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Cómo funciona</div>
             <h2 className={styles.sectionTitle}>De la hipótesis<br />a los datos en minutos</h2>
@@ -371,9 +372,6 @@ export default function Landing() {
                   {i < arr.length - 1 && <div className={styles.stepConnector} />}
                 </div>
               ))}
-            </div>
-            <div className={styles.howVisual}>
-              <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={styles.howConstellation} />
             </div>
           </div>
         </div>
