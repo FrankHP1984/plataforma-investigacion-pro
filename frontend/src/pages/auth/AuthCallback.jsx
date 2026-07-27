@@ -13,28 +13,35 @@ export default function AuthCallback() {
   useEffect(() => {
     const confirmar = async () => {
       try {
-        // Supabase manda el token en el hash de la URL al confirmar el email
+        // Al cargar esta página, supabase-js ya detecta el access_token del hash
+        // de la URL por su cuenta (detectSessionInUrl) y lo retira del hash antes
+        // de que podamos leerlo nosotros mismos, así que no lo parseamos a mano:
+        // preguntamos directamente por la sesión que la librería ya estableció.
         const hashParams = new URLSearchParams(window.location.hash.substring(1))
-        const accessToken = hashParams.get('access_token')
-        const refreshToken = hashParams.get('refresh_token')
-
-        if (!accessToken) {
-          // Si el enlace ha expirado o ya fue usado, Supabase redirige con el motivo real
-          // en vez de con los tokens (p. ej. error_code=otp_expired). Lo mostramos tal cual.
-          const errorDescription = hashParams.get('error_description')
-          throw new Error(
-            errorDescription
-              ? errorDescription.replace(/\+/g, ' ')
-              : 'No se encontró el token de acceso en la URL'
-          )
+        const errorDescription = hashParams.get('error_description')
+        if (errorDescription) {
+          throw new Error(errorDescription.replace(/\+/g, ' '))
         }
 
-        const { data: { session }, error: sessionError } = await supabase.auth.setSession({
-          access_token: accessToken,
-          refresh_token: refreshToken
-        })
-
+        let { data: { session }, error: sessionError } = await supabase.auth.getSession()
         if (sessionError) throw sessionError
+
+        if (!session) {
+          // La detección puede tardar un instante en completarse tras el redirect
+          session = await new Promise((resolve) => {
+            const { data: subscription } = supabase.auth.onAuthStateChange((_event, s) => {
+              if (s) {
+                subscription.subscription.unsubscribe()
+                resolve(s)
+              }
+            })
+            setTimeout(() => {
+              subscription.subscription.unsubscribe()
+              resolve(null)
+            }, 5000)
+          })
+        }
+
         if (!session) throw new Error('No se pudo establecer la sesión')
 
         try {
