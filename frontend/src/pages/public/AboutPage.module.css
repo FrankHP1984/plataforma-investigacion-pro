@@ -32,7 +32,7 @@
 .logoIcon {
   width: 28px;
   height: 28px;
-  background: linear-gradient(135deg, #6C4DE6, #00D4AA);
+  background: linear-gradient(135deg, #3B6BFF, #16C1A3);
   border-radius: 7px;
   display: flex;
   align-items: center;
@@ -70,8 +70,8 @@
 
 .tag {
   display: inline-block;
-  background: rgba(108, 77, 230, 0.12);
-  color: #8B6FF0;
+  background: rgba(59,107,255, 0.12);
+  color: #6A93FF;
   font-size: 12px;
   font-weight: 700;
   padding: 4px 12px;
@@ -185,8 +185,8 @@
 .infoBox {
   margin-top: 32px;
   padding: 20px 24px;
-  background: rgba(108, 77, 230, 0.06);
-  border: 1px solid rgba(108, 77, 230, 0.15);
+  background: rgba(59,107,255, 0.06);
+  border: 1px solid rgba(59,107,255, 0.15);
   border-radius: 12px;
 }
 
@@ -201,7 +201,7 @@
   align-items: center;
   gap: 6px;
   background: rgba(0, 212, 170, 0.1);
-  color: #00D4AA;
+  color: #16C1A3;
   font-size: 12px;
   font-weight: 600;
   padding: 4px 12px;

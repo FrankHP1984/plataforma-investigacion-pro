@@ -63,13 +63,13 @@
 }
 
 .topbarBtnPrimary {
-  background: linear-gradient(135deg, var(--violet), #5A3BD4);
+  background: linear-gradient(135deg, var(--violet), #2F58D6);
   color: #fff;
-  box-shadow: 0 3px 14px rgba(108,77,230,0.3);
+  box-shadow: 0 3px 14px rgba(59,107,255,0.3);
 }
 .topbarBtnPrimary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 18px rgba(108,77,230,0.4);
+  box-shadow: 0 4px 18px rgba(59,107,255,0.4);
 }
 
 /* ─── Scrollable content ─── */
@@ -161,9 +161,9 @@
   height: 15px;
 }
 
-.statIconViolet { background: rgba(108,77,230,0.15); color: var(--violet); }
+.statIconViolet { background: rgba(59,107,255,0.15); color: var(--violet); }
 .statIconCyan   { background: rgba(0,212,170,0.12);  color: var(--cyan); }
-.statIconBlue   { background: rgba(74,139,245,0.12); color: #4A8BF5; }
+.statIconBlue   { background: rgba(74,139,245,0.12); color: #60A5FA; }
 .statIconGray   { background: rgba(255,255,255,0.05); color: var(--muted); }
 
 .statValue {
@@ -323,8 +323,8 @@
 
 .draft    { background: rgba(255,255,255,0.06); color: var(--muted); }
 .active   { background: rgba(0,212,170,0.12);   color: var(--cyan); }
-.paused   { background: rgba(251,191,36,0.12);  color: #FBD524; }
-.finished { background: rgba(74,139,245,0.12);  color: #4A8BF5; }
+.paused   { background: rgba(251,191,36,0.12);  color: #F0A500; }
+.finished { background: rgba(74,139,245,0.12);  color: #60A5FA; }
 
 .expProgressBar {
   width: 80px;
@@ -352,7 +352,7 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: rgba(108,77,230,0.1);
+  background: rgba(59,107,255,0.1);
   border: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -400,12 +400,12 @@
 }
 
 .btnSmPrimary {
-  background: linear-gradient(135deg, var(--violet), #5A3BD4);
+  background: linear-gradient(135deg, var(--violet), #2F58D6);
   color: #fff;
 }
 .btnSmPrimary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(108,77,230,0.4);
+  box-shadow: 0 4px 16px rgba(59,107,255,0.4);
 }
 
 /* ─── Right column ─── */
@@ -435,7 +435,7 @@
 }
 .quickAction:hover {
   border-color: var(--border);
-  background: rgba(108,77,230,0.06);
+  background: rgba(59,107,255,0.06);
 }
 
 .qaIcon {
@@ -452,7 +452,7 @@
   height: 14px;
 }
 
-.qaIconViolet { background: rgba(108,77,230,0.15); color: var(--violet); }
+.qaIconViolet { background: rgba(59,107,255,0.15); color: var(--violet); }
 .qaIconCyan   { background: rgba(0,212,170,0.1);   color: var(--cyan); }
 
 .qaLabel {
@@ -530,7 +530,7 @@
 
 .modal {
   background: var(--card);
-  border: 1px solid rgba(108,77,230,0.25);
+  border: 1px solid rgba(59,107,255,0.25);
   border-radius: 18px;
   padding: 28px;
   width: 100%;
@@ -606,8 +606,8 @@
 }
 .formInput:focus {
   border-color: var(--violet);
-  background: rgba(108,77,230,0.06);
-  box-shadow: 0 0 0 3px rgba(108,77,230,0.12);
+  background: rgba(59,107,255,0.06);
+  box-shadow: 0 0 0 3px rgba(59,107,255,0.12);
 }
 .formInput::placeholder {
   color: rgba(138,150,176,0.5);
@@ -659,12 +659,12 @@ select.formInput option { background: #111E35; color: #E8EEF8; }
 }
 
 .btnPrimary {
-  background: linear-gradient(135deg, var(--violet), #5A3BD4);
+  background: linear-gradient(135deg, var(--violet), #2F58D6);
   color: #fff;
-  box-shadow: 0 3px 14px rgba(108,77,230,0.3);
+  box-shadow: 0 3px 14px rgba(59,107,255,0.3);
 }
 .btnPrimary:hover {
-  box-shadow: 0 5px 20px rgba(108,77,230,0.45);
+  box-shadow: 0 5px 20px rgba(59,107,255,0.45);
 }
 .btnPrimary:disabled {
   opacity: 0.6;

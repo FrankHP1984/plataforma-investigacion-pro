@@ -31,7 +31,7 @@
 .logoIcon {
   width: 28px;
   height: 28px;
-  background: linear-gradient(135deg, #6C4DE6, #00D4AA);
+  background: linear-gradient(135deg, #3B6BFF, #16C1A3);
   border-radius: 7px;
   display: flex;
   align-items: center;
@@ -105,8 +105,8 @@
 }
 
 .sidebarItemActive {
-  background: rgba(108, 77, 230, 0.1);
-  border-left-color: #6C4DE6;
+  background: rgba(59,107,255, 0.1);
+  border-left-color: #3B6BFF;
   color: var(--text);
   font-weight: 600;
 }
@@ -227,9 +227,9 @@
 }
 
 .btnNext {
-  background: rgba(108, 77, 230, 0.1);
-  border: 1px solid rgba(108, 77, 230, 0.2);
-  color: #8B6FF0;
+  background: rgba(59,107,255, 0.1);
+  border: 1px solid rgba(59,107,255, 0.2);
+  color: #6A93FF;
   padding: 7px 16px;
   border-radius: 8px;
   cursor: pointer;

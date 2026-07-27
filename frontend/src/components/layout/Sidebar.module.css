@@ -1,8 +1,8 @@
 .sidebar {
   width: 220px;
   min-width: 220px;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -25,16 +25,16 @@
 }
 
 .logoIcon {
-  width: 26px;
-  height: 26px;
+  width: 42px;
+  height: 42px;
   object-fit: contain;
   flex-shrink: 0;
 }
 
 .logoText {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
-  color: var(--text);
+  color: var(--sidebar-text);
 }
 
 .logoAccent {
@@ -55,7 +55,7 @@
 }
 .userCard:hover {
   background: rgba(255,255,255,0.05);
-  border-color: var(--border);
+  border-color: var(--sidebar-border);
 }
 
 .userAvatar {
@@ -80,7 +80,7 @@
 .userName {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--text);
+  color: var(--sidebar-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -93,7 +93,7 @@
 }
 
 .userChevron {
-  color: var(--muted);
+  color: var(--sidebar-muted);
   flex-shrink: 0;
 }
 .userChevron svg {
@@ -116,7 +116,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: var(--muted);
+  color: var(--sidebar-muted);
   padding: 0 8px;
   margin-bottom: 6px;
   margin-top: 16px;
@@ -134,7 +134,7 @@
   border-radius: 9px;
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--muted);
+  color: var(--sidebar-muted);
   cursor: pointer;
   transition: all 0.18s;
   margin-bottom: 2px;
@@ -152,12 +152,12 @@
 }
 .navItem:hover {
   background: rgba(255,255,255,0.04);
-  color: var(--text);
+  color: var(--sidebar-text);
 }
 
 .navItemActive {
   background: rgba(59,107,255,0.12);
-  color: var(--text);
+  color: var(--sidebar-text);
   border-color: rgba(59,107,255,0.2);
   font-weight: 600;
 }
@@ -206,7 +206,7 @@
 .closeBtn {
   background: none;
   border: none;
-  color: var(--muted);
+  color: var(--sidebar-muted);
   cursor: pointer;
   padding: 6px;
   border-radius: 8px;
@@ -215,7 +215,7 @@
   font-family: inherit;
 }
 .closeBtn:hover {
-  color: var(--text);
+  color: var(--sidebar-text);
   background: rgba(255, 255, 255, 0.05);
 }
 .closeBtn svg {
@@ -252,12 +252,12 @@
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: var(--sidebar-bg);
+    border: 1px solid var(--sidebar-border);
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: var(--text);
+    color: var(--sidebar-text);
     transition: background 0.15s;
   }
   .hamburger:hover {

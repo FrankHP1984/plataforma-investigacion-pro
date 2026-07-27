@@ -14,25 +14,25 @@
   font-display: swap;
 }
 
-/* colores — sistema de marca Epistelaris */
+/* colores — sistema de marca Epistelaris (tema claro, como el brand board) */
 :root {
-  --bg:        #0B1324; /* azul profundo */
-  --surface:   #1B2A4D; /* azul institucional */
-  --card:      #1E2A47; /* azul institucional, un punto más claro que bg */
-  --border:    rgba(148, 163, 220, 0.14);
+  --bg:        #F7F8FA; /* fondo */
+  --surface:   #FFFFFF; /* superficie / tarjetas */
+  --card:      #FFFFFF;
+  --border:    rgba(11, 19, 36, 0.1);
 
   --violet:    #3B6BFF; /* azul acento — color de acción/CTA */
   --violet-d:  #2F58D6; /* azul acento, tono hover */
   --cyan:      #16C1A3; /* verde análisis */
   --cyan-d:    #109C82;
 
-  --text:      #E6E8EE; /* gris claro */
-  --muted:     #7C88A6;
+  --text:      #0B1324; /* azul profundo, texto principal sobre fondo claro */
+  --muted:     #5B6478;
 
   --danger:    #E05C6B;
-  --warn:      #F0A500;
-  --success:   #22C55E;
-  --blue:      #60A5FA;
+  --warn:      #B4770A;
+  --success:   #189254;
+  --blue:      #2563EB;
 
   --font:      'Satoshi', sans-serif;
 
@@ -40,11 +40,19 @@
   --radius-md: 12px;
   --radius-lg: 16px;
 
-  --shadow-violet: 0 4px 20px rgba(59, 107, 255, 0.3);
-  --shadow-cyan:   0 4px 20px rgba(22, 193, 163, 0.25);
-  --shadow-card:   0 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-violet: 0 4px 20px rgba(59, 107, 255, 0.2);
+  --shadow-cyan:   0 4px 20px rgba(22, 193, 163, 0.18);
+  --shadow-card:   0 4px 20px rgba(11, 19, 36, 0.08);
 
   --transition: 0.2s;
+
+  /* ─── Sidebar / chrome oscuro del panel (no cambia con el tema) ─── */
+  --sidebar-bg:      #0B1324;
+  --sidebar-surface: #1B2A4D;
+  --sidebar-card:    #1E2A47;
+  --sidebar-border:  rgba(148, 163, 220, 0.14);
+  --sidebar-text:    #E6E8EE;
+  --sidebar-muted:   #8993AE;
 }
 
 /* base */
@@ -88,9 +96,9 @@ a:hover { color: var(--violet-d); }
 
 /* scrollbar personalizado */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--surface); }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(11,19,36,0.18); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(11,19,36,0.3); }
 
 /* foco accesibilidad */
 :focus-visible {

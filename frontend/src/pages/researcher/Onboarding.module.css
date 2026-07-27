@@ -19,7 +19,7 @@
   transform: translateX(-50%);
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(108,77,230,0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(59,107,255,0.12) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -96,10 +96,10 @@
 }
 
 .stepDotActive {
-  background: linear-gradient(135deg, var(--violet), #5A3BD4);
+  background: linear-gradient(135deg, var(--violet), #2F58D6);
   border: none;
   color: #fff;
-  box-shadow: 0 0 0 4px rgba(108,77,230,0.2);
+  box-shadow: 0 0 0 4px rgba(59,107,255,0.2);
 }
 
 .stepDotDone {
@@ -116,7 +116,7 @@
 }
 
 .stepLineDone {
-  background: linear-gradient(90deg, rgba(0,212,170,0.4), rgba(108,77,230,0.2));
+  background: linear-gradient(90deg, rgba(0,212,170,0.4), rgba(59,107,255,0.2));
 }
 
 /* ─── Card ─── */
@@ -188,8 +188,8 @@
 }
 .input:focus {
   border-color: var(--violet);
-  background: rgba(108,77,230,0.06);
-  box-shadow: 0 0 0 3px rgba(108,77,230,0.12);
+  background: rgba(59,107,255,0.06);
+  box-shadow: 0 0 0 3px rgba(59,107,255,0.12);
 }
 .input::placeholder {
   color: rgba(138,150,176,0.45);
@@ -221,8 +221,8 @@
 }
 
 .chipActive {
-  background: rgba(108,77,230,0.15);
-  border-color: rgba(108,77,230,0.35);
+  background: rgba(59,107,255,0.15);
+  border-color: rgba(59,107,255,0.35);
   color: var(--text);
   font-weight: 600;
 }
@@ -259,8 +259,8 @@
 }
 
 .designOptionActive {
-  background: rgba(108,77,230,0.1);
-  border-color: rgba(108,77,230,0.3);
+  background: rgba(59,107,255,0.1);
+  border-color: rgba(59,107,255,0.3);
 }
 
 .designOptionLabel {
@@ -311,8 +311,8 @@
 
 .readyBadge {
   display: inline-block;
-  background: rgba(108,77,230,0.15);
-  border: 1px solid rgba(108,77,230,0.25);
+  background: rgba(59,107,255,0.15);
+  border: 1px solid rgba(59,107,255,0.25);
   color: var(--violet);
   font-size: 12px;
   font-weight: 600;
@@ -423,13 +423,13 @@
 }
 
 .btnNext {
-  background: linear-gradient(135deg, var(--violet), #5A3BD4);
+  background: linear-gradient(135deg, var(--violet), #2F58D6);
   color: #fff;
-  box-shadow: 0 3px 14px rgba(108,77,230,0.3);
+  box-shadow: 0 3px 14px rgba(59,107,255,0.3);
 }
 .btnNext:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 5px 20px rgba(108,77,230,0.45);
+  box-shadow: 0 5px 20px rgba(59,107,255,0.45);
 }
 .btnNext:disabled {
   opacity: 0.4;
@@ -439,7 +439,7 @@
 }
 
 .btnFinish {
-  background: linear-gradient(135deg, var(--cyan), #00B891);
+  background: linear-gradient(135deg, var(--cyan), #109C82);
   color: #080F1E;
   box-shadow: 0 3px 14px rgba(0,212,170,0.3);
   font-weight: 700;
