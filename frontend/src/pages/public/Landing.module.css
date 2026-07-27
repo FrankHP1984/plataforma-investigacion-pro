@@ -156,12 +156,13 @@ section { position: relative; z-index: 1; }
 }
 
 .bgQue {
-  top: 30px;
-  right: 2%;
-  width: 34%;
-  max-width: 420px;
-  min-width: 280px;
-  opacity: 0.32;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 92%;
+  max-width: 1040px;
+  min-width: 560px;
+  opacity: 0.22;
 }
 .bgComo {
   top: 50%;
@@ -379,8 +380,8 @@ section { position: relative; z-index: 1; }
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 96%;
-  max-width: 440px;
+  width: 160%;
+  max-width: 720px;
   pointer-events: none;
   user-select: none;
   z-index: 0;
