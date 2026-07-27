@@ -320,7 +320,6 @@ export default function Landing() {
 
       {/* ─── QUE HACEMOS ─── */}
       <section className={styles.section} id="que-hacemos">
-        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgQue}`} />
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={featuresRef}>
             <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Qué hacemos</div>
@@ -348,7 +347,6 @@ export default function Landing() {
 
       {/* ─── COMO FUNCIONA ─── */}
       <section className={styles.sectionGradient} id="como-funciona">
-        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={`${styles.sectionBgTexture} ${styles.bgComo}`} />
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={howRef}>
             <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Cómo funciona</div>
@@ -373,6 +371,9 @@ export default function Landing() {
                   {i < arr.length - 1 && <div className={styles.stepConnector} />}
                 </div>
               ))}
+            </div>
+            <div className={styles.howVisual}>
+              <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={styles.howConstellation} />
             </div>
           </div>
         </div>

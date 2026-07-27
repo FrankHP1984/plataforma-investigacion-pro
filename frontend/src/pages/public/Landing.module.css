@@ -155,24 +155,6 @@ section { position: relative; z-index: 1; }
   .sectionBgTexture { display: none; }
 }
 
-.bgQue {
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 92%;
-  max-width: 1040px;
-  min-width: 560px;
-  opacity: 0.22;
-}
-.bgComo {
-  top: 50%;
-  right: 4%;
-  width: 46%;
-  max-width: 520px;
-  min-width: 320px;
-  opacity: 0.45;
-  transform: translateY(-50%);
-}
 .bgPorque {
   bottom: -10px;
   left: 2%;
@@ -380,8 +362,8 @@ section { position: relative; z-index: 1; }
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 160%;
-  max-width: 720px;
+  width: 128%;
+  max-width: 576px;
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -490,6 +472,29 @@ section { position: relative; z-index: 1; }
 }
 
 .steps { display: flex; flex-direction: column; gap: 0; }
+
+.howVisual {
+  position: relative;
+  min-height: 320px;
+  height: 100%;
+  overflow: visible;
+}
+
+.howConstellation {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 100%;
+  max-width: 480px;
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+@media (max-width: 900px) {
+  .howVisual { display: none; }
+}
 
 .step {
   display: flex;
