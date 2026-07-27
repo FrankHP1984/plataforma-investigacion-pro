@@ -4,6 +4,22 @@ import { useAuth } from '../../hooks/useAuth'
 import { useAuthContext } from '../../context/AuthContext'
 import styles from './Landing.module.css'
 
+// ─── Iconografía de marca (set ilustrado, brand board) ─────────
+const ICON_FILES = {
+  participantes: 'icons/01_participantes.svg',
+  experimentos: 'icons/02_experimentos.svg',
+  datos: 'icons/03_datos.svg',
+  colaboracion: 'icons/04_colaboracion.svg',
+  analisis: 'icons/05_analisis.svg',
+  etica: 'icons/06_etica.svg',
+  publicaciones: 'icons/07_publicaciones.svg',
+  validacion: 'icons/08_validacion.svg',
+}
+
+function Icon({ name, className }) {
+  return <img src={`/src/assets/${ICON_FILES[name]}`} alt="" className={className} />
+}
+
 // ─── Scroll fade-in hook ──────────────────────────────────────
 function useFadeIn() {
   const ref = useRef(null)
@@ -181,7 +197,7 @@ export default function Landing() {
       {/* ─── NAV ─── */}
       <nav className={styles.nav}>
         <a href="#" className={styles.navLogo}>
-          <img src="/src/assets/epistelaris-logo-notag.png" alt="epistelaris" className={styles.navLogoImg} />
+          <img src="/src/assets/epistelaris-logo-full-clean.png" alt="epistelaris — Estrella del conocimiento" className={styles.navLogoImg} />
         </a>
         <ul className={styles.navLinks}>
           <li><button onClick={() => scrollTo('que-hacemos')}>Qué hacemos</button></li>
@@ -234,6 +250,50 @@ export default function Landing() {
             </p>
           </div>
 
+          <div className={styles.heroVisual}>
+            <img
+              src="/src/assets/hero-constellation.png"
+              alt=""
+              aria-hidden="true"
+              className={styles.heroConstellation}
+            />
+            <div className={styles.heroCard}>
+              <div className={styles.heroCardHeader}>
+                <span className={styles.heroCardTitle}>Memoria de trabajo — Estudio</span>
+                <span className={styles.heroCardBadge}>En curso</span>
+              </div>
+              <div className={styles.heroMetricRow}>
+                <div className={styles.heroMetric}>
+                  <div className={styles.heroMetricValue}>128</div>
+                  <div className={styles.heroMetricLabel}>Participantes</div>
+                </div>
+                <div className={styles.heroMetric}>
+                  <div className={`${styles.heroMetricValue} ${styles.valueCyan}`}>85%</div>
+                  <div className={styles.heroMetricLabel}>Tasa de retención</div>
+                </div>
+              </div>
+              <div className={styles.heroChart}>
+                <div className={styles.heroChartLabel}>Tiempo medio de respuesta por condición</div>
+                <div className={styles.heroBars}>
+                  {[38, 52, 44, 68, 30, 58, 46, 62, 40, 70, 50, 34].map((h, i) => (
+                    <div
+                      key={i}
+                      className={`${styles.heroBar} ${i % 2 === 0 ? styles.heroBarViolet : styles.heroBarCyan}`}
+                      style={{ height: `${h}%` }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className={styles.heroParticipants}>
+                <div className={styles.heroAvatars}>
+                  {['EM', 'JR', 'AL'].map((i) => (
+                    <div key={i} className={`${styles.heroAvatar} ${styles.heroAvatarSm}`}>{i}</div>
+                  ))}
+                </div>
+                <span className={styles.heroAvatarText}>+125 investigadores usando la plataforma</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -260,21 +320,21 @@ export default function Landing() {
       <section className={styles.section} id="que-hacemos">
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={featuresRef}>
-            <div className={styles.sectionTag}>⬡ Qué hacemos</div>
+            <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Qué hacemos</div>
             <h2 className={styles.sectionTitle}>Una plataforma completa<br />para la investigación moderna</h2>
             <p className={styles.sectionSubtitle}>Desde el diseño del protocolo hasta la exportación de datos, Epistelaris gestiona cada etapa de tu estudio.</p>
           </div>
           <div className={styles.featuresGrid}>
             {[
-              { color: 'violet', label: 'I',   title: 'Diseño experimental estructurado', desc: 'Define el tipo de diseño — pretest-postest, entre sujetos o longitudinal — y estructura las fases y grupos de tu estudio con precisión metodológica.' },
-              { color: 'cyan',   label: 'II',  title: 'Cuestionarios dinámicos',           desc: 'Crea formularios con preguntas de texto, escala, opción múltiple, numéricas o booleanas. Cada fase puede tener su propio conjunto de preguntas.' },
-              { color: 'mixed',  label: 'III', title: 'Gestión de participantes',          desc: 'Invita participantes mediante enlace único. Asignalos a grupos de forma manual o automática y monitoriza su progreso en tiempo real.' },
-              { color: 'violet', label: 'IV',  title: 'Recogida de datos rigurosa',        desc: 'Valida el tipo de cada respuesta automáticamente. Los datos se almacenan con trazabilidad completa: participante, fase, fecha y grupo.' },
-              { color: 'cyan',   label: 'V',   title: 'Exportación a CSV',                 desc: 'Descarga todos los datos de tu experimento en formato CSV, listo para importar en SPSS, R, Python o cualquier herramienta de análisis.' },
-              { color: 'mixed',  label: 'VI',  title: 'Seguridad y control de acceso',     desc: 'Autenticación robusta con control de roles. Solo el investigador propietario puede acceder a los datos de su experimento.' },
-            ].map(({ color, label, title, desc }) => (
+              { color: 'violet', icon: 'experimentos',   title: 'Diseño experimental estructurado', desc: 'Define el tipo de diseño — pretest-postest, entre sujetos o longitudinal — y estructura las fases y grupos de tu estudio con precisión metodológica.' },
+              { color: 'cyan',   icon: 'publicaciones',  title: 'Cuestionarios dinámicos',           desc: 'Crea formularios con preguntas de texto, escala, opción múltiple, numéricas o booleanas. Cada fase puede tener su propio conjunto de preguntas.' },
+              { color: 'mixed',  icon: 'participantes',  title: 'Gestión de participantes',          desc: 'Invita participantes mediante enlace único. Asignalos a grupos de forma manual o automática y monitoriza su progreso en tiempo real.' },
+              { color: 'violet', icon: 'datos',           title: 'Recogida de datos rigurosa',        desc: 'Valida el tipo de cada respuesta automáticamente. Los datos se almacenan con trazabilidad completa: participante, fase, fecha y grupo.' },
+              { color: 'cyan',   icon: 'validacion',      title: 'Exportación a CSV',                 desc: 'Descarga todos los datos de tu experimento en formato CSV, listo para importar en SPSS, R, Python o cualquier herramienta de análisis.' },
+              { color: 'mixed',  icon: 'etica',           title: 'Seguridad y control de acceso',     desc: 'Autenticación robusta con control de roles. Solo el investigador propietario puede acceder a los datos de su experimento.' },
+            ].map(({ color, icon, title, desc }) => (
               <div key={title} className={styles.featureCard}>
-                <div className={`${styles.featureIcon} ${styles[`fi_${color}`]}`}>{label}</div>
+                <div className={`${styles.featureIcon} ${styles[`fi_${color}`]}`}><Icon name={icon} className={styles.featureIconImg} /></div>
                 <div className={styles.featureTitle}>{title}</div>
                 <div className={styles.featureDesc}>{desc}</div>
               </div>
@@ -285,9 +345,10 @@ export default function Landing() {
 
       {/* ─── COMO FUNCIONA ─── */}
       <section className={styles.sectionGradient} id="como-funciona">
+        <img src="/src/assets/bg-constellation.png" alt="" aria-hidden="true" className={styles.sectionBgTexture} />
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={howRef}>
-            <div className={styles.sectionTag}>⬡ Cómo funciona</div>
+            <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Cómo funciona</div>
             <h2 className={styles.sectionTitle}>De la hipótesis<br />a los datos en minutos</h2>
           </div>
           <div className={styles.howInner}>
@@ -318,19 +379,19 @@ export default function Landing() {
       <section className={styles.section} id="por-que">
         <div className={styles.container}>
           <div className={`${styles.fadeIn}`} ref={whyRef}>
-            <div className={styles.sectionTag}>⬡ Por qué Epistelaris</div>
+            <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Por qué Epistelaris</div>
             <h2 className={styles.sectionTitle}>Construida por y para<br />investigadores</h2>
             <p className={styles.sectionSubtitle}>No es una herramienta de encuestas genérica. Epistelaris está diseñada entendiendo la lógica del método científico.</p>
           </div>
           <div className={styles.reasonsGrid}>
             {[
-              { sym: '◎', title: 'Diseño metodológico real',                desc: 'Soporta los principales diseños experimentales usados en ciencias del comportamiento, educación y salud.' },
-              { sym: '◈', title: 'Sin fricción para los participantes',      desc: 'Los participantes acceden mediante un enlace, sin necesidad de crear una cuenta previa. La experiencia es fluida y clara.' },
-              { sym: '◇', title: 'Formularios configurables por experimento', desc: 'El investigador define qué datos recoger en cada fase. Los cuestionarios se adaptan al diseño del estudio, no al revés.' },
-              { sym: '▷', title: 'Datos listos para analizar',               desc: 'Exportación a CSV estructurado compatible con SPSS, R, Python y Excel desde el primer clic.' },
-            ].map(({ sym, title, desc }) => (
+              { icon: 'analisis',      title: 'Diseño metodológico real',                desc: 'Soporta los principales diseños experimentales usados en ciencias del comportamiento, educación y salud.' },
+              { icon: 'colaboracion',  title: 'Sin fricción para los participantes',      desc: 'Los participantes acceden mediante un enlace, sin necesidad de crear una cuenta previa. La experiencia es fluida y clara.' },
+              { icon: 'publicaciones', title: 'Formularios configurables por experimento', desc: 'El investigador define qué datos recoger en cada fase. Los cuestionarios se adaptan al diseño del estudio, no al revés.' },
+              { icon: 'datos',         title: 'Datos listos para analizar',               desc: 'Exportación a CSV estructurado compatible con SPSS, R, Python y Excel desde el primer clic.' },
+            ].map(({ icon, title, desc }) => (
               <div key={title} className={styles.reasonCard}>
-                <div className={styles.reasonIcon}>{sym}</div>
+                <div className={styles.reasonIcon}><Icon name={icon} className={styles.reasonIconImg} /></div>
                 <div>
                   <div className={styles.reasonTitle}>{title}</div>
                   <div className={styles.reasonDesc}>{desc}</div>
@@ -396,7 +457,7 @@ export default function Landing() {
         <div className={styles.container}>
           <div className={styles.aboutInner}>
             <div className={`${styles.fadeIn} ${styles.aboutText}`} ref={aboutRef}>
-              <div className={styles.sectionTag}>⬡ Sobre nosotros</div>
+              <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Sobre nosotros</div>
               <h2 className={styles.sectionTitle}>Un proyecto<br />de la Universidad Alfonso X el Sabio</h2>
               <p className={styles.aboutPara}>Epistelaris es un proyecto de fin de módulo desarrollado en la Universidad Alfonso X el Sabio, nacido con el objetivo de abordar una problemática real en el ámbito de la investigación científica: la falta de herramientas accesibles y específicamente diseñadas para la metodología experimental.</p>
               <p className={styles.aboutPara}>La motivación detrás de este proyecto surge de observar cómo muchos investigadores, especialmente en etapas formativas, se enfrentan a la necesidad de diseñar y ejecutar estudios experimentales con herramientas inadecuadas — formularios genéricos, hojas de cálculo manuales o sistemas complejos pensados para grandes empresas. Epistelaris busca democratizar el acceso a metodologías rigurosas, facilitando que cualquier investigador pueda diseñar experimentos estructurados, gestionar participantes y recoger datos con la precisión que la ciencia exige.</p>
@@ -428,7 +489,7 @@ export default function Landing() {
         <div className={styles.container}>
           <div className={styles.contactInner}>
             <div className={`${styles.fadeIn} ${styles.contactInfo}`} ref={contactRef}>
-              <div className={styles.sectionTag}>⬡ Contacto</div>
+              <div className={styles.sectionTag}><img src="/src/assets/sparkle-accent.png" alt="" className={styles.tagSparkle} /> Contacto</div>
               <h2 className={styles.sectionTitle}>¿Hablamos?</h2>
               <p className={styles.contactInfoPara}>Si tienes preguntas sobre la plataforma, quieres un plan institucional o simplemente quieres compartir tu caso de uso, estamos aqui.</p>
               {[
@@ -470,7 +531,7 @@ export default function Landing() {
           <div className={styles.footerGrid}>
             <div className={styles.footerBrand}>
               <div className={styles.navLogo}>
-                <img src="/src/assets/epistelaris-logo-notag.png" alt="epistelaris" className={styles.navLogoImg} />
+                <img src="/src/assets/epistelaris-logo-full-clean.png" alt="epistelaris — Estrella del conocimiento" className={`${styles.navLogoImg} ${styles.footerLogoImg}`} />
               </div>
               <p className={styles.footerTagline}>Plataforma de investigación científica</p>
             </div>
