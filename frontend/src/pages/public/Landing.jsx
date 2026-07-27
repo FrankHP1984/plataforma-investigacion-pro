@@ -261,8 +261,8 @@ export default function Landing() {
             />
             <div className={styles.heroCard}>
               <div className={styles.heroCardHeader}>
-                <span className={styles.heroCardTitle}>Memoria de trabajo — Estudio</span>
-                <span className={styles.heroCardBadge}>En curso</span>
+                <span className={styles.heroCardTitle}>Estudio de ejemplo</span>
+                <span className={styles.heroCardBadge}>Vista previa</span>
               </div>
               <div className={styles.heroMetricRow}>
                 <div className={styles.heroMetric}>
@@ -292,7 +292,7 @@ export default function Landing() {
                     <div key={i} className={`${styles.heroAvatar} ${styles.heroAvatarSm}`}>{i}</div>
                   ))}
                 </div>
-                <span className={styles.heroAvatarText}>+125 investigadores usando la plataforma</span>
+                <span className={styles.heroAvatarText}>3 investigadores colaborando en este estudio</span>
               </div>
             </div>
           </div>
