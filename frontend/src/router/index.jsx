@@ -15,6 +15,7 @@ import Dashboard           from '../pages/researcher/Dashboard'
 import ExperimentDetail    from '../pages/researcher/ExperimentDetail'
 import ResponsesAnalytics  from '../pages/researcher/ResponsesAnalytics'
 import ProfileResearcher   from '../pages/researcher/ProfileResearcher'
+import McpIntegration      from '../pages/researcher/McpIntegration'
 
 // Participant pages
 import DashboardParticipant from '../pages/participant/DashboardParticipant'
@@ -69,6 +70,9 @@ export default function AppRouter() {
       } />
       <Route path="/profile" element={
         <PrivateRoute role="RESEARCHER"><ProfileResearcher /></PrivateRoute>
+      } />
+      <Route path="/integracion-ia" element={
+        <PrivateRoute role="RESEARCHER"><McpIntegration /></PrivateRoute>
       } />
 
       {/* Participant */}
