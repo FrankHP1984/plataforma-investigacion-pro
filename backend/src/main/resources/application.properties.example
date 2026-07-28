@@ -21,3 +21,12 @@ cors.allowed-origins=http://localhost:3000,http://localhost:5173
 supabase.url=https://TU_PROJECT_REF.supabase.co
 supabase.anon-key=TU_ANON_KEY
 supabase.jwt-secret=TU_JWT_SECRET
+
+# Correo saliente (formulario de contacto de la Landing)
+spring.mail.host=smtp.tu-proveedor.com
+spring.mail.port=587
+spring.mail.username=info@epistelaris.com
+spring.mail.password=TU_PASSWORD_SMTP
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+contact.to-email=info@epistelaris.com

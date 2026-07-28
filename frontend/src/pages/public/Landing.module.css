@@ -424,6 +424,62 @@ section { position: relative; z-index: 1; }
   box-shadow: 0 12px 40px rgba(59,107,255,0.15);
 }
 
+/* ─── MCP CONNECT BOX ─── */
+.mcpConnectBox {
+  margin-top: 40px;
+  padding: 28px;
+  background: rgba(11,19,36,0.04);
+  border: 1px solid rgba(59,107,255,0.18);
+  border-radius: 16px;
+}
+.mcpConnectLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5B6478;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+.mcpConnectRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mcpConnectCode {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 10px 14px;
+  background: #0B1324;
+  color: #E9EDF7;
+  border-radius: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+}
+.mcpConnectCopy {
+  flex: 0 0 auto;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #3B6BFF;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.mcpConnectCopy:hover { background: #2c56e0; }
+.mcpConnectSteps {
+  margin: 18px 0 0;
+  padding-left: 20px;
+  color: #3A4256;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.mcpConnectSteps li + li { margin-top: 6px; }
+
 .featureIcon {
   width: 46px; height: 46px;
   border-radius: 12px;
@@ -660,6 +716,17 @@ section { position: relative; z-index: 1; }
   border: 1px solid rgba(59,107,255,0.18);
   border-radius: 20px;
   padding: 32px;
+}
+.contactSentMsg {
+  font-size: 15px;
+  color: #0B1324;
+  line-height: 1.6;
+  margin: 0;
+}
+.contactErrorMsg {
+  font-size: 13px;
+  color: #D64545;
+  margin: -6px 0 16px;
 }
 
 /* ─── Form ─── */

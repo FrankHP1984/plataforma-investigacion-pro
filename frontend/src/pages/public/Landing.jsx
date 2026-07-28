@@ -16,6 +16,7 @@ import heroConstellation from '../../assets/hero-constellation.png'
 import sparkleAccent from '../../assets/sparkle-accent.png'
 import bgConstellation from '../../assets/bg-constellation.png'
 import bgSpiral from '../../assets/bg-spiral.png'
+import { sendContactMessage } from '../../api/contact'
 
 // ─── Iconografía de marca (set ilustrado, brand board) ─────────
 const ICON_FILES = {
@@ -31,6 +32,102 @@ const ICON_FILES = {
 
 function Icon({ name, className }) {
   return <img src={ICON_FILES[name]} alt="" className={className} />
+}
+
+// ─── Conector MCP: URL copiable + guía rápida ─────────────────
+const MCP_URL = 'https://plataforma-investigacion-pro.onrender.com/mcp'
+
+function McpConnectBox() {
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(MCP_URL)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Portapapeles no disponible (permisos del navegador); el usuario puede seleccionar el texto a mano.
+    }
+  }
+
+  return (
+    <div className={styles.mcpConnectBox}>
+      <div className={styles.mcpConnectLabel}>URL del conector MCP</div>
+      <div className={styles.mcpConnectRow}>
+        <code className={styles.mcpConnectCode}>{MCP_URL}</code>
+        <button type="button" className={styles.mcpConnectCopy} onClick={handleCopy}>
+          {copied ? 'Copiado' : 'Copiar'}
+        </button>
+      </div>
+      <ol className={styles.mcpConnectSteps}>
+        <li>En Claude, ve a Ajustes → Conectores → Añadir conector personalizado.</li>
+        <li>Pega ahí la URL de arriba.</li>
+        <li>Inicia sesión con tu email y contraseña de Epistelaris cuando te lo pida — es el mismo login OAuth que usas en la plataforma.</li>
+      </ol>
+    </div>
+  )
+}
+
+// ─── Formulario de contacto ────────────────────────────────────
+function ContactForm() {
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
+  const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  const [errorMsg, setErrorMsg] = useState('')
+
+  const handleChange = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setStatus('sending')
+    setErrorMsg('')
+    try {
+      await sendContactMessage(form)
+      setStatus('sent')
+      setForm({ name: '', email: '', subject: '', message: '' })
+    } catch (err) {
+      setStatus('error')
+      setErrorMsg(err.message || 'No se pudo enviar el mensaje. Inténtalo de nuevo en unos minutos.')
+    }
+  }
+
+  if (status === 'sent') {
+    return (
+      <div className={styles.contactForm}>
+        <p className={styles.contactSentMsg}>¡Gracias! Hemos recibido tu mensaje y te responderemos pronto.</p>
+      </div>
+    )
+  }
+
+  return (
+    <form className={styles.contactForm} onSubmit={handleSubmit}>
+      <div className={styles.formGroup}>
+        <label className={styles.formLabel} htmlFor="contact-name">Nombre</label>
+        <input id="contact-name" className={styles.formInput} type="text" placeholder="Tu nombre completo" value={form.name} onChange={handleChange('name')} required />
+      </div>
+      <div className={styles.formGroup}>
+        <label className={styles.formLabel} htmlFor="contact-email">Email institucional</label>
+        <input id="contact-email" className={styles.formInput} type="email" placeholder="nombre@universidad.edu" value={form.email} onChange={handleChange('email')} required />
+      </div>
+      <div className={styles.formGroup}>
+        <label className={styles.formLabel} htmlFor="contact-subject">Sobre qué nos escribes</label>
+        <select id="contact-subject" className={styles.formInput} value={form.subject} onChange={handleChange('subject')} required>
+          <option value="">Selecciona un tema...</option>
+          <option>Plan institucional</option>
+          <option>Soporte técnico</option>
+          <option>Propuesta de colaboración</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div className={styles.formGroup}>
+        <label className={styles.formLabel} htmlFor="contact-message">Mensaje</label>
+        <textarea id="contact-message" className={`${styles.formInput} ${styles.textarea}`} placeholder="Cuéntanos tu caso de uso o pregunta..." value={form.message} onChange={handleChange('message')} required />
+      </div>
+      {status === 'error' && <p className={styles.contactErrorMsg}>{errorMsg}</p>}
+      <button className={styles.btnFilled} type="submit" disabled={status === 'sending'}>
+        {status === 'sending' ? 'Enviando...' : 'Enviar mensaje'}
+      </button>
+    </form>
+  )
 }
 
 // ─── Scroll fade-in hook ──────────────────────────────────────
@@ -218,6 +315,7 @@ export default function Landing() {
         <ul className={styles.navLinks}>
           <li><button onClick={() => scrollTo('que-hacemos')}>Qué hacemos</button></li>
           <li><button onClick={() => scrollTo('como-funciona')}>Cómo funciona</button></li>
+          <li><button onClick={() => scrollTo('integracion-ia')}>Integración con IA</button></li>
           <li><button onClick={() => scrollTo('planes')}>Planes</button></li>
           <li><button onClick={() => scrollTo('contacto')}>Contacto</button></li>
         </ul>
@@ -412,6 +510,7 @@ export default function Landing() {
               </div>
             ))}
           </div>
+          <McpConnectBox />
         </div>
       </section>
 
@@ -534,7 +633,7 @@ export default function Landing() {
               <h2 className={styles.sectionTitle}>¿Hablamos?</h2>
               <p className={styles.contactInfoPara}>Si tienes preguntas sobre la plataforma, quieres un plan institucional o simplemente quieres compartir tu caso de uso, estamos aqui.</p>
               {[
-                { icon: '@', text: 'hola@epistelaris.com' },
+                { icon: '@', text: 'info@epistelaris.com' },
                 { icon: '#', text: 'Disponible para instituciones académicas en toda España y Latinoamérica' },
                 { icon: '~', text: 'Respondemos en menos de 24h en días laborables' },
               ].map(({ icon, text }) => (
@@ -545,22 +644,7 @@ export default function Landing() {
               ))}
             </div>
             <div className={`${styles.fadeIn}`} style={{ transitionDelay: '0.2s' }} ref={contactFormRef}>
-              <div className={styles.contactForm}>
-                <div className={styles.formGroup}><label className={styles.formLabel} htmlFor="contact-name">Nombre</label><input id="contact-name" className={styles.formInput} type="text" placeholder="Tu nombre completo" /></div>
-                <div className={styles.formGroup}><label className={styles.formLabel} htmlFor="contact-email">Email institucional</label><input id="contact-email" className={styles.formInput} type="email" placeholder="nombre@universidad.edu" /></div>
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel} htmlFor="contact-subject">Sobre qué nos escribes</label>
-                  <select id="contact-subject" className={styles.formInput}>
-                    <option value="">Selecciona un tema...</option>
-                    <option>Plan institucional</option>
-                    <option>Soporte técnico</option>
-                    <option>Propuesta de colaboración</option>
-                    <option>Otro</option>
-                  </select>
-                </div>
-                <div className={styles.formGroup}><label className={styles.formLabel} htmlFor="contact-message">Mensaje</label><textarea id="contact-message" className={`${styles.formInput} ${styles.textarea}`} placeholder="Cuéntanos tu caso de uso o pregunta..." /></div>
-                <button className={styles.btnFilled}>Enviar mensaje</button>
-              </div>
+              <ContactForm />
             </div>
           </div>
         </div>
@@ -579,7 +663,7 @@ export default function Landing() {
             <div className={styles.footerCol}>
               <h4>Contacto</h4>
               <ul>
-                <li><a href="#contacto">hola@epistelaris.com</a></li>
+                <li><a href="#contacto">info@epistelaris.com</a></li>
               </ul>
             </div>
             <div className={styles.footerCol}>
