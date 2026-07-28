@@ -6,42 +6,34 @@ import * as groupsApi      from '../../api/groups'
 import * as enrollmentsApi from '../../api/enrollments'
 import * as questionsApi   from '../../api/questions'
 import * as responsesApi   from '../../api/responses'
+import * as statsApi       from '../../api/stats'
 import styles from './ResponsesAnalytics.module.css'
 
 const COLORS = ['#6C4DE6', '#00D4AA', '#60A5FA', '#F472B6']
 
-/* ─── Media por grupo: barras CSS ─── */
-function ComparisonStats({ question, responses, enrollmentMap, groupMap }) {
-  const grupos = Object.values(groupMap)
+/* ─── Media (+ mediana, DE, n): calculada en el backend, esto solo la pinta ─── */
+function ComparisonStats({ qStats, groups, selectedGroupName }) {
+  if (!qStats) return <p className={styles.empty}>Sin respuestas aún</p>
 
-  const datos = grupos.length > 0
-    ? grupos.map((g, i) => {
-        let suma = 0, cuenta = 0
-        for (const r of responses) {
-          if (r.question_id !== question.id) continue
-          const insc = enrollmentMap[r.enrollment_id]
-          if (!insc || insc.group_id !== g.id) continue
-          const num = parseFloat(r.value)
-          if (!isNaN(num)) { suma += num; cuenta++ }
-        }
-        return { label: g.name, color: g.color || COLORS[i], media: cuenta > 0 ? parseFloat((suma / cuenta).toFixed(2)) : null, n: cuenta }
+  const datos = (groups.length > 0 && !selectedGroupName)
+    ? groups.map((g, i) => {
+        const resumen = qStats.numericByGroup?.[g.name] || null
+        return { label: g.name, color: g.color || COLORS[i % COLORS.length], resumen }
       })
-    : (() => {
-        let suma = 0, cuenta = 0
-        for (const r of responses) {
-          if (r.question_id !== question.id) continue
-          const num = parseFloat(r.value)
-          if (!isNaN(num)) { suma += num; cuenta++ }
-        }
-        return [{ label: 'Todos', color: COLORS[0], media: cuenta > 0 ? parseFloat((suma / cuenta).toFixed(2)) : null, n: cuenta }]
-      })()
+    : [{
+        label: selectedGroupName || 'Todos',
+        color: COLORS[0],
+        resumen: selectedGroupName ? (qStats.numericByGroup?.[selectedGroupName] || null) : qStats.overallNumeric,
+      }]
 
-  const maxVal = question.type === 'SCALE' ? 10 : Math.max(...datos.map(d => d.media || 0), 1)
+  const maxMedia = Math.max(...datos.map(d => d.resumen?.mean || 0), 1)
 
-  if (datos.every(d => d.n === 0)) return <p className={styles.empty}>Sin respuestas aún</p>
+  if (datos.every(d => !d.resumen || d.resumen.n === 0)) {
+    return <p className={styles.empty}>Sin respuestas aún</p>
+  }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '4px 0' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '4px 0' }}>
       {datos.map((d, i) => (
         <div key={i}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
@@ -50,12 +42,18 @@ function ComparisonStats({ question, responses, enrollmentMap, groupMap }) {
               <span style={{ fontSize: 13, color: 'var(--muted)' }}>{d.label}</span>
             </div>
             <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fg)' }}>
-              {d.media !== null ? d.media : '—'}
-              <span style={{ fontWeight: 400, color: 'var(--muted)', fontSize: 11, marginLeft: 5 }}>({d.n} resp.)</span>
+              {d.resumen && d.resumen.mean !== null ? d.resumen.mean : '—'}
+              {d.resumen?.stdDev != null && (
+                <span style={{ fontWeight: 400, color: 'var(--muted)' }}> ± {d.resumen.stdDev}</span>
+              )}
+              <span style={{ fontWeight: 400, color: 'var(--muted)', fontSize: 11, marginLeft: 5 }}>
+                ({d.resumen?.n || 0} resp.{d.resumen?.median != null ? ` · mediana ${d.resumen.median}` : ''}
+                {d.resumen?.outlierCount > 0 ? ` · ${d.resumen.outlierCount} atípico(s)` : ''})
+              </span>
             </span>
           </div>
           <div style={{ height: 6, background: 'rgba(255,255,255,0.07)', borderRadius: 4 }}>
-            <div style={{ height: '100%', width: `${d.media !== null ? Math.min((d.media / maxVal) * 100, 100) : 0}%`, background: d.color, borderRadius: 4, transition: 'width 0.4s ease' }} />
+            <div style={{ height: '100%', width: `${d.resumen?.mean != null ? Math.min((d.resumen.mean / maxMedia) * 100, 100) : 0}%`, background: d.color, borderRadius: 4, transition: 'width 0.4s ease' }} />
           </div>
         </div>
       ))}
@@ -63,16 +61,15 @@ function ComparisonStats({ question, responses, enrollmentMap, groupMap }) {
   )
 }
 
-/* ─── Opción múltiple: lista con barras CSS ─── */
-function MultipleChoiceStats({ question, responses }) {
-  const conteos = {}
-  for (const r of responses) {
-    if (r.question_id !== question.id) continue
-    const opcion = String(r.value)
-    conteos[opcion] = (conteos[opcion] || 0) + 1
-  }
+/* ─── Frecuencias de opción múltiple/booleana: calculadas en el backend ─── */
+function MultipleChoiceStats({ qStats, selectedGroupName }) {
+  if (!qStats) return <p className={styles.empty}>Sin respuestas aún</p>
 
-  const datos = Object.entries(conteos).map(([opcion, count]) => ({ opcion, count }))
+  const frecuencias = selectedGroupName
+    ? (qStats.frequenciesByGroup?.[selectedGroupName] || {})
+    : (qStats.overallFrequencies || {})
+
+  const datos = Object.entries(frecuencias).map(([opcion, count]) => ({ opcion, count }))
   datos.sort((a, b) => b.count - a.count)
   const total = datos.reduce((s, d) => s + d.count, 0)
 
@@ -98,6 +95,397 @@ function MultipleChoiceStats({ question, responses }) {
   )
 }
 
+/* ─── Equivalencia de línea base: solo se pinta si el backend la marca como aplicable ─── */
+function BaselineEquivalenceCard({ baseline }) {
+  if (!baseline || !baseline.applicable) return null
+
+  return (
+    <div className={styles.chartCard}>
+      <div className={styles.chartHeader}>
+        <div>
+          <div className={styles.chartTitle}>Validez del diseño</div>
+          <div className={styles.chartSub}>Equivalencia de línea base entre grupos</div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
+        {baseline.comparisons.map((c, i) => {
+          const color = c.balanced ? '#00D4AA' : '#F5A623'
+          const label = c.balanced ? 'Equilibrado' : 'Revisar'
+          return (
+            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
+              <span style={{ color: 'var(--muted)' }}>
+                {c.questionText} — {c.groupA} ({c.meanA}) vs {c.groupB} ({c.meanB})
+              </span>
+              <span style={{ fontWeight: 600, color, whiteSpace: 'nowrap', marginLeft: 12 }}>{label}</span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/* ─── Comparaciones (Bloque III): t-test/ANOVA/TOST, calculados en el backend según designType ─── */
+function ComparisonsCard({ comparisons }) {
+  if (!comparisons || !comparisons.applicable) return null
+
+  const dfLabel = (c) => {
+    if (c.comparisonType === 'ONE_WAY_ANOVA') return `(${c.df1}, ${c.df2})`
+    return `(${c.df1})`
+  }
+  const statLabel = (c) => (c.comparisonType === 'ONE_WAY_ANOVA' ? 'F' : 't')
+
+  return (
+    <div className={`${styles.chartCard} ${styles.full}`}>
+      <div className={styles.chartHeader}>
+        <div>
+          <div className={styles.chartTitle}>Comparaciones</div>
+          <div className={styles.chartSub}>Contraste de hipótesis según el diseño del experimento</div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 4 }}>
+        {comparisons.comparisons.map((c, i) => (
+          <div key={i} style={{ borderTop: i > 0 ? '1px solid rgba(255,255,255,0.08)' : 'none', paddingTop: i > 0 ? 14 : 0 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{c.questionText}</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 6 }}>
+              {c.groupNames.map((g, gi) => `${g} (M=${c.means[gi]})`).join(' vs. ')}
+            </div>
+            <div style={{ fontFamily: 'monospace', fontSize: 13 }}>
+              {statLabel(c)}{dfLabel(c)} = {c.testStatistic != null ? c.testStatistic : 'n/d'}, p {c.pValue < 0.001 ? '< .001' : `= ${c.pValue}`}
+              {c.effectSize != null && (
+                <>, {c.effectSizeType === 'COHEN_D' ? 'd' : 'η²p'} = {c.effectSize}
+                  {c.effectSizeCiLower != null ? ` [${c.effectSizeCiLower}, ${c.effectSizeCiUpper}]` : ''}
+                </>
+              )}
+            </div>
+            {c.tost && (
+              <div style={{ fontSize: 12, color: c.tost.equivalent ? '#00D4AA' : 'var(--muted)', marginTop: 4 }}>
+                TOST (límite d={c.tost.bound}): {c.tost.equivalent ? 'equivalencia confirmada' : 'sin evidencia de equivalencia'} (p={Math.max(c.tost.pLower, c.tost.pUpper)})
+              </div>
+            )}
+            {c.outlierWarning && (
+              <div style={{ fontSize: 12, color: '#F5A623', marginTop: 4 }}>⚠ {c.outlierWarning}</div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/* ─── Red de correlaciones (Fase 10, "network psychometrics" simplificado) ───
+   Reutiliza /stats/relationships (Fase 5): mismo r/p ya calculados en el backend, aquí solo se
+   visualizan como grafo los pares con |r| por encima de un umbral. No es un modelo de red
+   psicométrico completo (glasso/EBICglasso ni correlaciones parciales): es una vista de la misma
+   matriz de correlaciones ya calculada. */
+function NetworkCard({ relationships }) {
+  if (!relationships || !relationships.applicable) return null
+
+  const threshold = 0.3
+  const edges = relationships.relationships.filter(r => Math.abs(r.r) >= threshold)
+  if (edges.length === 0) return null
+
+  const nodeNames = []
+  for (const e of relationships.relationships) {
+    if (!nodeNames.includes(e.variableAText)) nodeNames.push(e.variableAText)
+    if (!nodeNames.includes(e.variableBText)) nodeNames.push(e.variableBText)
+  }
+
+  const size = 320
+  const center = size / 2
+  const radius = size / 2 - 60
+  const positions = {}
+  nodeNames.forEach((name, i) => {
+    const angle = (2 * Math.PI * i) / nodeNames.length - Math.PI / 2
+    positions[name] = { x: center + radius * Math.cos(angle), y: center + radius * Math.sin(angle) }
+  })
+
+  return (
+    <div className={`${styles.chartCard} ${styles.full}`}>
+      <div className={styles.chartHeader}>
+        <div>
+          <div className={styles.chartTitle}>Red de correlaciones</div>
+          <div className={styles.chartSub}>Pares con |r| ≥ {threshold} · verde = correlación positiva, rojo = negativa</div>
+        </div>
+      </div>
+      <svg viewBox={`0 0 ${size} ${size}`} style={{ width: '100%', maxWidth: 420, display: 'block', margin: '8px auto' }}>
+        {edges.map((e, i) => {
+          const a = positions[e.variableAText]
+          const b = positions[e.variableBText]
+          const positive = e.r >= 0
+          return (
+            <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y}
+              stroke={positive ? '#00D4AA' : '#F0605A'}
+              strokeWidth={Math.max(Math.abs(e.r) * 4, 1)}
+              opacity={0.7} />
+          )
+        })}
+        {nodeNames.map((name, i) => {
+          const p = positions[name]
+          return (
+            <g key={i}>
+              <circle cx={p.x} cy={p.y} r={8} fill="#6C4DE6" />
+              <text x={p.x} y={p.y - 14} textAnchor="middle" fontSize="10" fill="var(--muted)">
+                {name.length > 18 ? name.slice(0, 18) + '…' : name}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
+
+/* ─── Relaciones (Fase 5): correlación de Pearson + regresión bivariada entre pares numéricos ─── */
+function RelationshipsCard({ relationships }) {
+  if (!relationships || !relationships.applicable) return null
+
+  const fuerza = (r) => {
+    const abs = Math.abs(r)
+    if (abs >= 0.5) return { label: 'Fuerte', color: '#00D4AA' }
+    if (abs >= 0.3) return { label: 'Moderada', color: '#F5A623' }
+    return { label: 'Débil', color: 'var(--muted)' }
+  }
+
+  return (
+    <div className={`${styles.chartCard} ${styles.full}`}>
+      <div className={styles.chartHeader}>
+        <div>
+          <div className={styles.chartTitle}>Relaciones entre variables</div>
+          <div className={styles.chartSub}>Correlación de Pearson y regresión lineal simple entre cada par numérico/escala</div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 4 }}>
+        {relationships.relationships.map((rel, i) => {
+          const est = fuerza(rel.r)
+          return (
+            <div key={i} style={{ borderTop: i > 0 ? '1px solid rgba(255,255,255,0.08)' : 'none', paddingTop: i > 0 ? 14 : 0 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{rel.variableAText} ↔ {rel.variableBText}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontFamily: 'monospace', fontSize: 13 }}>
+                <span style={{ fontWeight: 700, color: est.color }}>r = {rel.r}</span>
+                <span style={{ color: 'var(--muted)', fontWeight: 400, fontSize: 11 }}>({est.label} · n={rel.n})</span>
+                {rel.pValue != null && (
+                  <span style={{ color: 'var(--muted)' }}>p {rel.pValue < 0.001 ? '< .001' : `= ${rel.pValue}`}</span>
+                )}
+              </div>
+              {rel.slope != null && (
+                <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
+                  Regresión: {rel.variableBText} ≈ {rel.intercept} + {rel.slope} × {rel.variableAText} (R² = {rel.rSquared})
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/* ─── Fiabilidad (Fase 4): alfa de Cronbach por cada escala definida en la pestaña "Escalas" ─── */
+function ReliabilityCard({ reliability }) {
+  if (!reliability || !reliability.applicable) return null
+
+  const nivel = (alpha) => {
+    if (alpha == null) return { label: 'Sin datos suficientes', color: 'var(--muted)' }
+    if (alpha >= 0.8) return { label: 'Buena', color: '#00D4AA' }
+    if (alpha >= 0.7) return { label: 'Aceptable', color: '#F5A623' }
+    return { label: 'Baja', color: '#F0605A' }
+  }
+
+  return (
+    <div className={`${styles.chartCard} ${styles.full}`}>
+      <div className={styles.chartHeader}>
+        <div>
+          <div className={styles.chartTitle}>Fiabilidad</div>
+          <div className={styles.chartSub}>Alfa de Cronbach y correlación ítem-total por escala definida</div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginTop: 4 }}>
+        {reliability.scales.map((s, i) => {
+          const est = nivel(s.cronbachAlpha)
+          return (
+            <div key={s.scaleId} style={{ borderTop: i > 0 ? '1px solid rgba(255,255,255,0.08)' : 'none', paddingTop: i > 0 ? 14 : 0 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>{s.scaleName}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: est.color }}>
+                  {s.cronbachAlpha != null ? `α = ${s.cronbachAlpha}` : 'α no disponible'}
+                  <span style={{ fontWeight: 400, color: 'var(--muted)', fontSize: 11, marginLeft: 6 }}>
+                    ({est.label} · n={s.n})
+                  </span>
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {s.items.map(item => (
+                  <div key={item.questionId} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--muted)' }}>
+                    <span>{item.questionText}{item.reversed ? ' (invertida)' : ''}</span>
+                    <span>{item.itemTotalCorrelation != null ? `r = ${item.itemTotalCorrelation}` : '—'}</span>
+                  </div>
+                ))}
+              </div>
+              {s.compositeScore?.n > 0 && (
+                <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6 }}>
+                  Puntuación compuesta: M = {s.compositeScore.mean}
+                  {s.compositeScore.stdDev != null ? ` (±${s.compositeScore.stdDev})` : ''}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/* ─── Potencia (Fase 8): tamaño recomendado (aprox. de Cohen) vs. actual, por comparación ─── */
+function PowerCard({ power }) {
+  if (!power || !power.applicable) return null
+
+  return (
+    <div className={styles.chartCard}>
+      <div className={styles.chartHeader}>
+        <div>
+          <div className={styles.chartTitle}>Potencia estadística</div>
+          <div className={styles.chartSub}>Tamaño de muestra recomendado (α=.05, potencia=.80) vs. actual</div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
+        {power.items.map((item, i) => (
+          <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
+            <span style={{ color: 'var(--muted)' }}>{item.questionText}</span>
+            <span style={{ fontWeight: 600, color: item.underpowered ? '#F0605A' : '#00D4AA', whiteSpace: 'nowrap', marginLeft: 12 }}>
+              {item.underpowered ? 'Subpotenciado' : 'Suficiente'}
+              <span style={{ fontWeight: 400, color: 'var(--muted)', fontSize: 11, marginLeft: 5 }}>
+                (n={item.currentN} · recomendado ≈ {Math.ceil(item.recommendedN)})
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/* ─── Longitudinal (Fase 7): serie por oleada + tendencia, solo para designType LONGITUDINAL ─── */
+function LongitudinalCard({ longitudinal }) {
+  if (!longitudinal || !longitudinal.applicable) return null
+
+  return (
+    <div className={`${styles.chartCard} ${styles.full}`}>
+      <div className={styles.chartHeader}>
+        <div>
+          <div className={styles.chartTitle}>Evolución longitudinal</div>
+          <div className={styles.chartSub}>Media por oleada y tendencia a lo largo del tiempo</div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginTop: 4 }}>
+        {longitudinal.questions.map(q => {
+          const maxMedia = Math.max(...q.timepoints.map(t => t.summary?.mean ?? 0), 1)
+          return (
+            <div key={q.questionId}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>{q.questionText}</div>
+                {q.trendSlope != null && (
+                  <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                    Tendencia: {q.trendSlope > 0 ? '↑' : q.trendSlope < 0 ? '↓' : '→'} {q.trendSlope} / fase
+                    {q.trendPValue != null ? ` (p ${q.trendPValue < 0.001 ? '< .001' : `= ${q.trendPValue}`})` : ''}
+                  </div>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', height: 90 }}>
+                {q.timepoints.map(t => (
+                  <div key={t.phaseId} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                    <div style={{ fontSize: 12, fontWeight: 600 }}>{t.summary?.mean ?? '—'}</div>
+                    <div style={{
+                      width: '100%',
+                      height: `${t.summary?.mean != null ? Math.max((t.summary.mean / maxMedia) * 60, 4) : 4}px`,
+                      background: '#6C4DE6',
+                      borderRadius: 4,
+                    }} />
+                    <div style={{ fontSize: 11, color: 'var(--muted)', textAlign: 'center' }}>{t.phaseName}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/* ─── Cualitativo (Fase 6): frecuencia de palabras calculada en el backend, no en el cliente ─── */
+function QualitativeCard({ qualitative }) {
+  if (!qualitative || !qualitative.applicable) return null
+
+  return (
+    <div className={`${styles.chartCard} ${styles.full}`}>
+      <div className={styles.chartHeader}>
+        <div>
+          <div className={styles.chartTitle}>Palabras más frecuentes</div>
+          <div className={styles.chartSub}>Frecuencia de palabras (sin artículos ni preposiciones) por pregunta de texto libre</div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 4 }}>
+        {qualitative.questions.map(q => (
+          <div key={q.questionId}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <div style={{ fontSize: 13, fontWeight: 600 }}>{q.questionText}</div>
+              <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                {q.responseCount} respuestas{q.avgWordCount != null ? ` · ${q.avgWordCount} palabras clave/resp.` : ''}
+              </div>
+            </div>
+            {q.topWords.length === 0 ? (
+              <p className={styles.empty}>Sin respuestas aún</p>
+            ) : (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {q.topWords.map((w, i) => (
+                  <span key={i} style={{
+                    fontSize: 11 + Math.min(w.count, 6),
+                    padding: '4px 10px',
+                    borderRadius: 20,
+                    background: 'rgba(108,77,230,0.12)',
+                    color: 'var(--fg)',
+                  }}>
+                    {w.word} <span style={{ color: 'var(--muted)', fontSize: 11 }}>({w.count})</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/* ─── Calidad de dato: explota attentionCheck/expectedAnswer, antes sin usar ─── */
+function AttentionCheckSummary({ attentionChecks }) {
+  if (!attentionChecks || attentionChecks.totalAttentionCheckQuestions === 0) return null
+
+  const nivel = attentionChecks.overallPassRate >= 90 ? 'ok' : attentionChecks.overallPassRate >= 70 ? 'warn' : 'bad'
+  const color = nivel === 'ok' ? '#00D4AA' : nivel === 'warn' ? '#F5A623' : '#F0605A'
+
+  return (
+    <div className={styles.chartCard}>
+      <div className={styles.chartHeader}>
+        <div>
+          <div className={styles.chartTitle}>Calidad de atención</div>
+          <div className={styles.chartSub}>{attentionChecks.totalAttentionCheckQuestions} pregunta(s) de control · {attentionChecks.totalResponses} respuestas evaluadas</div>
+        </div>
+        <div style={{ fontSize: 22, fontWeight: 700, color }}>{attentionChecks.overallPassRate}%</div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
+        {attentionChecks.byQuestion.map(q => (
+          <div key={q.questionId} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+            <span style={{ color: 'var(--muted)' }}>{q.questionText}</span>
+            <span style={{ fontWeight: 600 }}>{q.correct}/{q.responses} ({q.passRate}%)</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /* ══════════════════════════════════════════════════════════════
    COMPONENTE PRINCIPAL
 ══════════════════════════════════════════════════════════════ */
@@ -112,6 +500,13 @@ export default function ResponsesAnalytics() {
   const [enrollments, setEnrollments] = useState([])
   const [responses,   setResponses]   = useState([])
   const [questionMap, setQuestionMap] = useState({})
+  const [overview,    setOverview]    = useState(null)
+  const [comparisons, setComparisons] = useState(null)
+  const [reliability, setReliability] = useState(null)
+  const [relationships, setRelationships] = useState(null)
+  const [qualitative, setQualitative] = useState(null)
+  const [longitudinal, setLongitudinal] = useState(null)
+  const [power, setPower] = useState(null)
   const [filterPhase, setFilterPhase] = useState('all')
   const [filterGroup, setFilterGroup] = useState('all')
   const [exportMsg,   setExportMsg]   = useState('')
@@ -124,10 +519,24 @@ export default function ResponsesAnalytics() {
         const groupsData = await groupsApi.getGroups(id)
         const enrollData = await enrollmentsApi.getEnrollments(id)
         const respData   = await responsesApi.getExperimentResponses(id)
+        const overviewData = await statsApi.getExperimentOverviewStats(id)
+        const comparisonsData = await statsApi.getExperimentComparisons(id)
+        const reliabilityData = await statsApi.getExperimentReliability(id)
+        const relationshipsData = await statsApi.getExperimentRelationships(id)
+        const qualitativeData = await statsApi.getExperimentQualitative(id)
+        const longitudinalData = await statsApi.getExperimentLongitudinal(id)
+        const powerData = await statsApi.getExperimentPower(id)
 
         setExperiment(exp)
         setPhases(phasesData)
         setGroups(groupsData)
+        setOverview(overviewData)
+        setComparisons(comparisonsData)
+        setReliability(reliabilityData)
+        setRelationships(relationshipsData)
+        setQualitative(qualitativeData)
+        setLongitudinal(longitudinalData)
+        setPower(powerData)
 
         const listaEnrollments = []
         if (enrollData && enrollData.content) {
@@ -175,6 +584,32 @@ export default function ResponsesAnalytics() {
     cargarDatos()
   }, [id])
 
+  async function exportarInforme() {
+    try {
+      const report = await statsApi.getExperimentReport(id)
+      const partes = [`Informe estadístico — ${report.experimentTitle}`, `Generado: ${report.generatedAt}`, '']
+      for (const seccion of report.sections) {
+        partes.push(seccion.title.toUpperCase())
+        for (const linea of seccion.lines) partes.push(`- ${linea}`)
+        partes.push('')
+      }
+      const texto = partes.join('\n')
+      const blob   = new Blob([texto], { type: 'text/plain;charset=utf-8' })
+      const url    = URL.createObjectURL(blob)
+      const enlace = document.createElement('a')
+      enlace.href     = url
+      enlace.download = `informe-${id}.txt`
+      enlace.click()
+      URL.revokeObjectURL(url)
+      setExportMsg('Informe exportado correctamente')
+      setTimeout(() => setExportMsg(''), 2500)
+    } catch (err) {
+      console.error('Error exportando informe:', err)
+      setExportMsg('No se pudo exportar el informe')
+      setTimeout(() => setExportMsg(''), 2500)
+    }
+  }
+
   function exportarCSV() {
     const filas = [['Participante', 'Grupo', 'Pregunta', 'Fase', 'Tipo', 'Respuesta']]
 
@@ -218,6 +653,7 @@ export default function ResponsesAnalytics() {
   for (const g of groups) {
     groupMap[g.id] = g
   }
+  const selectedGroupName = filterGroup !== 'all' ? (groupMap[filterGroup]?.name || null) : null
 
   const filteredResponses = []
   for (const r of responses) {
@@ -245,11 +681,20 @@ export default function ResponsesAnalytics() {
     tasaCompletado = Math.round((totalRespuestas / totalEsperado) * 100)
   }
 
+  // Los stats "de verdad" (media, DE, mediana, frecuencias) vienen del backend (overview),
+  // ya no se recalculan aquí. questionMap se sigue usando para lo que aún es solo de UI:
+  // texto libre y la tabla de estado por participante.
+  const overviewByQuestionId = {}
+  for (const q of overview?.questions || []) {
+    overviewByQuestionId[q.questionId] = q
+  }
+
   const scaleQs    = []
   const multipleQs = []
   const textQs     = []
 
   for (const q of Object.values(questionMap)) {
+    if (filterPhase !== 'all' && String(q.phase_id) !== filterPhase) continue
     if (q.type === 'SCALE' || q.type === 'NUMBER') {
       scaleQs.push(q)
     } else if (q.type === 'MULTIPLE_CHOICE') {
@@ -289,6 +734,7 @@ export default function ResponsesAnalytics() {
           <span className={styles.breadcrumbSep}>/</span>
           <span className={styles.breadcrumbCurrent}>Análisis de respuestas</span>
         </nav>
+        <button className={styles.btnCyan} onClick={exportarInforme} style={{ marginRight: 10 }}>Exportar informe (APA)</button>
         <button className={styles.btnCyan} onClick={exportarCSV}>Exportar CSV</button>
       </div>
 
@@ -344,16 +790,29 @@ export default function ResponsesAnalytics() {
         ) : (
           <div className={styles.analysisGrid}>
 
+            <ComparisonsCard comparisons={comparisons} />
+            <LongitudinalCard longitudinal={longitudinal} />
+            <PowerCard power={power} />
+            <RelationshipsCard relationships={relationships} />
+            <NetworkCard relationships={relationships} />
+            <ReliabilityCard reliability={reliability} />
+            <BaselineEquivalenceCard baseline={overview?.baselineEquivalence} />
+            <AttentionCheckSummary attentionChecks={overview?.attentionChecks} />
+
             {scaleQs.map(q => (
               <div key={q.id} className={styles.chartCard}>
                 <div className={styles.chartHeader}>
                   <div>
                     <div className={styles.chartTitle}>{q.text}</div>
-                    <div className={styles.chartSub}>{q.type === 'SCALE' ? 'Escala 1-10' : 'Numérica'} · Media por grupo · {q.phase_name}</div>
+                    <div className={styles.chartSub}>
+                      {q.type === 'SCALE' ? 'Escala 1-10' : 'Numérica'} · Media (± DE) por grupo · {q.phase_name}
+                      {overviewByQuestionId[q.id]?.missingCount > 0
+                        ? ` · ${overviewByQuestionId[q.id].missingCount} sin responder (${overviewByQuestionId[q.id].missingRate}%)`
+                        : ''}
+                    </div>
                   </div>
                 </div>
-                <ComparisonStats question={q} responses={filteredResponses}
-                  enrollmentMap={enrollmentMap} groupMap={groupMap} />
+                <ComparisonStats qStats={overviewByQuestionId[q.id]} groups={groups} selectedGroupName={selectedGroupName} />
               </div>
             ))}
 
@@ -365,9 +824,11 @@ export default function ResponsesAnalytics() {
                     <div className={styles.chartSub}>Opción múltiple · {q.phase_name} · n={filteredResponses.filter(r => r.question_id === q.id).length}</div>
                   </div>
                 </div>
-                <MultipleChoiceStats question={q} responses={filteredResponses} />
+                <MultipleChoiceStats qStats={overviewByQuestionId[q.id]} selectedGroupName={selectedGroupName} />
               </div>
             ))}
+
+            <QualitativeCard qualitative={qualitative} />
 
             {textQs.length > 0 && (
               <div className={styles.chartCard}>
