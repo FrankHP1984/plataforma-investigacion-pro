@@ -11,6 +11,7 @@ frontend/dist/
 frontend/.env
 frontend/.env.local
 frontend/vite.config.js.timestamp-*.mjs
+frontend/handoff/
 
 # OS
 .DS_Store
@@ -46,4 +47,7 @@ frontend/playwright.config.js
 .vscode/
 
 # Cache local del CLI de Supabase (especifica de la maquina, no se versiona)
-supabase/.temp/
+supabase/
+
+# Previews/handoff de diseno que no forman parte del codigo de la app
+/local/
