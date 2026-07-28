@@ -172,4 +172,20 @@ public final class ValidationMessages {
     public static final String EXPERIMENTO_ID_OBLIGATORIO = "El identificador del experimento es obligatorio";
     public static final String PREGUNTA_ID_OBLIGATORIO = "El identificador de la pregunta es obligatorio";
     public static final String BIO_MAX_500 = "La biografía no puede superar los 500 caracteres";
+
+    // --- MeasurementScale (Fase 4: escalas y fiabilidad) ---
+    public static final String NOMBRE_ESCALA_OBLIGATORIO = "El nombre de la escala es obligatorio";
+    public static final String NOMBRE_ESCALA_MAX_200 = "El nombre de la escala no puede superar los 200 caracteres";
+    public static final String ESCALA_MINIMO_2_ITEMS = "Una escala debe tener al menos 2 ítems (preguntas)";
+    public static final String ESCALA_NO_ENCONTRADA = "Measurement scale not found";
+
+    public static String itemPreguntaNoEncontrada(Long questionId) {
+        return "La pregunta con id " + questionId + " no existe en este experimento";
+    }
+
+    public static String itemDebeSerTipoScale(Long questionId) {
+        return "La pregunta con id " + questionId + " no es de tipo SCALE y no puede formar parte de una escala de fiabilidad";
+    }
+
+    public static final String ESCALA_ITEMS_DUPLICADOS = "Una escala no puede contener la misma pregunta más de una vez";
 }

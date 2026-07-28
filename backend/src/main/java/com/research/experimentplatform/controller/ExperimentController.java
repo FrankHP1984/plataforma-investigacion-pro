@@ -2,10 +2,12 @@ package com.research.experimentplatform.controller;
 
 import com.research.experimentplatform.dto.CreateExperimentRequest;
 import com.research.experimentplatform.dto.CreateGroupRequest;
+import com.research.experimentplatform.dto.CreateMeasurementScaleRequest;
 import com.research.experimentplatform.dto.CreatePhaseRequest;
 import com.research.experimentplatform.dto.UpdatePhaseRequest;
 import com.research.experimentplatform.dto.ExperimentDTO;
 import com.research.experimentplatform.dto.GroupDTO;
+import com.research.experimentplatform.dto.MeasurementScaleDTO;
 import com.research.experimentplatform.dto.PhaseDTO;
 import com.research.experimentplatform.dto.UpdateExperimentRequest;
 import com.research.experimentplatform.dto.EnrollmentDTO;
@@ -13,6 +15,7 @@ import com.research.experimentplatform.dto.ResponseDTO;
 import com.research.experimentplatform.service.EnrollmentService;
 import com.research.experimentplatform.service.ExperimentService;
 import com.research.experimentplatform.service.GroupService;
+import com.research.experimentplatform.service.MeasurementScaleService;
 import com.research.experimentplatform.service.PhaseService;
 import com.research.experimentplatform.service.ResponseService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,15 +42,17 @@ public class ExperimentController {
     private final PhaseService phaseService;
     private final EnrollmentService enrollmentService;
     private final ResponseService responseService;
+    private final MeasurementScaleService measurementScaleService;
 
     public ExperimentController(ExperimentService experimentService, GroupService groupService,
                                 PhaseService phaseService, EnrollmentService enrollmentService,
-                                ResponseService responseService) {
+                                ResponseService responseService, MeasurementScaleService measurementScaleService) {
         this.experimentService = experimentService;
         this.groupService = groupService;
         this.phaseService = phaseService;
         this.enrollmentService = enrollmentService;
         this.responseService = responseService;
+        this.measurementScaleService = measurementScaleService;
     }
 
     @PostMapping
@@ -207,6 +212,35 @@ public class ExperimentController {
             Authentication authentication) {
         String supabaseId = (String) authentication.getDetails();
         phaseService.deletePhase(phaseId, supabaseId);
+        return ResponseEntity.noContent().build();
+    }
+
+    // Fase 4 (escalas y fiabilidad): agrupar preguntas SCALE de este experimento en una escala
+    // psicométrica para poder calcular alfa de Cronbach vía GET /{experimentId}/stats/reliability.
+    @PostMapping("/{experimentId}/scales")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    public ResponseEntity<MeasurementScaleDTO> addScale(
+            @PathVariable Long experimentId,
+            @Valid @RequestBody CreateMeasurementScaleRequest request,
+            Authentication authentication) {
+        String supabaseId = (String) authentication.getDetails();
+        MeasurementScaleDTO scale = measurementScaleService.createScale(experimentId, request, supabaseId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(scale);
+    }
+
+    @GetMapping("/{experimentId}/scales")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    public ResponseEntity<List<MeasurementScaleDTO>> getScales(@PathVariable Long experimentId) {
+        return ResponseEntity.ok(measurementScaleService.getScalesByExperiment(experimentId));
+    }
+
+    @DeleteMapping("/scales/{scaleId}")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    public ResponseEntity<Void> deleteScale(
+            @PathVariable Long scaleId,
+            Authentication authentication) {
+        String supabaseId = (String) authentication.getDetails();
+        measurementScaleService.deleteScale(scaleId, supabaseId);
         return ResponseEntity.noContent().build();
     }
 }

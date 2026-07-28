@@ -11,6 +11,7 @@ import InviteLinkModal from './modals/InviteLinkModal'
 import PhasesTab from './tabs/PhasesTab'
 import GroupsTab from './tabs/GroupsTab'
 import QuestionsTab from './tabs/QuestionsTab'
+import ScalesTab from './tabs/ScalesTab'
 import ParticipantsTab from './tabs/ParticipantsTab'
 import ResponsesTab from './tabs/ResponsesTab'
 
@@ -21,6 +22,7 @@ const TAB_COMPONENTS = {
   phases: PhasesTab,
   groups: GroupsTab,
   questions: QuestionsTab,
+  scales: ScalesTab,
   participants: ParticipantsTab,
   responses: ResponsesTab,
 }
@@ -60,6 +62,7 @@ export default function ExperimentDetail() {
     { id: 'phases',       label: 'Fases',         icon: <IcoList />,   count: phases.length },
     { id: 'groups',       label: 'Grupos',         icon: <IcoPeople />, count: groups.length },
     { id: 'questions',    label: 'Preguntas',      icon: <IcoDoc />,    count: totalQuestions },
+    { id: 'scales',       label: 'Escalas',        icon: <IcoList />,   count: null },
     { id: 'participants', label: 'Participantes',  icon: <IcoPerson />, count: enrollments.length },
     { id: 'responses',    label: 'Respuestas',     icon: <IcoWave />,   count: null },
   ]
