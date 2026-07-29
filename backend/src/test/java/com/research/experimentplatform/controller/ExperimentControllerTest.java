@@ -11,6 +11,7 @@ import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.service.EnrollmentService;
 import com.research.experimentplatform.service.ExperimentService;
 import com.research.experimentplatform.service.GroupService;
+import com.research.experimentplatform.service.MeasurementScaleService;
 import com.research.experimentplatform.service.PhaseService;
 import com.research.experimentplatform.security.ApiKeyAuthenticationFilter;
 import com.research.experimentplatform.security.SupabaseAuthenticationFilter;
@@ -62,6 +63,8 @@ class ExperimentControllerTest {
     private EnrollmentService enrollmentService;
     @MockitoBean
     private ResponseService responseService;
+    @MockitoBean
+    private MeasurementScaleService measurementScaleService;
 
     private static final String SUPA_ID = "supa-123";
 
