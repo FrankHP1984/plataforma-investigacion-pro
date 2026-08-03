@@ -3,6 +3,7 @@ package com.research.experimentplatform.config;
 import com.research.experimentplatform.security.ApiKeyAuthenticationFilter;
 import com.research.experimentplatform.security.SupabaseAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -66,6 +67,28 @@ public class SecurityConfig {
                 .addFilterBefore(supabaseAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    // Al ser @Component, Spring Boot los registraría TAMBIÉN como filtros de servlet
+    // globales (/*) además de en esta cadena de seguridad, ejecutándose incluso en rutas
+    // como /mcp/** que tienen su propia SecurityFilterChain (McpSecurityConfig, @Order(1))
+    // y usan tokens opacos en vez de JWT. Eso provocaba que SupabaseAuthenticationFilter
+    // intentara parsear esos tokens como JWT y logueara "Missing part delimiters" en cada
+    // petición MCP. Deshabilitamos el auto-registro para que solo se ejecuten aquí.
+    @Bean
+    public FilterRegistrationBean<SupabaseAuthenticationFilter> supabaseAuthenticationFilterRegistration() {
+        FilterRegistrationBean<SupabaseAuthenticationFilter> registration =
+                new FilterRegistrationBean<>(supabaseAuthenticationFilter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    public FilterRegistrationBean<ApiKeyAuthenticationFilter> apiKeyAuthenticationFilterRegistration() {
+        FilterRegistrationBean<ApiKeyAuthenticationFilter> registration =
+                new FilterRegistrationBean<>(apiKeyAuthenticationFilter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean
