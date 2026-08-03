@@ -1,9 +1,14 @@
 import { Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import styles from './LegalPages.module.css'
 
 export default function PrivacyPolicy() {
   return (
     <div className={styles.page}>
+      <Helmet>
+        <title>Política de Privacidad — Epistelaris</title>
+        <link rel="canonical" href="https://epistelaris.com/politica-privacidad" />
+      </Helmet>
       <div className={styles.container}>
         <Link to="/" className={styles.backLink}>← Volver al inicio</Link>
 

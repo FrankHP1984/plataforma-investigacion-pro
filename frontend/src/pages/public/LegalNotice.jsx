@@ -1,12 +1,17 @@
 import { Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import styles from './LegalPages.module.css'
 
 export default function LegalNotice() {
   return (
     <div className={styles.page}>
+      <Helmet>
+        <title>Aviso Legal — Epistelaris</title>
+        <link rel="canonical" href="https://epistelaris.com/aviso-legal" />
+      </Helmet>
       <div className={styles.container}>
         <Link to="/" className={styles.backLink}>← Volver al inicio</Link>
-        
+
         <h1 className={styles.title}>Aviso Legal</h1>
         <p className={styles.updated}>Última actualización: Mayo 2026</p>
 

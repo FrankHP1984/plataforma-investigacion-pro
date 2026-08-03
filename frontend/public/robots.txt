@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /experiments
+Disallow: /profile
+Disallow: /onboarding
+Disallow: /integracion-ia
+Disallow: /participant/
+Disallow: /invite/
+Disallow: /auth/callback
+
+Sitemap: https://epistelaris.com/sitemap.xml

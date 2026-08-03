@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import { useAuth } from '../../hooks/useAuth'
 import { useAuthContext } from '../../context/AuthContext'
 import styles from './Landing.module.css'
@@ -306,11 +307,16 @@ export default function Landing() {
 
   return (
     <div className={styles.page}>
+      <Helmet>
+        <title>Epistelaris — Plataforma de investigación científica</title>
+        <meta name="description" content="Epistelaris es la plataforma de investigación científica para diseñar experimentos estructurados, gestionar participantes y recoger datos rigurosos — con integración nativa para asistentes de IA." />
+        <link rel="canonical" href="https://epistelaris.com/" />
+      </Helmet>
 
       {/* ─── NAV ─── */}
       <nav className={styles.nav}>
         <a href="#" className={styles.navLogo}>
-          <img src={logoFullClean} alt="epistelaris — Estrella del conocimiento" className={styles.navLogoImg} />
+          <img src={logoFullClean} alt="Epistelaris — Estrella del conocimiento" className={styles.navLogoImg} />
         </a>
         <ul className={styles.navLinks}>
           <li><button onClick={() => scrollTo('que-hacemos')}>Qué hacemos</button></li>
@@ -343,6 +349,7 @@ export default function Landing() {
               Plataforma de investigación
             </div>
             <h1 className={styles.heroTitle}>
+              <span className="sr-only">Epistelaris — </span>
               Diseña estudios.<br />
               Recoge datos.<br />
               <span className={styles.heroHighlight}>Haz ciencia.</span>
@@ -656,7 +663,7 @@ export default function Landing() {
           <div className={styles.footerGrid}>
             <div className={styles.footerBrand}>
               <div className={styles.navLogo}>
-                <img src={logoFullClean} alt="epistelaris — Estrella del conocimiento" className={`${styles.navLogoImg} ${styles.footerLogoImg}`} />
+                <img src={logoFullClean} alt="Epistelaris — Estrella del conocimiento" className={`${styles.navLogoImg} ${styles.footerLogoImg}`} />
               </div>
               <p className={styles.footerTagline}>Plataforma de investigación científica</p>
             </div>

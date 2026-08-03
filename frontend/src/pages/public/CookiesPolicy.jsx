@@ -1,12 +1,17 @@
 import { Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import styles from './LegalPages.module.css'
 
 export default function CookiesPolicy() {
   return (
     <div className={styles.page}>
+      <Helmet>
+        <title>Política de Cookies — Epistelaris</title>
+        <link rel="canonical" href="https://epistelaris.com/politica-cookies" />
+      </Helmet>
       <div className={styles.container}>
         <Link to="/" className={styles.backLink}>← Volver al inicio</Link>
-        
+
         <h1 className={styles.title}>Política de Cookies</h1>
         <p className={styles.updated}>Última actualización: Mayo 2026</p>
 

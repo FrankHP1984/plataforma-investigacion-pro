@@ -173,8 +173,8 @@ export default function Sidebar({ experimentCount = 0 }) {
 
         <div className={styles.sidebarHeader}>
         <div className={styles.logo}>
-          <img src={iconOnDark} alt="epistelaris" className={styles.logoIcon} />
-          <span className={styles.logoText}>epistelaris</span>
+          <img src={iconOnDark} alt="Epistelaris" className={styles.logoIcon} />
+          <span className={styles.logoText}>Epistelaris</span>
         </div>
 
         <div className={styles.userCard}>

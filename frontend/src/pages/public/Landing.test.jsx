@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
+import { HelmetProvider } from 'react-helmet-async'
 import Landing from './Landing'
 import { AuthProvider } from '../../context/AuthContext'
 import { supabase } from '../../api/client'
@@ -33,11 +34,13 @@ afterEach(() => vi.restoreAllMocks())
 
 function renderLanding() {
   return render(
-    <MemoryRouter>
-      <AuthProvider>
-        <Landing />
-      </AuthProvider>
-    </MemoryRouter>
+    <HelmetProvider>
+      <MemoryRouter>
+        <AuthProvider>
+          <Landing />
+        </AuthProvider>
+      </MemoryRouter>
+    </HelmetProvider>
   )
 }
 
