@@ -53,7 +53,46 @@ describe('useExperimentDetail', () => {
       })
 
       expect(result.current.launchError).toEqual(
-        expect.arrayContaining([expect.stringContaining('Faltan fases')])
+        expect.arrayContaining([expect.stringContaining('exactamente 2 fases')])
+      )
+      expect(experimentsApi.patchExperimentStatus).not.toHaveBeenCalled()
+    })
+
+    it('PRETEST_POSTTEST con más de 2 fases bloquea la activación (aviso preventivo, antes solo lo rechazaba el backend)', async () => {
+      const result = await setup({
+        designType: 'PRETEST_POSTTEST',
+        phases: [
+          { id: 1, questionCount: 2 },
+          { id: 2, questionCount: 2 },
+          { id: 3, questionCount: 2 },
+        ],
+      })
+
+      await act(async () => {
+        await result.current.handleStatusChange('ACTIVE')
+      })
+
+      expect(result.current.launchError).toEqual(
+        expect.arrayContaining([expect.stringContaining('exactamente 2 fases')])
+      )
+      expect(experimentsApi.patchExperimentStatus).not.toHaveBeenCalled()
+    })
+
+    it('CROSS_SECTIONAL con más de 1 fase bloquea la activación (aviso preventivo, antes solo lo rechazaba el backend)', async () => {
+      const result = await setup({
+        designType: 'CROSS_SECTIONAL',
+        phases: [
+          { id: 1, questionCount: 1 },
+          { id: 2, questionCount: 1 },
+        ],
+      })
+
+      await act(async () => {
+        await result.current.handleStatusChange('ACTIVE')
+      })
+
+      expect(result.current.launchError).toEqual(
+        expect.arrayContaining([expect.stringContaining('exactamente 1 fase')])
       )
       expect(experimentsApi.patchExperimentStatus).not.toHaveBeenCalled()
     })

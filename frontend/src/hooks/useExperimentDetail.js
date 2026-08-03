@@ -108,8 +108,8 @@ export function useExperimentDetail(id) {
     const fasesSinPreguntas = phases.filter(p => (questions[p.id]?.length ?? p.questionCount ?? 0) === 0)
 
     if (design === 'PRETEST_POSTTEST') {
-      if (nFases < 2)
-        errores.push(`Faltan fases: este diseño necesita exactamente 2 (Pretest y Postest), y solo tiene ${nFases}.`)
+      if (nFases !== 2)
+        errores.push(`Este diseño necesita exactamente 2 fases (Pretest y Postest), y tiene ${nFases}.`)
     }
 
     if (design === 'BETWEEN_SUBJECTS') {
@@ -133,8 +133,8 @@ export function useExperimentDetail(id) {
     }
 
     if (design === 'CROSS_SECTIONAL') {
-      if (nFases < 1)
-        errores.push('Falta al menos una fase con las preguntas del estudio.')
+      if (nFases !== 1)
+        errores.push(`Este diseño necesita exactamente 1 fase (una única medición), y tiene ${nFases}.`)
     }
 
     if (nPregs === 0)

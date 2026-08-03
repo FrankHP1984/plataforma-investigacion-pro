@@ -1,11 +1,14 @@
+import { useEffect, useState } from 'react'
 import { assignGroup, forceDeleteEnrollment } from '../../../../api/enrollments'
+import { getExperimentResponses } from '../../../../api/experiments'
 import styles from '../ExperimentDetail.module.css'
 import { IcoPeople, IcoPerson, IcoLink, IcoCopy, IcoX, IcoTrash } from '../icons'
-import { fmtDate, mostrarSecuencia, ENROLL_STATUS_LABEL, ENROLL_STATUS_CSS } from '../helpers'
+import { fmtDate, mostrarSecuencia, calcularRetencionPorOleada, ENROLL_STATUS_LABEL, ENROLL_STATUS_CSS } from '../helpers'
 
 export default function ParticipantsTab({ detail }) {
   const {
     exp, groups, phases, enrollments, setEnrollments, invitations,
+    questions, loadQuestions,
     groupFilter, setGroupFilter, setInviteModal, setConfirmModal,
   } = detail
 
@@ -14,6 +17,22 @@ export default function ParticipantsTab({ detail }) {
   const displayedEnrollments = groupFilter
     ? enrollments.filter(e => e.groupId === groupFilter)
     : enrollments
+
+  /* Retención por oleada — solo LONGITUDINAL. Necesita las preguntas de TODAS las fases (el
+     resto de la pantalla solo carga las de la pestaña activa) y las respuestas del experimento. */
+  const isLongitudinal = exp.designType === 'LONGITUDINAL'
+  const [responses, setResponses] = useState([])
+
+  useEffect(() => {
+    if (!isLongitudinal) return
+    phases.forEach(p => { if (!questions[p.id]) loadQuestions(p.id) })
+    getExperimentResponses(exp.id).then(setResponses).catch(() => {})
+  }, [isLongitudinal, exp.id, phases, questions, loadQuestions])
+
+  const todasLasPreguntasCargadas = phases.every(p => questions[p.id])
+  const retencion = (isLongitudinal && todasLasPreguntasCargadas)
+    ? calcularRetencionPorOleada(phases, questions, responses)
+    : []
 
   return (
     <div>
@@ -41,6 +60,37 @@ export default function ParticipantsTab({ detail }) {
           </div>
         ))}
       </div>
+
+      {/* Retención por oleada — solo LONGITUDINAL */}
+      {isLongitudinal && retencion.length > 0 && (
+        <div style={{ marginBottom: 20, padding: '14px 18px', background: '#60A5FA10', borderRadius: 10, border: '1px solid #60A5FA33' }}>
+          <div style={{ fontWeight: 600, fontSize: 13, color: '#60A5FA', marginBottom: 6 }}>
+            Retención por oleada
+          </div>
+          <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 12 }}>
+            Sujetos que respondieron al menos una pregunta de cada oleada, respecto a la primera.
+          </div>
+          {retencion.map((item, index) => (
+            <div key={item.fase.id} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+              <div style={{ fontSize: 12, width: 90, flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                T{index + 1} — {item.fase.name}
+              </div>
+              <div style={{ flex: 1, background: 'var(--border)', borderRadius: 4, height: 6 }}>
+                <div style={{
+                  width: item.porcentaje + '%',
+                  background: '#60A5FA',
+                  height: '100%',
+                  borderRadius: 4,
+                  transition: 'width 0.4s ease'
+                }} />
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--muted)', width: 90, textAlign: 'right', flexShrink: 0 }}>
+                {item.cuenta} ({item.porcentaje}%)
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {groupFilter && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, padding: '6px 12px', background: 'var(--surface)', borderRadius: 8, width: 'fit-content' }}>

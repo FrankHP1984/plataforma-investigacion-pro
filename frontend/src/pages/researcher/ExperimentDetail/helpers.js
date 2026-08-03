@@ -81,6 +81,36 @@ export const ESTADO_FASE_CONFIG = {
   'sin-fecha': { label: null,            bg: null,        color: null      },
 }
 
+// Retención/abandono por oleada: cuántos sujetos han respondido al menos una pregunta de cada
+// fase (oleada), y qué porcentaje representa eso respecto a la primera oleada. `questionsByPhase`
+// es el mismo shape que el estado `questions` del hook ({ phaseId: [...] }); `responses` es la
+// lista completa de ResponseDTO del experimento (con enrollmentId y questionId).
+export function calcularRetencionPorOleada(phases, questionsByPhase, responses) {
+  const fasesOrdenadas = [...phases].sort((a, b) => a.phaseOrder - b.phaseOrder)
+
+  const faseDePregunta = {}
+  for (const fase of fasesOrdenadas) {
+    for (const pregunta of (questionsByPhase[fase.id] || [])) {
+      faseDePregunta[pregunta.id] = fase.id
+    }
+  }
+
+  const enrollmentsPorFase = {}
+  for (const fase of fasesOrdenadas) enrollmentsPorFase[fase.id] = new Set()
+  for (const r of responses) {
+    const faseId = faseDePregunta[r.questionId]
+    if (faseId != null) enrollmentsPorFase[faseId].add(r.enrollmentId)
+  }
+
+  const primerConteo = fasesOrdenadas.length > 0 ? enrollmentsPorFase[fasesOrdenadas[0].id].size : 0
+
+  return fasesOrdenadas.map(fase => {
+    const cuenta = enrollmentsPorFase[fase.id].size
+    const porcentaje = primerConteo > 0 ? Math.round((cuenta / primerConteo) * 100) : 0
+    return { fase, cuenta, porcentaje }
+  })
+}
+
 /* ─── Helpers para Within-Subjects ─── */
 
 // Convierte "3,1,2" en "Condicion B → Condicion A → Condicion C" usando los nombres de las fases
