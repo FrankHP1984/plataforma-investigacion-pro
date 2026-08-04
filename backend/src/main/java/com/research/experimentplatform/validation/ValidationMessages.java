@@ -228,4 +228,24 @@ public final class ValidationMessages {
             "Ya eres el investigador principal de este experimento";
     public static final String INVITACION_NO_PENDIENTE = "Esa invitación ya no está pendiente";
     public static final String INVITACION_NO_ES_TUYA = "Esa invitación no está dirigida a ti";
+
+    // --- Afiliacion institucional (Fase D) ---
+    public static final String AFILIACION_NO_ENCONTRADA = "Affiliation request not found";
+    public static final String AFILIACION_ORGANIZACION_OBLIGATORIA = "Debes indicar la organización";
+    public static final String AFILIACION_YA_SOLICITADA =
+            "Este experimento ya está afiliado a esa organización o tiene una solicitud pendiente";
+    public static final String AFILIACION_NO_PERTENECE_AL_EXPERIMENTO =
+            "Esa solicitud de afiliación no pertenece a este experimento";
+    public static final String AFILIACION_NO_PERTENECE_A_LA_ORGANIZACION =
+            "Esa solicitud de afiliación no pertenece a esta organización";
+    public static final String AFILIACION_YA_RESUELTA = "Esa solicitud de afiliación ya fue resuelta";
+    public static final String AFILIACION_NO_ERES_ADMIN =
+            "Solo un administrador de esa organización puede resolver sus afiliaciones";
+    public static final String ORGANIZACION_SIN_WEB_NO_RECLAMABLE =
+            "Esta organización no tiene sitio web registrado, así que no puede reclamarse por dominio de correo";
+    public static final String ORGANIZACION_DOMINIO_NO_COINCIDE =
+            "Tu correo no pertenece al dominio de esta organización";
+    public static final String ORGANIZACION_YA_TIENE_ADMIN =
+            "Esta organización ya tiene administrador: pídele que te dé acceso";
+    public static final String ORGANIZACION_YA_LA_ADMINISTRAS = "Ya administras esta organización";
 }
