@@ -33,7 +33,9 @@ public class DesignGuideResource {
                     + "uno. Explica que BETWEEN_SUBJECTS admite pretest, postest y seguimientos mediante "
                     + "fases, y que los siete valores no agotan todas las dimensiones metodologicas. "
                     + "Documenta measurementRole, measurementKey, dependencias ejecutables y ordenes "
-                    + "paralelos por brazo para estudios con mediciones repetidas. "
+                    + "paralelos por brazo para estudios con mediciones repetidas, y los planes de "
+                    + "aleatorizacion simple o por bloques permutados variables, versionados, ocultos "
+                    + "y auditables, disponibles para BETWEEN_SUBJECTS. "
                     + "Consultala junto con guia_protocolo_investigacion antes de crear o activar "
                     + "un experimento nuevo, o cuando el usuario no tenga claro que diseno usar.",
             mimeType = "text/markdown"

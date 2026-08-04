@@ -80,6 +80,17 @@ experimentales y observa a todos con el mismo cuestionario.
 
 **Requisitos de configuración.** Al menos **2 grupos**, cada uno representando una condición. Cada grupo debe tener al menos **una fase asignada específicamente a él**, y cada fase debe contener al menos una pregunta. Las fases comunes pueden añadirse, pero no sustituyen la fase propia que exige cada grupo. No existe un máximo de fases: pueden utilizarse para pretest, postest y seguimiento longitudinal. Las fechas son opcionales, pero cuando se informan controlan la ventana de respuesta.
 
+**Aleatorización.** En un borrador puede configurarse un plan `SIMPLE` o `PERMUTED_BLOCKS` con muestra
+prevista y pesos por grupo (por ejemplo, 1:1 o 2:1). Los bloques permutados exigen al menos dos tamaños
+distintos, todos divisibles por la suma de la razón reducida: para 1:1 pueden ser 4, 6 y 8; para 2:1,
+6, 9 y 12. La muestra debe poder componerse con bloques completos. La selección de tamaños, sus
+fronteras y el orden interno permanecen secretos. `simular_aleatorizacion` genera una secuencia
+independiente y devuelve solo balance agregado. Al `bloquear_aleatorizacion`, con confirmación
+explícita, el servidor genera una lista central versionada, la oculta y consume una posición
+transaccionalmente por inscripción. Nunca expone la siguiente asignación. La versión actual no
+implementa estratos; si el estudio los exige, deben marcarse como pendientes metodológicos. Los
+experimentos antiguos sin plan conservan el mecanismo heredado y se identifican como tales.
+
 **Ventajas.** Sin efectos de arrastre ni de práctica: cada persona llega "limpia" a su única condición.
 
 **Riesgos y errores comunes.**

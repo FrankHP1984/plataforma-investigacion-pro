@@ -71,6 +71,8 @@ class ExperimentServiceTest {
     private ExperimentCollaboratorRepository collaboratorRepository;
     @Mock
     private OwnershipChecker ownershipChecker;
+    @Mock
+    private AllocationService allocationService;
 
     // ExperimentValidator se construye real (no mockeado) para seguir verificando
     // el comportamiento end-to-end del Service, igual que antes del refactor.
@@ -94,7 +96,7 @@ class ExperimentServiceTest {
                 phaseRepository, groupRepository, new DateRangeValidator(), new StatusTransitionValidator(), registry);
         experimentService = new ExperimentService(
                 experimentRepository, userRepository, enrollmentRepository, collaboratorRepository,
-                ownershipChecker, experimentValidator, registry);
+                ownershipChecker, experimentValidator, registry, allocationService);
     }
 
     private static Question preguntaDePrueba() {

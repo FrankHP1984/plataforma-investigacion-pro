@@ -63,6 +63,8 @@ class EnrollmentServiceTest {
     private ResponseRepository responseRepository;
     @Mock
     private UserRepository userRepository;
+    @Mock
+    private AllocationService allocationService;
 
     private EnrollmentService enrollmentService;
 
@@ -93,7 +95,7 @@ class EnrollmentServiceTest {
         ));
         enrollmentService = new EnrollmentService(enrollmentRepository, participantRepository,
                 experimentRepository, groupRepository, userRepository, enrollmentValidator, registry,
-                phaseRepository, questionRepository, responseRepository);
+                phaseRepository, questionRepository, responseRepository, allocationService);
     }
 
     // --- enrollParticipant ---

@@ -35,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class EnrollmentService {
@@ -49,6 +50,7 @@ public class EnrollmentService {
     private final PhaseRepository phaseRepository;
     private final QuestionRepository questionRepository;
     private final ResponseRepository responseRepository;
+    private final AllocationService allocationService;
 
     public EnrollmentService(EnrollmentRepository enrollmentRepository,
                              ParticipantRepository participantRepository,
@@ -59,7 +61,8 @@ public class EnrollmentService {
                              DesignTypeRulesRegistry designTypeRulesRegistry,
                              PhaseRepository phaseRepository,
                              QuestionRepository questionRepository,
-                             ResponseRepository responseRepository) {
+                             ResponseRepository responseRepository,
+                             AllocationService allocationService) {
         this.enrollmentRepository = enrollmentRepository;
         this.participantRepository = participantRepository;
         this.experimentRepository = experimentRepository;
@@ -70,6 +73,7 @@ public class EnrollmentService {
         this.phaseRepository = phaseRepository;
         this.questionRepository = questionRepository;
         this.responseRepository = responseRepository;
+        this.allocationService = allocationService;
     }
 
     @Transactional
@@ -105,13 +109,26 @@ public class EnrollmentService {
         }
 
         Enrollment enrollment = new Enrollment(participant, experiment, status);
+        if (requestedGroupId != null) {
+            allocationService.validateExplicitAssignment(experiment);
+        }
         applyRequestedGroup(enrollment, requestedGroupId);
-        if (experiment.getDesignType() != null) {
+        Optional<com.research.experimentplatform.model.AllocationSlot> reservedSlot = Optional.empty();
+        if (experiment.getDesignType() == DesignType.BETWEEN_SUBJECTS
+                && enrollment.getGroup() == null && status == EnrollmentStatus.ACTIVE) {
+            reservedSlot = allocationService.reserveNextSlot(experiment);
+            reservedSlot.ifPresent(slot -> enrollment.setGroup(slot.getGroup()));
+        }
+        boolean pendingUnderLockedPlan = status == EnrollmentStatus.PENDING
+                && allocationService.usesLockedPlan(experiment);
+        if (experiment.getDesignType() != null && reservedSlot.isEmpty() && !pendingUnderLockedPlan) {
             designTypeRulesRegistry.get(experiment.getDesignType()).onParticipantEnrolled(enrollment);
         }
 
         try {
-            return toDTO(enrollmentRepository.save(enrollment));
+            Enrollment saved = enrollmentRepository.save(enrollment);
+            reservedSlot.ifPresent(slot -> allocationService.consume(slot, saved));
+            return toDTO(saved);
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("Participant already enrolled in this experiment");
         }
@@ -222,6 +239,7 @@ public class EnrollmentService {
         if (java.util.Objects.equals(currentGroupId, groupId)) {
             return toDTO(enrollment);
         }
+        allocationService.validateExplicitAssignment(enrollment.getExperiment());
         if (enrollment.getExperiment().getDesignType() == DesignType.FACTORIAL) {
             throw new ConflictException("Factorial cell assignments are immutable");
         }

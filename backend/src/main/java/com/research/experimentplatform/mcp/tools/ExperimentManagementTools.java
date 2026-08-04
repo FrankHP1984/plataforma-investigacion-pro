@@ -579,6 +579,114 @@ public class ExperimentManagementTools {
     }
 
     @McpTool(
+            name = "configurar_aleatorizacion",
+            description = "Crea una nueva version DRAFT del plan de aleatorizacion para un experimento "
+                    + "BETWEEN_SUBJECTS. Permite SIMPLE o PERMUTED_BLOCKS; exige todos los grupos y un "
+                    + "peso entero por grupo. En bloques, usa al menos dos tamanos compatibles con la razon. "
+                    + "No bloquea ni activa el experimento. "
+                    + "Antes de escribir, resume muestra y razon, y pide confirmacion al investigador."
+    )
+    public JsonNode configurarAleatorizacion(
+            @McpToolParam(required = true, description = "ID del experimento BETWEEN_SUBJECTS en DRAFT.") Long experimentId,
+            @McpToolParam(required = true, description = "Muestra total planificada, entre 2 y 100000.") Integer plannedSampleSize,
+            @McpToolParam(required = true, description = "IDs de todos los grupos, en orden estable.") List<Long> groupIds,
+            @McpToolParam(required = true, description = "Pesos enteros paralelos a groupIds; 1,1 representa 1:1.") List<Integer> weights,
+            @McpToolParam(description = "SIMPLE por defecto o PERMUTED_BLOCKS.") String algorithm,
+            @McpToolParam(description = "Para PERMUTED_BLOCKS, al menos dos tamanos distintos y compatibles, por ejemplo 4,6,8 para 1:1.") List<Integer> blockSizes
+    ) {
+        if (groupIds == null || weights == null || groupIds.size() < 2 || groupIds.size() != weights.size()) {
+            ObjectNode error = objectMapper.createObjectNode();
+            error.put("error", true);
+            error.put("message", "groupIds y weights deben incluir el mismo numero de grupos (al menos dos)");
+            return error;
+        }
+        Map<Long, Integer> allocationWeights = new LinkedHashMap<>();
+        for (int i = 0; i < groupIds.size(); i++) {
+            if (groupIds.get(i) == null || weights.get(i) == null || weights.get(i) < 1) {
+                ObjectNode error = objectMapper.createObjectNode();
+                error.put("error", true);
+                error.put("message", "Cada grupo y peso debe ser valido; los pesos empiezan en 1");
+                return error;
+            }
+            allocationWeights.put(groupIds.get(i), weights.get(i));
+        }
+        String selectedAlgorithm = algorithm == null || algorithm.isBlank()
+                ? "SIMPLE" : algorithm.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!selectedAlgorithm.equals("SIMPLE") && !selectedAlgorithm.equals("PERMUTED_BLOCKS")) {
+            ObjectNode error = objectMapper.createObjectNode();
+            error.put("error", true);
+            error.put("message", "algorithm debe ser SIMPLE o PERMUTED_BLOCKS");
+            return error;
+        }
+        if (selectedAlgorithm.equals("PERMUTED_BLOCKS")
+                && (blockSizes == null || blockSizes.size() < 2)) {
+            ObjectNode error = objectMapper.createObjectNode();
+            error.put("error", true);
+            error.put("message", "PERMUTED_BLOCKS necesita al menos dos tamanos de bloque");
+            return error;
+        }
+        try {
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("algorithm", selectedAlgorithm);
+            payload.put("plannedSampleSize", plannedSampleSize);
+            payload.put("allocationWeights", allocationWeights);
+            if (selectedAlgorithm.equals("PERMUTED_BLOCKS")) payload.put("blockSizes", blockSizes);
+            return platformClient.post("/api/allocation/experiments/" + experimentId, payload);
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(name = "consultar_aleatorizacion",
+            description = "Consulta version, estado, razon, capacidad y consumo del plan. Nunca devuelve "
+                    + "la secuencia, la proxima asignacion ni la entropia secreta.")
+    public JsonNode consultarAleatorizacion(
+            @McpToolParam(required = true, description = "ID del experimento.") Long experimentId) {
+        try {
+            return platformClient.get("/api/allocation/experiments/" + experimentId);
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(name = "simular_aleatorizacion",
+            description = "Ejecuta una simulacion independiente del plan DRAFT y devuelve solo balance "
+                    + "agregado. No genera, revela ni modifica la secuencia real.")
+    public JsonNode simularAleatorizacion(
+            @McpToolParam(required = true, description = "ID del experimento con plan DRAFT.") Long experimentId) {
+        try {
+            return platformClient.post("/api/allocation/experiments/" + experimentId + "/simulate", Map.of());
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(name = "bloquear_aleatorizacion",
+            description = "Genera y bloquea irreversiblemente la secuencia real. Queda oculta y se consume "
+                    + "al inscribir participantes. Pide confirmacion explicita inmediatamente antes: luego "
+                    + "no se pueden cambiar muestra, grupos, pesos ni algoritmo.")
+    public JsonNode bloquearAleatorizacion(
+            @McpToolParam(required = true, description = "ID del experimento cuyo plan se va a bloquear.") Long experimentId) {
+        try {
+            return platformClient.post("/api/allocation/experiments/" + experimentId + "/lock", Map.of());
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(name = "consultar_auditoria_aleatorizacion",
+            description = "Consulta el registro cronologico e inmutable de configuracion, bloqueo y "
+                    + "asignaciones ya consumadas. No revela asignaciones futuras ni secretos del plan.")
+    public JsonNode consultarAuditoriaAleatorizacion(
+            @McpToolParam(required = true, description = "ID del experimento.") Long experimentId) {
+        try {
+            return platformClient.get("/api/allocation/experiments/" + experimentId + "/audit");
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(
             name = "activar_experimento",
             description = "Activa un experimento, pasandolo de DRAFT a ACTIVE: PATCH "
                     + "/api/experiments/{id}/status con {\"status\":\"ACTIVE\"}. IMPORTANTE: antes de "

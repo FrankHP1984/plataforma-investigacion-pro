@@ -83,8 +83,11 @@ public class ExperimentDesignPrompt {
 
                 5. ASIGNACIÓN Y PROCEDIMIENTO. Para intervenciones, define comparador, asignación,
                    ocultación, cegamiento, aplicación, adherencia, contaminación, daños y reglas de
-                   parada. Advierte que la asignación interna entre grupos es aleatoria simple, sin
-                   bloques, estratos ni ocultación formal, y que Epistelaris no gestiona intervención,
+                   parada. En BETWEEN_SUBJECTS configura el motor con configurar_aleatorizacion,
+                   simula el balance y bloquealo solo tras confirmacion separada. La version actual
+                   ofrece aleatorizacion simple o bloques permutados de tamanos variables, con
+                   secuencia central, oculta y auditable, pero aun no estratos. En bloques, comprueba
+                   que los tamanos sean compatibles con la razon y la muestra. Epistelaris no gestiona intervención,
                    cegamiento o seguridad. Para intra-sujetos, trata orden, arrastre y lavado.
 
                 6. VARIABLES E INSTRUMENTOS. Construye un diccionario de variables y enlaza cada
@@ -128,7 +131,9 @@ public class ExperimentDesignPrompt {
                     actives. Con VERDE, presenta el resumen completo y pide confirmación explícita.
                     Tras confirmación, crea primero con crear_experimento. Para FACTORIAL llama
                     entonces a configurar_factorial y no agregues grupos manuales. Para
-                    BETWEEN_SUBJECTS y MIXED_SUBJECTS usa agregar_grupo. Después agrega fases y
+                    BETWEEN_SUBJECTS y MIXED_SUBJECTS usa agregar_grupo. Para BETWEEN_SUBJECTS configura
+                    despues el plan con configurar_aleatorizacion y simular_aleatorizacion; no lo
+                    bloquees hasta una confirmacion explicita separada. Después agrega fases y
                     preguntas; en MIXED_SUBJECTS llama finalmente a configurar_diseno_mixto. Verifica
                     los resultados
                     de cada llamada antes de continuar.

@@ -41,6 +41,7 @@ public class ExperimentService {
     private final OwnershipChecker ownershipChecker;
     private final ExperimentValidator experimentValidator;
     private final DesignTypeRulesRegistry designTypeRulesRegistry;
+    private final AllocationService allocationService;
 
     public ExperimentService(ExperimentRepository experimentRepository,
                              UserRepository userRepository,
@@ -48,7 +49,8 @@ public class ExperimentService {
                              ExperimentCollaboratorRepository collaboratorRepository,
                              OwnershipChecker ownershipChecker,
                              ExperimentValidator experimentValidator,
-                             DesignTypeRulesRegistry designTypeRulesRegistry) {
+                             DesignTypeRulesRegistry designTypeRulesRegistry,
+                             AllocationService allocationService) {
         this.experimentRepository = experimentRepository;
         this.userRepository = userRepository;
         this.enrollmentRepository = enrollmentRepository;
@@ -56,6 +58,7 @@ public class ExperimentService {
         this.ownershipChecker = ownershipChecker;
         this.experimentValidator = experimentValidator;
         this.designTypeRulesRegistry = designTypeRulesRegistry;
+        this.allocationService = allocationService;
     }
 
     @Transactional
@@ -177,6 +180,7 @@ public class ExperimentService {
         }
         if (request.designType() != null && request.designType() != experiment.getDesignType()) {
             experimentValidator.validateStructureEditable(experiment);
+            allocationService.validateStructureChange(experiment);
             experiment.setDesignType(request.designType());
         }
         if (request.startDate() != null) {
@@ -200,6 +204,7 @@ public class ExperimentService {
         experimentValidator.validateStatusTransition(experiment.getStatus(), newStatus);
         if (newStatus == ExperimentStatus.ACTIVE) {
             experimentValidator.validateDesignTypeForActivation(experiment);
+            allocationService.validateActivation(experiment);
             activatePendingEnrollments(experiment);
         }
         experiment.setStatus(newStatus);
@@ -211,10 +216,17 @@ public class ExperimentService {
         List<Enrollment> pending = enrollmentRepository.findByExperimentIdAndStatus(
                 experiment.getId(), EnrollmentStatus.PENDING);
         for (Enrollment e : pending) {
-            if (experiment.getDesignType() != null) {
+            java.util.Optional<com.research.experimentplatform.model.AllocationSlot> reservedSlot =
+                    experiment.getDesignType() == com.research.experimentplatform.model.DesignType.BETWEEN_SUBJECTS
+                            && e.getGroup() == null
+                            ? allocationService.reserveNextSlot(experiment)
+                            : java.util.Optional.empty();
+            reservedSlot.ifPresent(slot -> e.setGroup(slot.getGroup()));
+            if (experiment.getDesignType() != null && reservedSlot.isEmpty()) {
                 designTypeRulesRegistry.get(experiment.getDesignType()).onParticipantEnrolled(e);
             }
             e.setStatus(EnrollmentStatus.ACTIVE);
+            reservedSlot.ifPresent(slot -> allocationService.consume(slot, e));
         }
         enrollmentRepository.saveAll(pending);
     }

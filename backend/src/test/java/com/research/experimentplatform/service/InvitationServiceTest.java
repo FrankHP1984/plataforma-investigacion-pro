@@ -60,6 +60,8 @@ class InvitationServiceTest {
     @Mock
     private EnrollmentService enrollmentService;
     @Mock
+    private AllocationService allocationService;
+    @Mock
     private OwnershipChecker ownershipChecker;
 
     private InvitationService invitationService;
@@ -74,7 +76,7 @@ class InvitationServiceTest {
         InvitationValidator invitationValidator = new InvitationValidator(invitationRepository);
         invitationService = new InvitationService(invitationRepository, experimentRepository, groupRepository,
                 userRepository, participantRepository, enrollmentRepository, enrollmentService,
-                ownershipChecker, invitationValidator);
+                allocationService, ownershipChecker, invitationValidator);
 
         investigador = new User("supa-inv-1", "investigador@test.com", UserRole.RESEARCHER);
         investigador.setId(1L);
@@ -162,6 +164,7 @@ class InvitationServiceTest {
 
         assertThrows(BadRequestException.class, () ->
                 invitationService.createInvitation(1L, request, "supa-inv-1"));
+        verify(allocationService).validateExplicitAssignment(experimento);
     }
 
     // --- acceptInvitation ---

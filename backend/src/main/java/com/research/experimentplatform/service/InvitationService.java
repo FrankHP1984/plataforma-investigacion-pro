@@ -42,6 +42,7 @@ public class InvitationService {
     private final ParticipantRepository participantRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final EnrollmentService enrollmentService;
+    private final AllocationService allocationService;
     private final OwnershipChecker ownershipChecker;
     private final InvitationValidator invitationValidator;
 
@@ -52,6 +53,7 @@ public class InvitationService {
                              ParticipantRepository participantRepository,
                              EnrollmentRepository enrollmentRepository,
                              EnrollmentService enrollmentService,
+                             AllocationService allocationService,
                              OwnershipChecker ownershipChecker,
                              InvitationValidator invitationValidator) {
         this.invitationRepository = invitationRepository;
@@ -61,6 +63,7 @@ public class InvitationService {
         this.participantRepository = participantRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.enrollmentService = enrollmentService;
+        this.allocationService = allocationService;
         this.ownershipChecker = ownershipChecker;
         this.invitationValidator = invitationValidator;
     }
@@ -86,6 +89,7 @@ public class InvitationService {
 
         Group group = null;
         if (request.groupId() != null) {
+            allocationService.validateExplicitAssignment(experiment);
             if (experiment.getDesignType() == DesignType.FACTORIAL) {
                 throw new BadRequestException("Factorial cells are assigned automatically when the invitation is accepted");
             }
