@@ -14,6 +14,7 @@ import com.research.experimentplatform.model.Phase;
 import com.research.experimentplatform.model.Question;
 import com.research.experimentplatform.model.QuestionType;
 import com.research.experimentplatform.repository.EnrollmentRepository;
+import com.research.experimentplatform.repository.ExperimentCollaboratorRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.PhaseRepository;
@@ -44,6 +45,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -63,6 +67,8 @@ class ExperimentServiceTest {
     private QuestionRepository questionRepository;
     @Mock
     private ResponseRepository responseRepository;
+    @Mock
+    private ExperimentCollaboratorRepository collaboratorRepository;
     @Mock
     private OwnershipChecker ownershipChecker;
 
@@ -87,8 +93,8 @@ class ExperimentServiceTest {
         ExperimentValidator experimentValidator = new ExperimentValidator(
                 phaseRepository, groupRepository, new DateRangeValidator(), new StatusTransitionValidator(), registry);
         experimentService = new ExperimentService(
-                experimentRepository, userRepository, enrollmentRepository, ownershipChecker,
-                experimentValidator, registry);
+                experimentRepository, userRepository, enrollmentRepository, collaboratorRepository,
+                ownershipChecker, experimentValidator, registry);
     }
 
     private static Question preguntaDePrueba() {
@@ -262,9 +268,78 @@ class ExperimentServiceTest {
         experimento.setId(1L);
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experimento));
-        when(ownershipChecker.canModify(experimento, "supa-otro")).thenReturn(false);
+        // Borrar es irreversible: desde la Fase B lo controla checkPrincipalInvestigator,
+        // no el permiso de escritura genérico.
+        doThrow(new ForbiddenException("no eres el PI"))
+                .when(ownershipChecker).checkPrincipalInvestigator(experimento, "supa-otro");
 
         assertThrows(ForbiddenException.class, () ->
                 experimentService.deleteExperiment(1L, "supa-otro"));
+    }
+
+    @Test
+    void deleteExperiment_colaboradorSinRolDePi_lanzaForbidden() {
+        Experiment experimento = new Experiment("Test", null, DesignType.LONGITUDINAL,
+                ExperimentStatus.DRAFT, investigador);
+        experimento.setId(1L);
+
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experimento));
+        doThrow(new ForbiddenException("solo el PI puede borrar"))
+                .when(ownershipChecker).checkPrincipalInvestigator(experimento, "supa-colaborador");
+
+        assertThrows(ForbiddenException.class, () ->
+                experimentService.deleteExperiment(1L, "supa-colaborador"));
+    }
+
+    @Test
+    void finishExperiment_colaboradorSinRolDePi_lanzaForbidden() {
+        Experiment experimento = new Experiment("Test", null, DesignType.LONGITUDINAL,
+                ExperimentStatus.ACTIVE, investigador);
+        experimento.setId(1L);
+
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experimento));
+        doThrow(new ForbiddenException("solo el PI puede finalizar"))
+                .when(ownershipChecker).checkPrincipalInvestigator(experimento, "supa-colaborador");
+
+        assertThrows(ForbiddenException.class, () ->
+                experimentService.finishExperiment(1L, "supa-colaborador"));
+    }
+
+    @Test
+    void updateExperiment_colaboradorIntentaActivar_lanzaForbidden() {
+        Experiment experimento = new Experiment("Test", null, DesignType.LONGITUDINAL,
+                ExperimentStatus.DRAFT, investigador);
+        experimento.setId(1L);
+
+        UpdateExperimentRequest request = new UpdateExperimentRequest(
+                null, null, null, null, null, ExperimentStatus.ACTIVE, null, null);
+
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experimento));
+        // El colaborador sí puede editar (canModify true), pero activar le está vedado.
+        when(ownershipChecker.canModify(experimento, "supa-colaborador")).thenReturn(true);
+        doThrow(new ForbiddenException("solo el PI puede activar"))
+                .when(ownershipChecker).checkPrincipalInvestigator(experimento, "supa-colaborador");
+
+        assertThrows(ForbiddenException.class, () ->
+                experimentService.updateExperiment(1L, request, "supa-colaborador"));
+    }
+
+    @Test
+    void updateExperiment_colaboradorEditaTitulo_noRequiereSerPi() {
+        Experiment experimento = new Experiment("Test", null, DesignType.LONGITUDINAL,
+                ExperimentStatus.DRAFT, investigador);
+        experimento.setId(1L);
+
+        UpdateExperimentRequest request = new UpdateExperimentRequest(
+                "Nuevo título", null, null, null, null, null, null, null);
+
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experimento));
+        when(ownershipChecker.canModify(experimento, "supa-colaborador")).thenReturn(true);
+        when(experimentRepository.save(any(Experiment.class))).thenAnswer(i -> i.getArgument(0));
+
+        ExperimentDTO result = experimentService.updateExperiment(1L, request, "supa-colaborador");
+
+        assertEquals("Nuevo título", result.getTitle());
+        verify(ownershipChecker, never()).checkPrincipalInvestigator(any(), any());
     }
 }

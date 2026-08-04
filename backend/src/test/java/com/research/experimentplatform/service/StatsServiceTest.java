@@ -121,7 +121,7 @@ class StatsServiceTest {
     @Test
     void getExperimentOverviewStats_sinPermiso_lanzaForbidden() {
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "otro-usuario")).thenReturn(false);
+        when(ownershipChecker.canView(experiment, "otro-usuario")).thenReturn(false);
 
         assertThrows(ForbiddenException.class, () ->
                 statsService.getExperimentOverviewStats(1L, "otro-usuario"));
@@ -143,7 +143,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(e1, e2, e3));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
@@ -181,7 +181,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(eControl, eTratamiento));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
@@ -211,7 +211,7 @@ class StatsServiceTest {
         r3.setTextValue("Rojo");
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(e1, e2, e3));
         when(responseRepository.findByExperimentId(1L)).thenReturn(List.of(r1, r2, r3));
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
@@ -241,7 +241,7 @@ class StatsServiceTest {
         incorrecta.setTextValue("Azul");
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(e1, e2));
         when(responseRepository.findByExperimentId(1L)).thenReturn(List.of(correcta, incorrecta));
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
@@ -274,7 +274,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(e1, e2, e3, e4, e5));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
@@ -312,7 +312,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(e1, e2, e3, e4, e5, e6));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
@@ -332,7 +332,7 @@ class StatsServiceTest {
         List<Response> responses = List.of(numericResponse(e1, numero, 5));
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(e1));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
@@ -373,7 +373,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L))
                 .thenReturn(List.of(eA1, eA2, eA3, eA4, eB1, eB2, eB3, eB4));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
@@ -420,7 +420,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L))
                 .thenReturn(List.of(eA1, eA2, eA3, eA4, eB1, eB2, eB3, eB4));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
@@ -470,7 +470,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(e1, e2, e3, e4, e5, e6));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
@@ -514,7 +514,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(e1, e2, e3, e4));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase, postest));
@@ -564,7 +564,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(e1, e2, e3, e4));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase, postest));
@@ -588,7 +588,7 @@ class StatsServiceTest {
         experiment.setDesignType(DesignType.CROSS_SECTIONAL);
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
 
         ExperimentComparisonsDTO result = statsService.getExperimentComparisons(1L, "supabase-owner");
 
@@ -606,7 +606,7 @@ class StatsServiceTest {
         fase3.setId(103L);
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of());
         when(responseRepository.findByExperimentId(1L)).thenReturn(List.of());
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase, fase2, fase3));
@@ -622,7 +622,7 @@ class StatsServiceTest {
     @Test
     void getExperimentReliability_sinEscalasDefinidas_noAplica() {
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(measurementScaleRepository.findByExperimentId(1L)).thenReturn(List.of());
 
         ExperimentReliabilityDTO result = statsService.getExperimentReliability(1L, "supabase-owner");
@@ -634,7 +634,7 @@ class StatsServiceTest {
     @Test
     void getExperimentReliability_sinPermiso_lanzaForbidden() {
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "otro-usuario")).thenReturn(false);
+        when(ownershipChecker.canView(experiment, "otro-usuario")).thenReturn(false);
 
         assertThrows(ForbiddenException.class, () ->
                 statsService.getExperimentReliability(1L, "otro-usuario"));
@@ -678,7 +678,7 @@ class StatsServiceTest {
                 numericResponse(e3, item3, 1), numericResponse(e4, item3, 4)));
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(measurementScaleRepository.findByExperimentId(1L)).thenReturn(List.of(scale));
 
         ExperimentReliabilityDTO result = statsService.getExperimentReliability(1L, "supabase-owner");
@@ -724,7 +724,7 @@ class StatsServiceTest {
                 numericResponse(e1, item2, 3), numericResponse(e3, item2, 5)));
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(measurementScaleRepository.findByExperimentId(1L)).thenReturn(List.of(scale));
 
         ExperimentReliabilityDTO result = statsService.getExperimentReliability(1L, "supabase-owner");
@@ -738,7 +738,7 @@ class StatsServiceTest {
     @Test
     void getExperimentRelationships_sinPermiso_lanzaForbidden() {
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "otro-usuario")).thenReturn(false);
+        when(ownershipChecker.canView(experiment, "otro-usuario")).thenReturn(false);
 
         assertThrows(ForbiddenException.class, () ->
                 statsService.getExperimentRelationships(1L, "otro-usuario"));
@@ -752,7 +752,7 @@ class StatsServiceTest {
         numero.setId(301L);
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(responseRepository.findByExperimentId(1L)).thenReturn(List.of());
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
         when(questionRepository.findByPhaseIdOrderByQuestionOrderAsc(100L)).thenReturn(List.of(texto, numero));
@@ -784,7 +784,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
         when(questionRepository.findByPhaseIdOrderByQuestionOrderAsc(100L)).thenReturn(List.of(edad, ingresos));
@@ -820,7 +820,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
         when(questionRepository.findByPhaseIdOrderByQuestionOrderAsc(100L)).thenReturn(List.of(a, b));
@@ -836,7 +836,7 @@ class StatsServiceTest {
     @Test
     void getExperimentQualitative_sinPermiso_lanzaForbidden() {
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "otro-usuario")).thenReturn(false);
+        when(ownershipChecker.canView(experiment, "otro-usuario")).thenReturn(false);
 
         assertThrows(ForbiddenException.class, () ->
                 statsService.getExperimentQualitative(1L, "otro-usuario"));
@@ -848,7 +848,7 @@ class StatsServiceTest {
         numero.setId(400L);
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(responseRepository.findByExperimentId(1L)).thenReturn(List.of());
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
         when(questionRepository.findByPhaseIdOrderByQuestionOrderAsc(100L)).thenReturn(List.of(numero));
@@ -876,7 +876,7 @@ class StatsServiceTest {
         r3.setTextValue("Bueno pero podría mejorar");
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(responseRepository.findByExperimentId(1L)).thenReturn(List.of(r1, r2, r3));
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));
         when(questionRepository.findByPhaseIdOrderByQuestionOrderAsc(100L)).thenReturn(List.of(comentario));
@@ -897,7 +897,7 @@ class StatsServiceTest {
     @Test
     void getExperimentLongitudinal_sinPermiso_lanzaForbidden() {
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "otro-usuario")).thenReturn(false);
+        when(ownershipChecker.canView(experiment, "otro-usuario")).thenReturn(false);
 
         assertThrows(ForbiddenException.class, () ->
                 statsService.getExperimentLongitudinal(1L, "otro-usuario"));
@@ -908,7 +908,7 @@ class StatsServiceTest {
         experiment.setDesignType(DesignType.CROSS_SECTIONAL);
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
 
         ExperimentLongitudinalDTO result = statsService.getExperimentLongitudinal(1L, "supabase-owner");
 
@@ -947,7 +947,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase, fase2, fase3));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(questionRepository.findByPhaseIdOrderByQuestionOrderAsc(100L)).thenReturn(List.of(q1));
@@ -976,7 +976,7 @@ class StatsServiceTest {
         fase2.setId(101L);
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase, fase2));
         when(responseRepository.findByExperimentId(1L)).thenReturn(List.of());
         when(questionRepository.findByPhaseIdOrderByQuestionOrderAsc(100L)).thenReturn(List.of());
@@ -995,7 +995,7 @@ class StatsServiceTest {
         experiment.setDesignType(DesignType.CROSS_SECTIONAL);
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
 
         ExperimentPowerDTO result = statsService.getExperimentPower(1L, "supabase-owner");
 
@@ -1034,7 +1034,7 @@ class StatsServiceTest {
         );
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L))
                 .thenReturn(List.of(eA1, eA2, eA3, eA4, eB1, eB2, eB3, eB4));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
@@ -1057,7 +1057,7 @@ class StatsServiceTest {
     @Test
     void getExperimentReport_sinPermiso_lanzaForbidden() {
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "otro-usuario")).thenReturn(false);
+        when(ownershipChecker.canView(experiment, "otro-usuario")).thenReturn(false);
 
         assertThrows(ForbiddenException.class, () ->
                 statsService.getExperimentReport(1L, "otro-usuario"));
@@ -1091,7 +1091,7 @@ class StatsServiceTest {
                 numericResponse(i1, qIntervention, 7), numericResponse(i2, qIntervention, 8));
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(c1, c2, i1, i2));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L))
@@ -1129,7 +1129,7 @@ class StatsServiceTest {
         Response tb = numericResponse(t2, question, 8); tb.setStudyEvent(eventB);
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(responseRepository.findByExperimentId(1L)).thenReturn(List.of(ca, cb, ta, tb));
 
         ExperimentMixedAnalysisDTO result = statsService.getMixedAnalysis(1L, "supabase-owner");
@@ -1155,7 +1155,7 @@ class StatsServiceTest {
                 numericResponse(e1, escala, 2), numericResponse(e2, escala, 4), numericResponse(e3, escala, 6));
 
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(ownershipChecker.canView(experiment, "supabase-owner")).thenReturn(true);
         when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(e1, e2, e3));
         when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
         when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(phase));

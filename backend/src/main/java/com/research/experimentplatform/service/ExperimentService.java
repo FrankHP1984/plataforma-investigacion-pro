@@ -3,9 +3,12 @@ package com.research.experimentplatform.service;
 import com.research.experimentplatform.dto.CreateExperimentRequest;
 import com.research.experimentplatform.dto.ExperimentDTO;
 import com.research.experimentplatform.dto.UpdateExperimentRequest;
+import com.research.experimentplatform.model.CollaboratorRole;
+import com.research.experimentplatform.model.CollaboratorStatus;
 import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.EnrollmentStatus;
 import com.research.experimentplatform.model.Experiment;
+import com.research.experimentplatform.model.ExperimentCollaborator;
 import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.model.UserRole;
@@ -13,6 +16,7 @@ import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.repository.EnrollmentRepository;
+import com.research.experimentplatform.repository.ExperimentCollaboratorRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.UserRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
@@ -33,6 +37,7 @@ public class ExperimentService {
     private final ExperimentRepository experimentRepository;
     private final UserRepository userRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final ExperimentCollaboratorRepository collaboratorRepository;
     private final OwnershipChecker ownershipChecker;
     private final ExperimentValidator experimentValidator;
     private final DesignTypeRulesRegistry designTypeRulesRegistry;
@@ -40,12 +45,14 @@ public class ExperimentService {
     public ExperimentService(ExperimentRepository experimentRepository,
                              UserRepository userRepository,
                              EnrollmentRepository enrollmentRepository,
+                             ExperimentCollaboratorRepository collaboratorRepository,
                              OwnershipChecker ownershipChecker,
                              ExperimentValidator experimentValidator,
                              DesignTypeRulesRegistry designTypeRulesRegistry) {
         this.experimentRepository = experimentRepository;
         this.userRepository = userRepository;
         this.enrollmentRepository = enrollmentRepository;
+        this.collaboratorRepository = collaboratorRepository;
         this.ownershipChecker = ownershipChecker;
         this.experimentValidator = experimentValidator;
         this.designTypeRulesRegistry = designTypeRulesRegistry;
@@ -75,6 +82,12 @@ public class ExperimentService {
         experiment.setDebriefingText(request.debriefingText());
 
         Experiment created = experimentRepository.save(experiment);
+
+        // El equipo del experimento nace con su creador como investigador principal activo: a
+        // partir de la Fase B, "ser el owner" se expresa como "ser el colaborador con rol PI".
+        collaboratorRepository.save(new ExperimentCollaborator(
+                created, owner, CollaboratorRole.PRINCIPAL_INVESTIGATOR, CollaboratorStatus.ACTIVE));
+
         return convertToDTO(created);
     }
 
@@ -89,10 +102,12 @@ public class ExperimentService {
                 .map(this::convertToDTO);
     }
 
+    // Desde la Fase C incluye tambien los experimentos en cuyo equipo participa el investigador
+    // como colaborador o visor activo, no solo los que ha creado el mismo.
     public Page<ExperimentDTO> getExperimentsByOwner(String supabaseId, Pageable pageable) {
-        User owner = userRepository.findBySupabaseId(supabaseId)
+        userRepository.findBySupabaseId(supabaseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Owner not found"));
-        return experimentRepository.findByOwnerId(owner.getId(), pageable)
+        return experimentRepository.findAccessibleBy(supabaseId, pageable)
                 .map(this::convertToDTO);
     }
 
@@ -105,6 +120,12 @@ public class ExperimentService {
             throw new ForbiddenException("You do not have permission to modify this experiment");
         }
 
+        // Activar o finalizar son transiciones sin vuelta atras: por diseno, un colaborador no
+        // puede provocar un dano irreversible aunque tenga permiso para editar el resto.
+        if (isIrreversibleTransition(request.status())) {
+            ownershipChecker.checkPrincipalInvestigator(experiment, supabaseId);
+        }
+
         validateDateChangesAllowedForStatus(experiment, request);
         validateNewDates(experiment, request);
         applyFieldUpdates(experiment, request);
@@ -112,6 +133,11 @@ public class ExperimentService {
 
         Experiment result = experimentRepository.save(experiment);
         return convertToDTO(result);
+    }
+
+    // Las dos transiciones que el plan reserva al investigador principal por ser irreversibles.
+    private boolean isIrreversibleTransition(ExperimentStatus newStatus) {
+        return newStatus == ExperimentStatus.ACTIVE || newStatus == ExperimentStatus.FINISHED;
     }
 
     // Algunas fechas se congelan según el estado: un experimento FINISHED no admite cambios de
@@ -198,9 +224,8 @@ public class ExperimentService {
         Experiment experiment = experimentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
 
-        if (!ownershipChecker.canModify(experiment, supabaseId)) {
-            throw new ForbiddenException("You do not have permission to modify this experiment");
-        }
+        // Finalizar es irreversible: responsabilidad ultima del investigador principal.
+        ownershipChecker.checkPrincipalInvestigator(experiment, supabaseId);
 
         if (experiment.getStatus() != ExperimentStatus.ACTIVE) {
             throw new BadRequestException("Only active experiments can be finished");
@@ -214,9 +239,9 @@ public class ExperimentService {
     public void deleteExperiment(Long id, String supabaseId) {
         Experiment experiment = experimentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
-        if (!ownershipChecker.canModify(experiment, supabaseId)) {
-            throw new ForbiddenException("You do not have permission to modify this experiment");
-        }
+        // Borrar arrastra en cascada fases, respuestas y participantes: solo el PI puede hacerlo.
+        ownershipChecker.checkPrincipalInvestigator(experiment, supabaseId);
+
         if (experiment.getStatus() == ExperimentStatus.ACTIVE) {
             throw new BadRequestException("Cannot delete an active experiment. Finish it first.");
         }

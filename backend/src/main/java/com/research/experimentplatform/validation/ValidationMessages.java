@@ -203,4 +203,29 @@ public final class ValidationMessages {
     public static final String ORGANIZACION_NO_ENCONTRADA = "Organization not found";
     public static final String ORGANIZACION_PADRE_NO_ENCONTRADA = "La organización padre indicada no existe";
     public static final String ORGANIZACION_ROR_ID_DUPLICADO = "Ya existe una organización con ese ror_id";
+
+    // --- Equipo de investigacion (Fase C) ---
+    public static final String COLABORADOR_NO_ENCONTRADO = "Collaborator not found";
+    public static final String COLABORADOR_EMAIL_OBLIGATORIO = "El correo del investigador es obligatorio";
+    public static final String COLABORADOR_ROL_OBLIGATORIO = "El rol del colaborador es obligatorio";
+    public static final String COLABORADOR_NO_PERTENECE_AL_EXPERIMENTO =
+            "Ese colaborador no pertenece a este experimento";
+    public static final String COLABORADOR_YA_INVITADO =
+            "Ese investigador ya forma parte del equipo o tiene una invitación pendiente";
+    public static final String COLABORADOR_NO_PUEDES_INVITARTE =
+            "No puedes invitarte a ti mismo: ya formas parte del equipo";
+    public static final String COLABORADOR_ROL_PI_NO_INVITABLE =
+            "El rol de investigador principal no se concede por invitación: se transfiere";
+    public static final String COLABORADOR_PI_NO_PUEDE_ABANDONAR =
+            "El investigador principal debe transferir su rol antes de abandonar el experimento";
+    public static final String COLABORADOR_PI_NO_SE_EXPULSA =
+            "No se puede expulsar al investigador principal; transfiere antes su rol";
+    public static final String COLABORADOR_PI_NO_CAMBIA_DE_ROL =
+            "El rol del investigador principal solo cambia transfiriéndolo";
+    public static final String COLABORADOR_DEBE_ESTAR_ACTIVO =
+            "Esa persona todavía no ha aceptado la invitación";
+    public static final String COLABORADOR_TRANSFERENCIA_A_SI_MISMO =
+            "Ya eres el investigador principal de este experimento";
+    public static final String INVITACION_NO_PENDIENTE = "Esa invitación ya no está pendiente";
+    public static final String INVITACION_NO_ES_TUYA = "Esa invitación no está dirigida a ti";
 }

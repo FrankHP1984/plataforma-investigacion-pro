@@ -123,7 +123,7 @@ public class StatsService {
     public ExperimentStatsDTO getExperimentStats(Long experimentId, String supabaseId) {
         Experiment experiment = experimentRepository.findById(experimentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
-        if (!ownershipChecker.canModify(experiment, supabaseId)) {
+        if (!ownershipChecker.canView(experiment, supabaseId)) {
             throw new ForbiddenException("You do not have permission to view stats for this experiment");
         }
 
@@ -210,7 +210,7 @@ public class StatsService {
     public ExperimentOverviewStatsDTO getExperimentOverviewStats(Long experimentId, String supabaseId) {
         Experiment experiment = experimentRepository.findById(experimentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
-        if (!ownershipChecker.canModify(experiment, supabaseId)) {
+        if (!ownershipChecker.canView(experiment, supabaseId)) {
             throw new ForbiddenException("You do not have permission to view stats for this experiment");
         }
 
@@ -468,7 +468,7 @@ public class StatsService {
     public ExperimentComparisonsDTO getExperimentComparisons(Long experimentId, String supabaseId) {
         Experiment experiment = experimentRepository.findById(experimentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
-        if (!ownershipChecker.canModify(experiment, supabaseId)) {
+        if (!ownershipChecker.canView(experiment, supabaseId)) {
             throw new ForbiddenException("You do not have permission to view stats for this experiment");
         }
 
@@ -594,7 +594,7 @@ public class StatsService {
     public ExperimentMixedAnalysisDTO getMixedAnalysis(Long experimentId, String supabaseId) {
         Experiment experiment = experimentRepository.findById(experimentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
-        if (!ownershipChecker.canModify(experiment, supabaseId)) {
+        if (!ownershipChecker.canView(experiment, supabaseId)) {
             throw new ForbiddenException("You do not have permission to view stats for this experiment");
         }
         if (experiment.getDesignType() != DesignType.MIXED_SUBJECTS) {
@@ -931,7 +931,7 @@ public class StatsService {
     public ExperimentReliabilityDTO getExperimentReliability(Long experimentId, String supabaseId) {
         Experiment experiment = experimentRepository.findById(experimentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
-        if (!ownershipChecker.canModify(experiment, supabaseId)) {
+        if (!ownershipChecker.canView(experiment, supabaseId)) {
             throw new ForbiddenException("You do not have permission to view stats for this experiment");
         }
 
@@ -1118,7 +1118,7 @@ public class StatsService {
     public ExperimentRelationshipsDTO getExperimentRelationships(Long experimentId, String supabaseId) {
         Experiment experiment = experimentRepository.findById(experimentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
-        if (!ownershipChecker.canModify(experiment, supabaseId)) {
+        if (!ownershipChecker.canView(experiment, supabaseId)) {
             throw new ForbiddenException("You do not have permission to view stats for this experiment");
         }
 
@@ -1227,7 +1227,7 @@ public class StatsService {
     public ExperimentQualitativeDTO getExperimentQualitative(Long experimentId, String supabaseId) {
         Experiment experiment = experimentRepository.findById(experimentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
-        if (!ownershipChecker.canModify(experiment, supabaseId)) {
+        if (!ownershipChecker.canView(experiment, supabaseId)) {
             throw new ForbiddenException("You do not have permission to view stats for this experiment");
         }
 
@@ -1308,7 +1308,7 @@ public class StatsService {
     public ExperimentLongitudinalDTO getExperimentLongitudinal(Long experimentId, String supabaseId) {
         Experiment experiment = experimentRepository.findById(experimentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
-        if (!ownershipChecker.canModify(experiment, supabaseId)) {
+        if (!ownershipChecker.canView(experiment, supabaseId)) {
             throw new ForbiddenException("You do not have permission to view stats for this experiment");
         }
 
@@ -1450,7 +1450,7 @@ public class StatsService {
     public ExperimentReportDTO getExperimentReport(Long experimentId, String supabaseId) {
         Experiment experiment = experimentRepository.findById(experimentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
-        if (!ownershipChecker.canModify(experiment, supabaseId)) {
+        if (!ownershipChecker.canView(experiment, supabaseId)) {
             throw new ForbiddenException("You do not have permission to view stats for this experiment");
         }
 
