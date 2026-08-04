@@ -1,4 +1,4 @@
-// Consolida los 5 banners explicativos (uno por DesignType) que antes vivían repetidos casi
+// Consolida los banners explicativos de DesignType que antes vivían repetidos casi
 // idénticos dentro de ExperimentDetail/index.jsx — solo cambiaban colores y texto.
 const BANNER_CONTENT = {
   PRETEST_POSTTEST: {
@@ -75,6 +75,18 @@ const BANNER_CONTENT = {
       <>La plataforma genera eventos fase × condición y conserva la secuencia exacta asignada a cada inscripción.</>,
     ],
     tip: 'Williams equilibra posición y arrastre de primer orden; usa orden fijo sólo cuando el protocolo lo justifique.',
+  },
+  FACTORIAL_2X2: {
+    accent: '#F59E0B', titleColor: '#F59E0B', tipColor: '#F59E0B99',
+    title: 'Diseño factorial 2×2 entre sujetos',
+    intro: <>Dos factores manipulados de <strong>dos niveles cada uno</strong> forman cuatro celdas. Cada participante pertenece a una sola celda.</>,
+    items: [
+      <>Define los dos factores y sus niveles en la pestaña <strong>Factorial 2×2</strong>; las cuatro celdas se generan automáticamente.</>,
+      <>Usa una fase común si todas las celdas responden el mismo instrumento, o fases específicas si su recorrido difiere.</>,
+      <>La asignación automática mantiene las cuatro celdas equilibradas y usa una semilla reproducible para desempatar.</>,
+      <>El análisis separa los efectos principales A y B de la interacción A×B.</>,
+    ],
+    tip: 'Interpreta primero la interacción: un efecto principal puede ocultar que el efecto de un factor cambia según el nivel del otro.',
   },
 }
 

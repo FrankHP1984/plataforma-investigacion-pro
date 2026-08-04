@@ -10,7 +10,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "design_factors", uniqueConstraints =
-        @UniqueConstraint(name = "uq_design_factor_scope", columnNames = {"experiment_id", "scope"}))
+        @UniqueConstraint(name = "uq_design_factor_order", columnNames = {"experiment_id", "factor_order"}))
 @Getter
 @Setter
 @NoArgsConstructor

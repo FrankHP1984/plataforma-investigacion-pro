@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * Expone la capa metodologica transversal del MCP. La guia de protocolo complementa a
  * {@link DesignGuideResource}: una decide como construir un estudio riguroso y la otra traduce
- * esa decision a uno de los seis tipos de diseno implementados por Epistelaris.
+ * esa decision a uno de los siete tipos de diseno implementados por Epistelaris.
  */
 @Component
 public class ResearchProtocolGuideResource {

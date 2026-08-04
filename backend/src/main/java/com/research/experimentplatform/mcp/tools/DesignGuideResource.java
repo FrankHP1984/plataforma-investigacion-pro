@@ -25,13 +25,13 @@ public class DesignGuideResource {
             uri = "docs://guia-disenos-experimentales",
             name = "guia_disenos_experimentales",
             description = "Guia metodologica para elegir y configurar la estrategia operativa de diseno "
-                    + "correcta (entre-sujetos, intra-sujetos, pretest-postest, longitudinal o "
-                    + "transversal) antes de usar crear_experimento, agregar_grupo, agregar_fase o "
+                    + "correcta (entre-sujetos, intra-sujetos, mixto, factorial 2x2, pretest-postest, "
+                    + "longitudinal o transversal) antes de usar crear_experimento, agregar_grupo, agregar_fase o "
                     + "activar_experimento. Incluye un arbol de decision segun la pregunta de "
                     + "investigacion del usuario, los requisitos minimos de configuracion de cada "
                     + "diseno (numero de grupos/fases), y las trampas metodologicas mas comunes de cada "
                     + "uno. Explica que BETWEEN_SUBJECTS admite pretest, postest y seguimientos mediante "
-                    + "fases, y que los seis valores no agotan todas las dimensiones metodologicas. "
+                    + "fases, y que los siete valores no agotan todas las dimensiones metodologicas. "
                     + "Documenta measurementRole, measurementKey, dependencias ejecutables y ordenes "
                     + "paralelos por brazo para estudios con mediciones repetidas. "
                     + "Consultala junto con guia_protocolo_investigacion antes de crear o activar "

@@ -495,6 +495,8 @@ public class StatsService {
             case BETWEEN_SUBJECTS -> compareBetweenSubjects(phases, groupNameByEnrollmentId, responsesByQuestionId);
             case MIXED_SUBJECTS -> ExperimentComparisonsDTO.notApplicable(
                     "Use /stats/mixed para analizar conjuntamente grupo, condicion y momento.");
+            case FACTORIAL_2X2 -> ExperimentComparisonsDTO.notApplicable(
+                    "Use /api/factorial-designs/experiments/{id}/analysis para efectos e interaccion.");
             case WITHIN_SUBJECTS -> comparePaired(phases, responsesByQuestionId,
                     "Esta comparación por ahora solo soporta experimentos WITHIN_SUBJECTS de exactamente 2 "
                             + "condiciones; con 3 o más se necesita un ANOVA de medidas repetidas, todavía no implementado.");

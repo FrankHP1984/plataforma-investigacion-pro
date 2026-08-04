@@ -7,6 +7,7 @@ import * as enrollmentsApi from '../../api/enrollments'
 import * as questionsApi   from '../../api/questions'
 import * as responsesApi   from '../../api/responses'
 import * as statsApi       from '../../api/stats'
+import * as factorialApi   from '../../api/factorialDesigns'
 import styles from './ResponsesAnalytics.module.css'
 
 const COLORS = ['#6C4DE6', '#00D4AA', '#60A5FA', '#F472B6']
@@ -196,6 +197,32 @@ function MixedAnalysisCard({ analysis }) {
         ))}
         {analysis.interactions.length === 0 && <div className={styles.chartSub}>Aún no hay una matriz 2 × 2 completa para calcular el contraste de interacción.</div>}
       </div>
+    </div>
+  )
+}
+
+function FactorialAnalysisCard({ analysis }) {
+  if (!analysis?.applicable) return null
+  return (
+    <div className={`${styles.chartCard} ${styles.full}`}>
+      <div className={styles.chartHeader}>
+        <div>
+          <div className={styles.chartTitle}>Efectos del factorial 2×2</div>
+          <div className={styles.chartSub}>Efectos principales e interacción calculados sobre las medias de las cuatro celdas.</div>
+        </div>
+      </div>
+      <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
+        {analysis.effects.map((item, index) => (
+          <div key={index} style={{ padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
+            <div style={{ fontWeight: 600 }}>{item.questionText} · {item.measurementKey}</div>
+            <div style={{ color: 'var(--muted)', marginTop: 4, fontSize: 13 }}>
+              {item.factorAName}: {item.factorAMainEffect} · {item.factorBName}: {item.factorBMainEffect} · interacción: {item.interactionEffect}
+            </div>
+          </div>
+        ))}
+        {analysis.effects.length === 0 && <div className={styles.chartSub}>Aún no hay respuestas en las cuatro celdas para el mismo resultado.</div>}
+      </div>
+      <div className={styles.chartSub} style={{ marginTop: 12 }}>{analysis.note}</div>
     </div>
   )
 }
@@ -530,6 +557,8 @@ export default function ResponsesAnalytics() {
   const [overview,    setOverview]    = useState(null)
   const [comparisons, setComparisons] = useState(null)
   const [mixedAnalysis, setMixedAnalysis] = useState(null)
+  const [factorialAnalysis, setFactorialAnalysis] = useState(null)
+  const [factorialDesign, setFactorialDesign] = useState(null)
   const [reliability, setReliability] = useState(null)
   const [relationships, setRelationships] = useState(null)
   const [qualitative, setQualitative] = useState(null)
@@ -550,6 +579,8 @@ export default function ResponsesAnalytics() {
         const overviewData = await statsApi.getExperimentOverviewStats(id)
         const comparisonsData = await statsApi.getExperimentComparisons(id)
         const mixedData = exp.designType === 'MIXED_SUBJECTS' ? await statsApi.getMixedAnalysis(id) : null
+        const factorialData = exp.designType === 'FACTORIAL_2X2' ? await factorialApi.getFactorialAnalysis(id) : null
+        const factorialConfig = exp.designType === 'FACTORIAL_2X2' ? await factorialApi.getFactorialDesign(id) : null
         const reliabilityData = await statsApi.getExperimentReliability(id)
         const relationshipsData = await statsApi.getExperimentRelationships(id)
         const qualitativeData = await statsApi.getExperimentQualitative(id)
@@ -562,6 +593,8 @@ export default function ResponsesAnalytics() {
         setOverview(overviewData)
         setComparisons(comparisonsData)
         setMixedAnalysis(mixedData)
+        setFactorialAnalysis(factorialData)
+        setFactorialDesign(factorialConfig)
         setReliability(reliabilityData)
         setRelationships(relationshipsData)
         setQualitative(qualitativeData)
@@ -645,9 +678,11 @@ export default function ResponsesAnalytics() {
 
   function exportarCSV() {
     const mixed = experiment?.designType === 'MIXED_SUBJECTS'
+    const factorial = experiment?.designType === 'FACTORIAL_2X2'
     const filas = [[
       'Participante', 'Grupo', 'Pregunta', 'Fase',
       ...(mixed ? ['Evento', 'Condicion', 'Codigo condicion'] : []),
+      ...(factorial ? ['Factor A', 'Nivel A', 'Codigo A', 'Factor B', 'Nivel B', 'Codigo B'] : []),
       'Tipo', 'Respuesta',
     ]]
 
@@ -667,6 +702,7 @@ export default function ResponsesAnalytics() {
     } else {
 
       const respuestasIndex = {}
+      const factorialCellByGroup = Object.fromEntries((factorialDesign?.cells || []).map(cell => [cell.groupId, cell]))
       for (const r of responses) {
         respuestasIndex[`${r.enrollment_id}_${r.question_id}`] = r
       }
@@ -677,7 +713,15 @@ export default function ResponsesAnalytics() {
         for (const q of Object.values(questionMap)) {
           const r = respuestasIndex[`${e.id}_${q.id}`]
           if (r) {
-            filas.push([nombre, grupo.name || '', q.text, q.phase_name || '', q.type || '', r.value])
+            const cell = factorialCellByGroup[e.group_id]
+            filas.push([
+              nombre, grupo.name || '', q.text, q.phase_name || '',
+              ...(factorial ? [
+                factorialDesign?.factorA?.name || '', cell?.factorALevelName || '', cell?.factorALevelCode || '',
+                factorialDesign?.factorB?.name || '', cell?.factorBLevelName || '', cell?.factorBLevelCode || '',
+              ] : []),
+              q.type || '', r.value,
+            ])
           }
         }
       }
@@ -846,6 +890,7 @@ export default function ResponsesAnalytics() {
 
             <ComparisonsCard comparisons={comparisons} />
             <MixedAnalysisCard analysis={mixedAnalysis} />
+            <FactorialAnalysisCard analysis={factorialAnalysis} />
             <LongitudinalCard longitudinal={longitudinal} />
             <PowerCard power={power} />
             <RelationshipsCard relationships={relationships} />

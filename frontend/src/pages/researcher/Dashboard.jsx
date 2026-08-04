@@ -161,6 +161,7 @@ function NewExperimentModal({ open, onClose, onCreate }) {
               <option value="BETWEEN_SUBJECTS">Entre grupos</option>
               <option value="WITHIN_SUBJECTS">Intra sujeto</option>
               <option value="MIXED_SUBJECTS">Mixto (entre + intra sujeto)</option>
+              <option value="FACTORIAL_2X2">Factorial 2×2 entre sujetos</option>
               <option value="LONGITUDINAL">Longitudinal</option>
               <option value="CROSS_SECTIONAL">Transversal</option>
             </select>

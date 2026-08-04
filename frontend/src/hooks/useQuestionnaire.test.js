@@ -201,4 +201,26 @@ describe('useQuestionnaire', () => {
     }))
     expect(result.current.completed).toBe(false)
   })
+
+  it('en un factorial solo carga las fases de la celda asignada y las comunes', async () => {
+    enrollmentsApi.getEnrollment.mockResolvedValue({
+      status: 'ACTIVE', experimentId: 1, groupId: 4, consentSignedAt: '2020-01-01',
+    })
+    experimentsApi.getExperiment.mockResolvedValue({
+      designType: 'FACTORIAL_2X2', status: 'ACTIVE', consentText: null,
+    })
+    phasesApi.getPhases.mockResolvedValue([
+      { id: 1, name: 'Comun', phaseOrder: 1, groupId: null, startDate: null },
+      { id: 2, name: 'Celda propia', phaseOrder: 2, groupId: 4, startDate: null },
+      { id: 3, name: 'Otra celda', phaseOrder: 2, groupId: 5, startDate: null },
+    ])
+    responsesApi.getPhaseQuestions.mockImplementation(phaseId => Promise.resolve([{ id: phaseId * 10, type: 'TEXT' }]))
+    responsesApi.getEnrollmentResponses.mockResolvedValue([])
+
+    const { result } = renderHook(() => useQuestionnaire(1))
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    expect(result.current.questions.map(q => q.id)).toEqual([10, 20])
+    expect(responsesApi.getPhaseQuestions).not.toHaveBeenCalledWith(3)
+  })
 })

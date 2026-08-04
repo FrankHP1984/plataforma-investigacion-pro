@@ -7,8 +7,8 @@ convertir una idea de investigación con participantes humanos en un plan explí
 reproducible **antes** de crear el experimento en la plataforma.
 
 Se aplica principalmente a estudios cuantitativos experimentales y observacionales compatibles con
-los cinco diseños de Epistelaris: entre-sujetos, intra-sujetos, pretest-postest, longitudinal y
-transversal. No sustituye:
+los siete diseños de Epistelaris: entre-sujetos, intra-sujetos, mixto, factorial 2×2,
+pretest-postest, longitudinal y transversal. No sustituye:
 
 - la revisión de un comité de ética;
 - el asesoramiento estadístico, jurídico o clínico especializado;

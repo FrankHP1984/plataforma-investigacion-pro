@@ -148,7 +148,7 @@ export function useQuestionnaire(enrollmentId) {
       // Para BETWEEN_SUBJECTS filtramos por grupo del participante:
       // solo vemos fases sin grupo asignado (comunes) o las del propio grupo
       const participantPhases = fasesOrdenadas.filter(phase => {
-        if (experimentData.designType !== 'BETWEEN_SUBJECTS') return true
+        if (experimentData.designType !== 'BETWEEN_SUBJECTS' && experimentData.designType !== 'FACTORIAL_2X2') return true
         if (phase.groupId === null || phase.groupId === undefined) return true
         return phase.groupId === enrollmentData.groupId
       })

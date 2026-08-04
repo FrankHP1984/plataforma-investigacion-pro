@@ -51,7 +51,7 @@ export default function PhasesTab({ detail }) {
                         {pretestLabel}
                       </span>
                     )}
-                    {(exp.designType === 'BETWEEN_SUBJECTS' || exp.designType === 'MIXED_SUBJECTS') && (() => {
+                    {(exp.designType === 'BETWEEN_SUBJECTS' || exp.designType === 'MIXED_SUBJECTS' || exp.designType === 'FACTORIAL_2X2') && (() => {
                       const phaseGroup = groups.find(g => g.id === phase.groupId)
                       if (phaseGroup) {
                         return (

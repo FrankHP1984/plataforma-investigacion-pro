@@ -67,7 +67,9 @@ public class ExperimentDesignPrompt {
                    participante se asigna a un brazo, usa BETWEEN_SUBJECTS aunque haya basal, postest
                    y seguimientos, que se representan con fases. Si además cada participante recorre
                    todas las condiciones repetidas dentro de su brazo, usa MIXED_SUBJECTS y separa
-                   brazo, condición y momento mediante su configuración factorial. Reserva PRETEST_POSTTEST y
+                   brazo, condición y momento mediante su configuración factorial. Si manipulas dos
+                   factores entre sujetos de dos niveles y necesitas sus efectos
+                   principales y su interacción, usa FACTORIAL_2X2. Reserva PRETEST_POSTTEST y
                    LONGITUDINAL como plantillas de medición repetida cuando no haya brazos asignados
                    por la plataforma. Distingue condiciones asignadas de exposiciones observadas y
                    medición repetida de una simple sesión. Explica la amenaza principal y confirma la
@@ -124,9 +126,11 @@ public class ExperimentDesignPrompt {
                     justificando cada bloqueo. Con ROJO, no escribas datos. Con ÁMBAR, solo prepara un
                     borrador si el investigador reconoce explícitamente los pendientes; nunca lo
                     actives. Con VERDE, presenta el resumen completo y pide confirmación explícita.
-                    Tras confirmación, crea en este orden: crear_experimento, agregar_grupo solo para
-                    BETWEEN_SUBJECTS y MIXED_SUBJECTS, agregar_fase y crear_pregunta. Para
-                    MIXED_SUBJECTS llama después a configurar_diseno_mixto. Verifica los resultados
+                    Tras confirmación, crea primero con crear_experimento. Para FACTORIAL_2X2 llama
+                    entonces a configurar_factorial_2x2 y no agregues grupos manuales. Para
+                    BETWEEN_SUBJECTS y MIXED_SUBJECTS usa agregar_grupo. Después agrega fases y
+                    preguntas; en MIXED_SUBJECTS llama finalmente a configurar_diseno_mixto. Verifica
+                    los resultados
                     de cada llamada antes de continuar.
 
                 No actives ni finalices dentro de este flujo. Activar requiere una auditoría final,

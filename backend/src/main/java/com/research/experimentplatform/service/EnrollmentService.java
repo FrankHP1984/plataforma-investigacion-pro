@@ -121,9 +121,13 @@ public class EnrollmentService {
         if (requestedGroupId == null) {
             return;
         }
+        if (enrollment.getExperiment().getDesignType() == DesignType.FACTORIAL_2X2) {
+            throw new BadRequestException("Factorial cells are assigned automatically");
+        }
         if (enrollment.getExperiment().getDesignType() != DesignType.BETWEEN_SUBJECTS
-                && enrollment.getExperiment().getDesignType() != DesignType.MIXED_SUBJECTS) {
-            throw new BadRequestException("Groups can only be assigned in BETWEEN_SUBJECTS or MIXED_SUBJECTS experiments");
+                && enrollment.getExperiment().getDesignType() != DesignType.MIXED_SUBJECTS
+                && enrollment.getExperiment().getDesignType() != DesignType.FACTORIAL_2X2) {
+            throw new BadRequestException("Groups can only be assigned in between-subject designs");
         }
 
         Group group = groupRepository.findById(requestedGroupId)
@@ -200,8 +204,9 @@ public class EnrollmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found"));
 
         if (enrollment.getExperiment().getDesignType() != DesignType.BETWEEN_SUBJECTS
-                && enrollment.getExperiment().getDesignType() != DesignType.MIXED_SUBJECTS) {
-            throw new BadRequestException("Groups can only be assigned in BETWEEN_SUBJECTS or MIXED_SUBJECTS experiments");
+                && enrollment.getExperiment().getDesignType() != DesignType.MIXED_SUBJECTS
+                && enrollment.getExperiment().getDesignType() != DesignType.FACTORIAL_2X2) {
+            throw new BadRequestException("Groups can only be assigned in between-subject designs");
         }
 
         Group requestedGroup = null;
@@ -216,6 +221,9 @@ public class EnrollmentService {
         Long currentGroupId = enrollment.getGroup() != null ? enrollment.getGroup().getId() : null;
         if (java.util.Objects.equals(currentGroupId, groupId)) {
             return toDTO(enrollment);
+        }
+        if (enrollment.getExperiment().getDesignType() == DesignType.FACTORIAL_2X2) {
+            throw new ConflictException("Factorial cell assignments are immutable");
         }
         if (enrollment.getStatus() == EnrollmentStatus.COMPLETED
                 || enrollment.getStatus() == EnrollmentStatus.WITHDRAWN) {

@@ -64,7 +64,7 @@ public class ExperimentManagementTools {
             @McpToolParam(required = true, description = "Titulo del experimento (maximo 255 caracteres).")
             String title,
             @McpToolParam(required = true, description = "Estrategia operativa principal. Debe ser exactamente "
-                    + "uno de: PRETEST_POSTTEST, BETWEEN_SUBJECTS, WITHIN_SUBJECTS, MIXED_SUBJECTS, LONGITUDINAL, "
+                    + "uno de: PRETEST_POSTTEST, BETWEEN_SUBJECTS, WITHIN_SUBJECTS, MIXED_SUBJECTS, FACTORIAL_2X2, LONGITUDINAL, "
                     + "CROSS_SECTIONAL. Si hay brazos asignados, usa BETWEEN_SUBJECTS aunque el protocolo "
                     + "tambien tenga pretest, postest o seguimientos mediante fases. Consulta el recurso "
                     + "guia_disenos_experimentales si no estas seguro de cual corresponde.")
@@ -120,7 +120,7 @@ public class ExperimentManagementTools {
                     + "Omitir si no se quiere cambiar.")
             String description,
             @McpToolParam(required = false, description = "Nueva estrategia operativa de diseno (PRETEST_POSTTEST, "
-                    + "BETWEEN_SUBJECTS, WITHIN_SUBJECTS, MIXED_SUBJECTS, LONGITUDINAL o CROSS_SECTIONAL). Solo se puede "
+                    + "BETWEEN_SUBJECTS, WITHIN_SUBJECTS, MIXED_SUBJECTS, FACTORIAL_2X2, LONGITUDINAL o CROSS_SECTIONAL). Solo se puede "
                     + "cambiar mientras el experimento sigue en DRAFT. Omitir si no se quiere cambiar.")
             String designType,
             @McpToolParam(required = false, description = "Nueva fecha/hora de inicio en ISO-8601. No se "
@@ -261,6 +261,50 @@ public class ExperimentManagementTools {
         } catch (PlatformApiException e) {
             return errorNode(e);
         }
+    }
+
+    @McpTool(
+            name = "configurar_factorial_2x2",
+            description = "Configura una sola vez un experimento FACTORIAL_2X2 en DRAFT. Define dos factores "
+                    + "entre sujetos con exactamente dos niveles cada uno y una semilla reproducible. La plataforma "
+                    + "genera automaticamente las cuatro celdas como grupos; no crees grupos manualmente antes."
+    )
+    public JsonNode configurarFactorial2x2(
+            @McpToolParam(required = true, description = "ID del experimento FACTORIAL_2X2 en DRAFT.") Long experimentId,
+            @McpToolParam(required = true, description = "Nombre del factor A.") String factorAName,
+            @McpToolParam(required = true, description = "Nombres de los dos niveles del factor A.") List<String> factorALevelNames,
+            @McpToolParam(required = true, description = "Codigos de los dos niveles del factor A.") List<String> factorALevelCodes,
+            @McpToolParam(required = true, description = "Nombre del factor B.") String factorBName,
+            @McpToolParam(required = true, description = "Nombres de los dos niveles del factor B.") List<String> factorBLevelNames,
+            @McpToolParam(required = true, description = "Codigos de los dos niveles del factor B.") List<String> factorBLevelCodes,
+            @McpToolParam(required = true, description = "Semilla numerica reproducible para desempatar la asignacion equilibrada.") Long seed
+    ) {
+        if (!validPair(factorALevelNames, factorALevelCodes) || !validPair(factorBLevelNames, factorBLevelCodes)) {
+            ObjectNode error = objectMapper.createObjectNode();
+            error.put("error", true);
+            error.put("message", "Cada factor necesita exactamente dos nombres y dos codigos");
+            return error;
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("factorAName", factorAName);
+        body.put("factorALevels", levelPair(factorALevelNames, factorALevelCodes));
+        body.put("factorBName", factorBName);
+        body.put("factorBLevels", levelPair(factorBLevelNames, factorBLevelCodes));
+        body.put("seed", seed);
+        try {
+            return platformClient.post("/api/factorial-designs/experiments/" + experimentId, body);
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    private boolean validPair(List<String> names, List<String> codes) {
+        return names != null && codes != null && names.size() == 2 && codes.size() == 2;
+    }
+
+    private List<Map<String, String>> levelPair(List<String> names, List<String> codes) {
+        return List.of(Map.of("name", names.get(0), "code", codes.get(0)),
+                Map.of("name", names.get(1), "code", codes.get(1)));
     }
 
     @McpTool(
