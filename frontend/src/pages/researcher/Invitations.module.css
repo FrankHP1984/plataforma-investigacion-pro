@@ -1,0 +1,162 @@
+.container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.mainArea {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 60px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8, 15, 30, 0.85);
+  backdrop-filter: blur(14px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+}
+
+.topbarTitle {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pageContent {
+  padding: 28px;
+  max-width: 800px;
+}
+
+.error {
+  background: rgba(224, 92, 107, 0.07);
+  border: 1px solid rgba(224, 92, 107, 0.2);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--danger);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.emptyState {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 240px;
+}
+
+.expTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.roleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(108, 77, 230, 0.12);
+  border: 1px solid rgba(108, 77, 230, 0.25);
+  color: #A78BF9;
+  white-space: nowrap;
+}
+
+.roleDesc {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btnBase {
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnGhost {
+  composes: btnBase;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btnGhost:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.btnPrimary {
+  composes: btnBase;
+  background: linear-gradient(135deg, var(--violet), var(--violet-d));
+  color: white;
+  border: none;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(108, 77, 230, 0.3);
+}
+.btnPrimary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(108, 77, 230, 0.4);
+}
+
+.btnPrimary:disabled,
+.btnGhost:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding-left: 64px;
+  }
+  .pageContent {
+    padding: 16px;
+  }
+}

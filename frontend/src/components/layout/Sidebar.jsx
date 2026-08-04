@@ -36,6 +36,13 @@ const IconProfile = () => (
   </svg>
 )
 
+const IconInvitations = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <rect x="2" y="4" width="20" height="16" rx="2"/>
+    <path d="m22 7-10 6L2 7"/>
+  </svg>
+)
+
 const IconOrganizations = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
     <path d="M3 21h18"/>
@@ -117,6 +124,16 @@ function ResearcherNav({ experimentCount }) {
       >
         <IconOrganizations />
         Organizaciones
+      </NavLink>
+
+      <NavLink
+        to="/invitaciones"
+        className={({ isActive }) =>
+          `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+        }
+      >
+        <IconInvitations />
+        Mis invitaciones
       </NavLink>
 
       {/* Sección "Cuenta" (Perfil) oculta temporalmente a petición del usuario;

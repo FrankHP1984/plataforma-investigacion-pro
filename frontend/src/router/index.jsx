@@ -17,6 +17,7 @@ import ResponsesAnalytics  from '../pages/researcher/ResponsesAnalytics'
 import ProfileResearcher   from '../pages/researcher/ProfileResearcher'
 import McpIntegration      from '../pages/researcher/McpIntegration'
 import Organizations       from '../pages/researcher/Organizations'
+import Invitations         from '../pages/researcher/Invitations'
 
 // Participant pages
 import DashboardParticipant from '../pages/participant/DashboardParticipant'
@@ -77,6 +78,9 @@ export default function AppRouter() {
       } />
       <Route path="/organizaciones" element={
         <PrivateRoute role="RESEARCHER"><Organizations /></PrivateRoute>
+      } />
+      <Route path="/invitaciones" element={
+        <PrivateRoute role="RESEARCHER"><Invitations /></PrivateRoute>
       } />
 
       {/* Participant */}

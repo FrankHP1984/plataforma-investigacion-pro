@@ -17,6 +17,7 @@ import ResponsesTab from './tabs/ResponsesTab'
 import MixedDesignTab from './tabs/MixedDesignTab'
 import FactorialDesignTab from './tabs/FactorialDesignTab'
 import AllocationTab from './tabs/AllocationTab'
+import TeamTab from './tabs/TeamTab'
 
 import { IcoTrash, IcoLink, IcoPlay, IcoPause, IcoCal, IcoChev, IcoDoc, IcoList, IcoPeople, IcoPerson, IcoWave, IcoX } from './icons'
 import { STATUS_LABEL, STATUS_CSS, DESIGN_LABEL, fmtDate } from './helpers'
@@ -31,6 +32,7 @@ const TAB_COMPONENTS = {
   mixed: MixedDesignTab,
   factorial: FactorialDesignTab,
   allocation: AllocationTab,
+  team: TeamTab,
 }
 
 export default function ExperimentDetail() {
@@ -71,6 +73,7 @@ export default function ExperimentDetail() {
     { id: 'scales',       label: 'Escalas',        icon: <IcoList />,   count: null },
     { id: 'participants', label: 'Participantes',  icon: <IcoPerson />, count: enrollments.length },
     { id: 'responses',    label: 'Respuestas',     icon: <IcoWave />,   count: null },
+    { id: 'team',         label: 'Equipo',         icon: <IcoPerson />, count: null },
   ]
   if (exp.designType === 'MIXED_SUBJECTS') {
     tabs.splice(2, 0, { id: 'mixed', label: 'Diseño mixto', icon: <IcoWave />, count: null })
