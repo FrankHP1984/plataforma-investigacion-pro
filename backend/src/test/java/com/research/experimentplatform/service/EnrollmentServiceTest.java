@@ -319,7 +319,7 @@ class EnrollmentServiceTest {
 
     @Test
     void assignGroup_factorialImpideCambiarLaCelda() {
-        experiment.setDesignType(com.research.experimentplatform.model.DesignType.FACTORIAL_2X2);
+        experiment.setDesignType(com.research.experimentplatform.model.DesignType.FACTORIAL);
         Group current = new Group("A1 × B1", "", null, experiment); current.setId(4L);
         Group requested = new Group("A1 × B2", "", null, experiment); requested.setId(5L);
         Enrollment enrollment = new Enrollment(participant, experiment, EnrollmentStatus.ACTIVE);

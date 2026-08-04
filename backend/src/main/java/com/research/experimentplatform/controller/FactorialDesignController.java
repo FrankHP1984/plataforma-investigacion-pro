@@ -18,7 +18,7 @@ public class FactorialDesignController {
     @PostMapping("/experiments/{experimentId}")
     @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
     public ResponseEntity<FactorialDesignDTO> configure(@PathVariable Long experimentId,
-                                                        @Valid @RequestBody ConfigureFactorial2x2Request request,
+                                                        @Valid @RequestBody ConfigureFactorialRequest request,
                                                         Authentication authentication) {
         return ResponseEntity.ok(service.configure(experimentId, request, (String) authentication.getDetails()));
     }

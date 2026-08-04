@@ -73,8 +73,8 @@ export default function ExperimentDetail() {
   if (exp.designType === 'MIXED_SUBJECTS') {
     tabs.splice(2, 0, { id: 'mixed', label: 'Diseño mixto', icon: <IcoWave />, count: null })
   }
-  if (exp.designType === 'FACTORIAL_2X2') {
-    tabs.splice(1, 0, { id: 'factorial', label: 'Factorial 2×2', icon: <IcoWave />, count: null })
+  if (exp.designType === 'FACTORIAL') {
+    tabs.splice(1, 0, { id: 'factorial', label: 'Factorial', icon: <IcoWave />, count: null })
   }
 
   const TabComponent = TAB_COMPONENTS[activeTab]

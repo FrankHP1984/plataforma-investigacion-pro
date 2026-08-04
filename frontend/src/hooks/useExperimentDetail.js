@@ -119,9 +119,9 @@ export function useExperimentDetail(id) {
         errores.push('Falta al menos una fase con preguntas.')
     }
 
-    if (design === 'FACTORIAL_2X2') {
-      if (nGrupos !== 4)
-        errores.push(`Configura el factorial 2×2: debe haber exactamente 4 celdas y hay ${nGrupos}.`)
+    if (design === 'FACTORIAL') {
+      if (nGrupos < 4)
+        errores.push(`Configura la matriz factorial: debe haber al menos 4 celdas y hay ${nGrupos}.`)
       if (nFases < 1)
         errores.push('Falta al menos una fase con preguntas.')
     }
@@ -176,7 +176,7 @@ export function useExperimentDetail(id) {
   const savePhase = async (data) => {
     if (phaseModal.initial?.id) {
       const updatePayload = { ...data }
-      if ((exp?.designType === 'BETWEEN_SUBJECTS' || exp?.designType === 'MIXED_SUBJECTS' || exp?.designType === 'FACTORIAL_2X2') && data.groupId === null) {
+      if ((exp?.designType === 'BETWEEN_SUBJECTS' || exp?.designType === 'MIXED_SUBJECTS' || exp?.designType === 'FACTORIAL') && data.groupId === null) {
         updatePayload.clearGroup = true
         delete updatePayload.groupId
       }

@@ -38,11 +38,11 @@ export default function ParticipantsTab({ detail }) {
     <div>
 
       {/* Aviso de asignacion automatica para Between-Subjects */}
-      {(exp.designType === 'BETWEEN_SUBJECTS' || exp.designType === 'MIXED_SUBJECTS' || exp.designType === 'FACTORIAL_2X2') && groups.length > 0 && (
+      {(exp.designType === 'BETWEEN_SUBJECTS' || exp.designType === 'MIXED_SUBJECTS' || exp.designType === 'FACTORIAL') && groups.length > 0 && (
         <div style={{ marginBottom: 16, padding: '10px 14px', background: '#6C4DE608', borderRadius: 8, border: '1px solid #6C4DE622', fontSize: 13, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 8 }}>
           <IcoPeople />
           <span>
-            Experimento <strong>{exp.designType === 'MIXED_SUBJECTS' ? 'mixto' : exp.designType === 'FACTORIAL_2X2' ? 'factorial 2×2' : 'entre grupos'}</strong>: cada participante se asigna automaticamente al grupo con menos miembros al inscribirse.
+            Experimento <strong>{exp.designType === 'MIXED_SUBJECTS' ? 'mixto' : exp.designType === 'FACTORIAL' ? 'factorial' : 'entre grupos'}</strong>: cada participante se asigna automaticamente al grupo con menos miembros al inscribirse.
             Puedes cambiar el grupo de cualquier participante usando el selector de la columna Grupo.
           </span>
         </div>
@@ -188,7 +188,7 @@ export default function ParticipantsTab({ detail }) {
                     {exp.designType !== 'WITHIN_SUBJECTS' && (
                       <td>
                         <select
-                          disabled={exp.designType === 'FACTORIAL_2X2'}
+                          disabled={exp.designType === 'FACTORIAL'}
                           style={{ fontSize: 12.5, padding: '3px 6px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface)', color: assignedGroup ? assignedGroup.color || 'var(--violet)' : 'var(--muted)', cursor: 'pointer' }}
                           value={enroll.groupId || ''}
                           onChange={async (e) => {

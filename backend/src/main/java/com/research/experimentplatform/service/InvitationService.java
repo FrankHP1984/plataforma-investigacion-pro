@@ -86,12 +86,12 @@ public class InvitationService {
 
         Group group = null;
         if (request.groupId() != null) {
-            if (experiment.getDesignType() == DesignType.FACTORIAL_2X2) {
+            if (experiment.getDesignType() == DesignType.FACTORIAL) {
                 throw new BadRequestException("Factorial cells are assigned automatically when the invitation is accepted");
             }
             if (experiment.getDesignType() != DesignType.BETWEEN_SUBJECTS
                     && experiment.getDesignType() != DesignType.MIXED_SUBJECTS
-                    && experiment.getDesignType() != DesignType.FACTORIAL_2X2) {
+                    && experiment.getDesignType() != DesignType.FACTORIAL) {
                 throw new BadRequestException("Groups can only be assigned in between-subject experiments");
             }
             group = groupRepository.findById(request.groupId())

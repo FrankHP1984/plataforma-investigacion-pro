@@ -76,15 +76,15 @@ const BANNER_CONTENT = {
     ],
     tip: 'Williams equilibra posición y arrastre de primer orden; usa orden fijo sólo cuando el protocolo lo justifique.',
   },
-  FACTORIAL_2X2: {
+  FACTORIAL: {
     accent: '#F59E0B', titleColor: '#F59E0B', tipColor: '#F59E0B99',
-    title: 'Diseño factorial 2×2 entre sujetos',
-    intro: <>Dos factores manipulados de <strong>dos niveles cada uno</strong> forman cuatro celdas. Cada participante pertenece a una sola celda.</>,
+    title: 'Diseño factorial entre sujetos',
+    intro: <>Entre dos y cuatro factores manipulados forman una matriz de celdas. Cada participante pertenece a una sola combinación de niveles.</>,
     items: [
-      <>Define los dos factores y sus niveles en la pestaña <strong>Factorial 2×2</strong>; las cuatro celdas se generan automáticamente.</>,
+      <>Define los factores y sus niveles en la pestaña <strong>Factorial</strong>; su producto cartesiano se genera automáticamente.</>,
       <>Usa una fase común si todas las celdas responden el mismo instrumento, o fases específicas si su recorrido difiere.</>,
-      <>La asignación automática mantiene las cuatro celdas equilibradas y usa una semilla reproducible para desempatar.</>,
-      <>El análisis separa los efectos principales A y B de la interacción A×B.</>,
+      <>La asignación automática mantiene las celdas equilibradas y usa una semilla reproducible para desempatar.</>,
+      <>El análisis ofrece efectos marginales por factor e interacciones descriptivas entre todos los pares de factores.</>,
     ],
     tip: 'Interpreta primero la interacción: un efecto principal puede ocultar que el efecto de un factor cambia según el nivel del otro.',
   },

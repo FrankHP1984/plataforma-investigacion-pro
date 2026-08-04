@@ -2,5 +2,5 @@ package com.research.experimentplatform.dto;
 
 import java.util.List;
 
-public record FactorialDesignDTO(Long experimentId, Long seed, DesignFactorDTO factorA,
-                                 DesignFactorDTO factorB, List<FactorialCellDTO> cells) {}
+public record FactorialDesignDTO(Long experimentId, Long seed, List<DesignFactorDTO> factors,
+                                 List<FactorialCellDTO> cells) {}

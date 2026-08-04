@@ -12,7 +12,7 @@ export default function GroupsTab({ detail }) {
           <div className={styles.sectionTitle}>Grupos de participantes</div>
           <div className={styles.sectionDesc}>Organiza los participantes en grupos para comparar resultados entre ellos.</div>
         </div>
-        {exp.designType !== 'FACTORIAL_2X2' && <button className={`${styles.topbarBtn} ${styles.topbarBtnPrimary}`}
+        {exp.designType !== 'FACTORIAL' && <button className={`${styles.topbarBtn} ${styles.topbarBtnPrimary}`}
           onClick={() => setGroupModal({ open: true, initial: null })}>
           <IcoPlus />
           Añadir grupo
@@ -20,7 +20,7 @@ export default function GroupsTab({ detail }) {
       </div>
 
       {/* Banner de asignacion automatica — solo para Between-Subjects */}
-      {(exp.designType === 'BETWEEN_SUBJECTS' || exp.designType === 'MIXED_SUBJECTS' || exp.designType === 'FACTORIAL_2X2') && groups.length > 0 && (
+      {(exp.designType === 'BETWEEN_SUBJECTS' || exp.designType === 'MIXED_SUBJECTS' || exp.designType === 'FACTORIAL') && groups.length > 0 && (
         <div style={{ marginBottom: 20, padding: '14px 18px', background: '#6C4DE610', borderRadius: 10, border: '1px solid #6C4DE633' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
             <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--violet)' }}>Asignacion automatica activa</div>
@@ -37,7 +37,7 @@ export default function GroupsTab({ detail }) {
           </div>
           <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: enrollments.length > 0 ? 12 : 0 }}>
             Los nuevos participantes se asignan automaticamente al grupo con menos miembros.
-            {exp.designType === 'FACTORIAL_2X2'
+            {exp.designType === 'FACTORIAL'
               ? ' La celda queda bloqueada para proteger el diseño.'
               : ' Puedes reasignarlos manualmente en la pestana Participantes.'}
           </div>
@@ -81,7 +81,7 @@ export default function GroupsTab({ detail }) {
                 <div className={styles.groupColorDot} style={{ background: group.color || '#6C4DE6' }} />
                 <div className={styles.groupName}>{group.name}</div>
               </div>
-              {exp.designType !== 'FACTORIAL_2X2' && <div style={{ display: 'flex', gap: 6 }}>
+              {exp.designType !== 'FACTORIAL' && <div style={{ display: 'flex', gap: 6 }}>
                 <button className={styles.iconBtn}
                   onClick={() => setGroupModal({ open: true, initial: group })}>
                   <IcoEdit />
@@ -108,7 +108,7 @@ export default function GroupsTab({ detail }) {
           </div>
         ))}
 
-        {exp.designType !== 'FACTORIAL_2X2' && <button className={styles.groupCardAdd}
+        {exp.designType !== 'FACTORIAL' && <button className={styles.groupCardAdd}
           onClick={() => setGroupModal({ open: true, initial: null })}>
           <IcoPlus />
           <span>Añadir otro grupo</span>

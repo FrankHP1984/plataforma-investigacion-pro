@@ -1,6 +1,7 @@
 package com.research.experimentplatform.dto;
 
-public record FactorialCellStatsDTO(String measurementKey, Integer questionOrder, String questionText, String groupName,
-                                    String factorALevelCode, String factorALevelName,
-                                    String factorBLevelCode, String factorBLevelName,
+import java.util.List;
+
+public record FactorialCellStatsDTO(String measurementKey, Integer questionOrder, String questionText,
+                                    String groupName, List<FactorialCellLevelDTO> levels,
                                     long n, Double mean, Double standardDeviation) {}

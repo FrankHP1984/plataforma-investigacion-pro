@@ -207,20 +207,29 @@ function FactorialAnalysisCard({ analysis }) {
     <div className={`${styles.chartCard} ${styles.full}`}>
       <div className={styles.chartHeader}>
         <div>
-          <div className={styles.chartTitle}>Efectos del factorial 2×2</div>
-          <div className={styles.chartSub}>Efectos principales e interacción calculados sobre las medias de las cuatro celdas.</div>
+          <div className={styles.chartTitle}>Efectos factoriales descriptivos</div>
+          <div className={styles.chartSub}>Medias marginales con el mismo peso para cada celda e interacciones entre pares de factores.</div>
         </div>
       </div>
       <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
-        {analysis.effects.map((item, index) => (
+        {analysis.mainEffects.map((item, index) => (
           <div key={index} style={{ padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
             <div style={{ fontWeight: 600 }}>{item.questionText} · {item.measurementKey}</div>
             <div style={{ color: 'var(--muted)', marginTop: 4, fontSize: 13 }}>
-              {item.factorAName}: {item.factorAMainEffect} · {item.factorBName}: {item.factorBMainEffect} · interacción: {item.interactionEffect}
+              {item.factorName}: {Object.entries(item.levelMeans).map(([code, mean]) => `${code}=${mean}`).join(' · ')} · diferencia máxima: {item.maximumMeanDifference}
             </div>
           </div>
         ))}
-        {analysis.effects.length === 0 && <div className={styles.chartSub}>Aún no hay respuestas en las cuatro celdas para el mismo resultado.</div>}
+        {analysis.interactions.map((item, index) => (
+          <div key={`interaction-${index}`} style={{ padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
+            <div style={{ fontWeight: 600 }}>{item.questionText} · {item.measurementKey}</div>
+            <div style={{ color: 'var(--muted)', marginTop: 4, fontSize: 13 }}>
+              Interacción {item.factorAName} × {item.factorBName}: no aditividad máxima {item.maximumDifferenceInDifferences}
+              {' · '}{Object.entries(item.marginalCellMeans).map(([cell, mean]) => `${cell}=${mean}`).join(' · ')}
+            </div>
+          </div>
+        ))}
+        {analysis.mainEffects.length === 0 && <div className={styles.chartSub}>Aún no hay respuestas para el mismo resultado en todas las celdas.</div>}
       </div>
       <div className={styles.chartSub} style={{ marginTop: 12 }}>{analysis.note}</div>
     </div>
@@ -579,8 +588,8 @@ export default function ResponsesAnalytics() {
         const overviewData = await statsApi.getExperimentOverviewStats(id)
         const comparisonsData = await statsApi.getExperimentComparisons(id)
         const mixedData = exp.designType === 'MIXED_SUBJECTS' ? await statsApi.getMixedAnalysis(id) : null
-        const factorialData = exp.designType === 'FACTORIAL_2X2' ? await factorialApi.getFactorialAnalysis(id) : null
-        const factorialConfig = exp.designType === 'FACTORIAL_2X2' ? await factorialApi.getFactorialDesign(id) : null
+        const factorialData = exp.designType === 'FACTORIAL' ? await factorialApi.getFactorialAnalysis(id) : null
+        const factorialConfig = exp.designType === 'FACTORIAL' ? await factorialApi.getFactorialDesign(id) : null
         const reliabilityData = await statsApi.getExperimentReliability(id)
         const relationshipsData = await statsApi.getExperimentRelationships(id)
         const qualitativeData = await statsApi.getExperimentQualitative(id)
@@ -678,11 +687,11 @@ export default function ResponsesAnalytics() {
 
   function exportarCSV() {
     const mixed = experiment?.designType === 'MIXED_SUBJECTS'
-    const factorial = experiment?.designType === 'FACTORIAL_2X2'
+    const factorial = experiment?.designType === 'FACTORIAL'
     const filas = [[
       'Participante', 'Grupo', 'Pregunta', 'Fase',
       ...(mixed ? ['Evento', 'Condicion', 'Codigo condicion'] : []),
-      ...(factorial ? ['Factor A', 'Nivel A', 'Codigo A', 'Factor B', 'Nivel B', 'Codigo B'] : []),
+      ...(factorial ? (factorialDesign?.factors || []).flatMap(factor => [factor.name, `Codigo ${factor.name}`]) : []),
       'Tipo', 'Respuesta',
     ]]
 
@@ -714,12 +723,13 @@ export default function ResponsesAnalytics() {
           const r = respuestasIndex[`${e.id}_${q.id}`]
           if (r) {
             const cell = factorialCellByGroup[e.group_id]
+            const levelsByFactor = Object.fromEntries((cell?.levels || []).map(level => [level.factorId, level]))
             filas.push([
               nombre, grupo.name || '', q.text, q.phase_name || '',
-              ...(factorial ? [
-                factorialDesign?.factorA?.name || '', cell?.factorALevelName || '', cell?.factorALevelCode || '',
-                factorialDesign?.factorB?.name || '', cell?.factorBLevelName || '', cell?.factorBLevelCode || '',
-              ] : []),
+              ...(factorial ? (factorialDesign?.factors || []).flatMap(factor => {
+                const level = levelsByFactor[factor.id]
+                return [level?.levelName || '', level?.levelCode || '']
+              }) : []),
               q.type || '', r.value,
             ])
           }

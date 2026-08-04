@@ -207,7 +207,7 @@ describe('useQuestionnaire', () => {
       status: 'ACTIVE', experimentId: 1, groupId: 4, consentSignedAt: '2020-01-01',
     })
     experimentsApi.getExperiment.mockResolvedValue({
-      designType: 'FACTORIAL_2X2', status: 'ACTIVE', consentText: null,
+      designType: 'FACTORIAL', status: 'ACTIVE', consentText: null,
     })
     phasesApi.getPhases.mockResolvedValue([
       { id: 1, name: 'Comun', phaseOrder: 1, groupId: null, startDate: null },

@@ -31,8 +31,8 @@ el calendario y el contenido de la recogida.
 - Si cada participante se asigna a un brazo o condición excluyente, usa `BETWEEN_SUBJECTS`, aunque
   además haya basal, postest y múltiples seguimientos.
 - Si cada participante recorre todas las condiciones, usa `WITHIN_SUBJECTS`.
-- Si se manipulan dos factores entre sujetos con dos niveles cada uno, usa `FACTORIAL_2X2`; cada
-  participante se asigna a una de las cuatro combinaciones.
+- Si se manipulan entre dos y cuatro factores entre sujetos, usa `FACTORIAL`; cada participante se
+  asigna a una combinación de niveles. Un 2×2 es el caso más sencillo, no el único.
 - Si cada participante se asigna a un brazo y, además, recorre todas las condiciones repetidas,
   usa `MIXED_SUBJECTS`: los grupos son el factor entre sujetos, las condiciones son el factor
   intra-sujeto y las fases son los momentos de medición.
@@ -50,7 +50,7 @@ como `BETWEEN_SUBJECTS` con varias fases temporales.
 Usa estas preguntas para orientar al investigador hacia el diseño correcto:
 
 1. **¿Se asigna cada participante a uno de varios brazos o condiciones excluyentes?**
-   - Sí, y los brazos son el producto de dos factores manipulados de dos niveles → **Factorial 2×2**.
+   - Sí, y los brazos son el producto de dos o más factores manipulados → **Factorial**.
    - Sí, y además cada participante recorre todas las condiciones repetidas → **Mixto**.
    - Sí, pero no recorre condiciones repetidas → **Entre-sujetos**, aunque se mida antes, después y en seguimientos. Representa esos
      momentos mediante fases comunes o específicas de grupo.
@@ -137,14 +137,16 @@ justifica y documenta periodos de lavado cuando proceda.
 
 ---
 
-## Factorial 2×2 entre sujetos
+## Factorial entre sujetos
 
-**Concepto.** Dos factores manipulados con dos niveles cada uno producen cuatro celdas. Cada
-participante pertenece exclusivamente a una combinación, lo que permite separar los dos efectos
-principales y comprobar si el efecto de un factor depende del nivel del otro.
+**Concepto.** De dos a cuatro factores manipulados producen una celda por cada combinación de
+niveles. Cada participante pertenece exclusivamente a una combinación, lo que permite separar los
+efectos marginales y estudiar si el efecto de un factor depende del nivel de otro. Un 2×2 produce
+cuatro celdas; un 2×3 produce seis y un 2×2×2 produce ocho.
 
-**Configuración.** Selecciona `FACTORIAL_2X2` y configura los dos factores antes de crear fases. No
-crees grupos manuales: Epistelaris genera las cuatro celdas y las usa como grupos. Indica nombres,
+**Configuración.** Selecciona `FACTORIAL` y configura de dos a cuatro factores antes de crear fases.
+Cada factor admite de dos a seis niveles y el diseño completo hasta 36 celdas. No crees grupos
+manualmente: Epistelaris genera el producto cartesiano y usa sus celdas como grupos. Indica nombres,
 códigos estables y una semilla reproducible. Después crea una fase común con el instrumento
 compartido, o una fase específica para cada celda si el recorrido realmente difiere.
 
@@ -152,10 +154,11 @@ compartido, o una fase específica para cada celda si el recorrido realmente dif
 la semilla resuelve los empates de forma reproducible. Las celdas y sus niveles quedan inmutables
 para impedir que una edición posterior cambie el significado de respuestas ya recogidas.
 
-**Análisis.** Se calculan medias y desviaciones por celda, los efectos principales descriptivos de A
-y B y la interacción como diferencia de diferencias. Estos resultados no sustituyen el ANOVA
-factorial o modelo lineal preregistrado, sus supuestos, intervalos de confianza ni tratamiento de
-datos faltantes.
+**Análisis.** Se calculan medias y desviaciones por celda, medias marginales de cada nivel y, para
+cada par de factores, sus medias marginales cruzadas y la máxima diferencia de diferencias. Los
+demás factores se marginalizan con igual peso por celda. Estos descriptivos no sustituyen el ANOVA
+factorial o modelo lineal preregistrado, sus supuestos, intervalos de confianza, contrastes globales,
+correcciones por multiplicidad ni tratamiento de datos faltantes.
 
 **Riesgos.** Una interacción puede hacer engañosa la interpretación aislada de efectos principales.
 También deben vigilarse celdas vacías, tamaños insuficientes por celda, multiplicidad y confundir
@@ -231,7 +234,7 @@ variables observadas con factores asignados.
 | Entre-sujetos | Cada persona permanece en un brazo; puede medirse repetidamente | Libre: basal, post y seguimientos mediante fases | ≥ 2 grupos; cada grupo con fase propia | Diferencias previas y secuencia temporal no forzada |
 | Intra-sujetos | Sí, en todas | No | ≥ 2 fases | Efectos de orden |
 | Mixto | Cada persona permanece en un brazo y completa todas las condiciones repetidas | Libre: las fases son momentos; las condiciones forman el eje intra-sujeto | ≥ 2 grupos, ≥ 1 fase y ≥ 2 condiciones | Confundir momento con condición o ignorar el arrastre |
-| Factorial 2×2 | Cada persona pertenece a una de cuatro combinaciones | Libre: las fases siguen siendo momentos | 2 factores × 2 niveles; 4 celdas generadas | Ignorar la interacción o quedarse sin potencia por celda |
+| Factorial | Cada persona pertenece a una combinación de niveles | Libre: las fases siguen siendo momentos | 2–4 factores, 2–6 niveles, máximo 36 celdas | Ignorar interacciones o quedarse sin potencia por celda |
 | Pretest-Postest | Sí, normalmente una cohorte sin brazos | Antes/después | Exactamente 2 fases, ambas con fecha de fin | Sin control, causa ambigua |
 | Longitudinal | Sí, normalmente una cohorte sin brazos | Varios momentos | ≥ 2 fases; todas con inicio | Abandono y solapamientos |
 | Transversal | Una medición por participante | Un momento | Exactamente 1 fase, sin grupos experimentales | Confundir asociación con cambio |

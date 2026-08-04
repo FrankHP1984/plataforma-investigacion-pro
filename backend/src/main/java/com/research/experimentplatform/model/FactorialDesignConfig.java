@@ -19,14 +19,6 @@ public class FactorialDesignConfig {
     @JoinColumn(name = "experiment_id", nullable = false, unique = true)
     private Experiment experiment;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factor_a_id", nullable = false)
-    private DesignFactor factorA;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "factor_b_id", nullable = false)
-    private DesignFactor factorB;
-
     @Column(nullable = false)
     private Long seed;
 }
