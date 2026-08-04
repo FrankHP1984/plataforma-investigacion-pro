@@ -8,8 +8,10 @@ import java.util.List;
 
 @Repository
 public interface PhaseRepository extends JpaRepository<Phase, Long> {
-    
+
     List<Phase> findByExperimentId(Long experimentId);
-    
+
     List<Phase> findByExperimentIdOrderByPhaseOrderAsc(Long experimentId);
+
+    List<Phase> findByExperimentIdOrderByPhaseOrderAscIdAsc(Long experimentId);
 }

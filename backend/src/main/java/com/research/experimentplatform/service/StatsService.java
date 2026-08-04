@@ -62,6 +62,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -511,6 +512,10 @@ public class StatsService {
 
         List<ComparisonResultDTO> comparisons = new ArrayList<>();
         for (Phase phase : phases) {
+            if (phase.getGroup() != null && phase.getMeasurementKey() != null
+                    && !phase.getMeasurementKey().isBlank()) {
+                continue;
+            }
             List<Question> preguntasNumericas = questionRepository.findByPhaseIdOrderByQuestionOrderAsc(phase.getId())
                     .stream().filter(q -> q.getType() == QuestionType.NUMBER || q.getType() == QuestionType.SCALE)
                     .toList();
@@ -532,11 +537,57 @@ public class StatsService {
             }
         }
 
+        Map<String, List<Phase>> phasesByMeasurement = phases.stream()
+                .filter(p -> p.getGroup() != null && p.getMeasurementKey() != null
+                        && !p.getMeasurementKey().isBlank())
+                .collect(Collectors.groupingBy(p -> p.getMeasurementKey().trim().toUpperCase(Locale.ROOT),
+                        LinkedHashMap::new, Collectors.toList()));
+
+        for (Map.Entry<String, List<Phase>> entry : phasesByMeasurement.entrySet()) {
+            Map<String, List<Question>> questionsBySlot = new LinkedHashMap<>();
+            for (Phase phase : entry.getValue()) {
+                for (Question question : questionRepository.findByPhaseIdOrderByQuestionOrderAsc(phase.getId())) {
+                    if (question.getType() != QuestionType.NUMBER && question.getType() != QuestionType.SCALE) continue;
+                    String normalizedText = question.getText().trim().toLowerCase(Locale.ROOT);
+                    String slot = question.getQuestionOrder() + ":" + question.getType() + ":" + normalizedText;
+                    questionsBySlot.computeIfAbsent(slot, ignored -> new ArrayList<>()).add(question);
+                }
+            }
+
+            for (List<Question> equivalentQuestions : questionsBySlot.values()) {
+                if (equivalentQuestions.size() < 2) continue;
+                List<Response> responses = equivalentQuestions.stream()
+                        .flatMap(q -> responsesByQuestionId.getOrDefault(q.getId(), List.of()).stream())
+                        .toList();
+                Map<String, List<Response>> byGroup = groupResponses(responses, groupNameByEnrollmentId);
+                List<String> groupNames = byGroup.keySet().stream()
+                        .filter(g -> numericValues(byGroup.get(g)).size() >= 2)
+                        .sorted().toList();
+                Question representative = equivalentQuestions.get(0);
+                ComparisonResultDTO result = null;
+                if (groupNames.size() == 2) {
+                    result = independentTTest(representative,
+                            groupNames.get(0), numericValues(byGroup.get(groupNames.get(0))),
+                            groupNames.get(1), numericValues(byGroup.get(groupNames.get(1))));
+                } else if (groupNames.size() >= 3) {
+                    result = oneWayAnova(representative, groupNames, byGroup);
+                }
+                if (result != null) comparisons.add(withMeasurementKey(result, entry.getKey()));
+            }
+        }
+
         if (comparisons.isEmpty()) {
             return ExperimentComparisonsDTO.notApplicable(
                     "Ninguna pregunta numérica tiene todavía respuestas de al menos dos grupos.");
         }
         return new ExperimentComparisonsDTO(true, null, comparisons);
+    }
+
+    private ComparisonResultDTO withMeasurementKey(ComparisonResultDTO result, String measurementKey) {
+        return new ComparisonResultDTO(result.comparisonType(), result.questionText(), measurementKey,
+                result.groupNames(), result.means(), result.testStatistic(), result.df1(), result.df2(),
+                result.pValue(), result.effectSize(), result.effectSizeType(), result.effectSizeCiLower(),
+                result.effectSizeCiUpper(), result.tost(), result.outlierWarning());
     }
 
     // Cubre tanto WITHIN_SUBJECTS (2 condiciones) como PRETEST_POSTTEST (pretest/postest): en
@@ -677,7 +728,7 @@ public class StatsService {
         TostResultDTO tost = pooledSd > 0 ? tost(meanA - meanB, se, df, pooledSd) : null;
         String outlierWarning = outlierWarningFor(numericSummary(valuesA), numericSummary(valuesB));
 
-        return new ComparisonResultDTO("INDEPENDENT_T_TEST", question.getText(), List.of(groupA, groupB),
+        return new ComparisonResultDTO("INDEPENDENT_T_TEST", question.getText(), null, List.of(groupA, groupB),
                 List.of(round2(meanA), round2(meanB)), t, df, null, pValue,
                 d, "COHEN_D", effectCiLower, effectCiUpper, tost, outlierWarning);
     }
@@ -711,7 +762,7 @@ public class StatsService {
         String outlierWarning = outlierWarningFor(groupNames.stream()
                 .map(g -> numericSummary(numericValues(byGroup.get(g)))).toArray(NumericSummaryDTO[]::new));
 
-        return new ComparisonResultDTO("ONE_WAY_ANOVA", question.getText(), groupNames, means,
+        return new ComparisonResultDTO("ONE_WAY_ANOVA", question.getText(), null, groupNames, means,
                 round2(f), dfBetween, dfWithin, round2(pValue), round2(etaSquared),
                 "PARTIAL_ETA_SQUARED", null, null, null, outlierWarning);
     }
@@ -777,7 +828,7 @@ public class StatsService {
                 ? "Hay diferencias atípicas entre participantes (regla de Tukey): revisa si el resultado es sensible a excluirlas."
                 : null;
 
-        return new ComparisonResultDTO("PAIRED_T_TEST", question.getText(), List.of(labelA, labelB),
+        return new ComparisonResultDTO("PAIRED_T_TEST", question.getText(), null, List.of(labelA, labelB),
                 List.of(round2(statsA.getMean()), round2(statsB.getMean())), t, df, null,
                 pValue, dz, "COHEN_D", effectCiLower, effectCiUpper, tost, outlierWarning);
     }

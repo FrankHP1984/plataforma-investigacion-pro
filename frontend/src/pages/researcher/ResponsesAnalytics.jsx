@@ -146,7 +146,9 @@ function ComparisonsCard({ comparisons }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 4 }}>
         {comparisons.comparisons.map((c, i) => (
           <div key={i} style={{ borderTop: i > 0 ? '1px solid rgba(255,255,255,0.08)' : 'none', paddingTop: i > 0 ? 14 : 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{c.questionText}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
+              {c.questionText}{c.measurementKey ? ` · ${c.measurementKey}` : ''}
+            </div>
             <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 6 }}>
               {c.groupNames.map((g, gi) => `${g} (M=${c.means[gi]})`).join(' vs. ')}
             </div>

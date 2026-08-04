@@ -79,10 +79,14 @@ experimentales y observa a todos con el mismo cuestionario.
 - Un solo grupo: no hay comparación posible. El validador lo rechaza.
 - Diferencias entre grupos que en realidad venían de antes (no del tratamiento). Se mitiga con **asignación aleatoria** de participantes a grupos.
 - Necesita más participantes que un diseño intra-sujetos para la misma potencia estadística.
-- Las fechas controlan cuándo se puede responder, pero `BETWEEN_SUBJECTS` no obliga por sí solo a
-  completar la fase anterior. Si las ventanas se solapan, el protocolo debe contemplar ese riesgo.
-- Las fases equivalentes de brazos distintos no quedan enlazadas automáticamente como el mismo
-  momento de medición; usa nombres y órdenes consistentes para facilitar el análisis.
+- Las fechas controlan cuándo se puede responder. Cuando el protocolo exige una secuencia, declara
+  `prerequisitePhaseIds`: la plataforma impedirá responder la fase hasta completar sus requisitos.
+- Para fases equivalentes de brazos distintos, usa el mismo `measurementKey` (por ejemplo,
+  `BASELINE`, `POST` o `MONTH_6`), el mismo `phaseOrder`, tipo y orden de preguntas, y texto idéntico.
+  Asigna además `measurementRole` (`BASELINE`, `POST_INTERVENTION`, `FOLLOW_UP`, `INTERMEDIATE` u
+  `OTHER`). Las estadísticas compararán los brazos dentro de esa clave de medición.
+- `phaseOrder` puede repetirse solamente entre brazos distintos: expresa pistas paralelas del mismo
+  momento. Dentro de un brazo, y para fases comunes, el orden sigue siendo único.
 
 **Ejemplo.** Control e intervención completan una medición basal, otra postratamiento y un seguimiento a seis meses. Las fases pueden ser comunes cuando el instrumento sea compartido o específicas cuando el flujo difiera por brazo.
 

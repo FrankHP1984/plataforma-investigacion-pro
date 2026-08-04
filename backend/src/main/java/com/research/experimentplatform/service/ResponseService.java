@@ -14,6 +14,8 @@ import com.research.experimentplatform.repository.PhaseRepository;
 import com.research.experimentplatform.repository.QuestionRepository;
 import com.research.experimentplatform.repository.ResponseRepository;
 import com.research.experimentplatform.validation.ResponseValidator;
+import com.research.experimentplatform.exception.BadRequestException;
+import com.research.experimentplatform.validation.ValidationMessages;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,6 +64,7 @@ public class ResponseService {
 
         responseValidator.validateTimeWindow(designType, phase, now);
         responseValidator.validateGroupAccess(designType, phase, enrollment);
+        validatePrerequisitesCompleted(enrollmentId, phase);
         responseValidator.validateSequence(enrollment, phase, enrollmentId);
         responseValidator.validateResponseNotDuplicate(enrollmentId, request.getQuestionId());
 
@@ -136,5 +139,15 @@ public class ResponseService {
                 response.getBooleanValue(),
                 response.getSubmittedAt()
         );
+    }
+
+    private void validatePrerequisitesCompleted(Long enrollmentId, Phase phase) {
+        for (Phase prerequisite : phase.getPrerequisites()) {
+            long required = questionRepository.countByPhaseId(prerequisite.getId());
+            long answered = responseRepository.findByEnrollmentIdAndPhaseId(enrollmentId, prerequisite.getId()).size();
+            if (answered < required) {
+                throw new BadRequestException(ValidationMessages.faseAnteriorIncompleta(prerequisite.getName()));
+            }
+        }
     }
 }

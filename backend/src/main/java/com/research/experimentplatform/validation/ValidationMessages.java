@@ -152,6 +152,13 @@ public final class ValidationMessages {
     public static final String NOMBRE_FASE_MAX_100 = "El nombre de la fase no puede superar los 100 caracteres";
     public static final String ORDEN_FASE_OBLIGATORIO = "El orden de la fase es obligatorio";
     public static final String ORDEN_FASE_MINIMO_1 = "El orden de la fase debe ser al menos 1";
+    public static final String DEPENDENCIA_FASE_DUPLICADA = "Una fase no puede repetir la misma dependencia";
+    public static final String DEPENDENCIA_FASE_PROPIA = "Una fase no puede depender de si misma";
+    public static final String DEPENDENCIA_OTRO_EXPERIMENTO = "Todas las dependencias deben pertenecer al mismo experimento";
+    public static final String DEPENDENCIA_CICLICA = "Las dependencias entre fases no pueden formar ciclos";
+    public static final String DEPENDENCIA_GRUPO_INCOMPATIBLE = "Una fase solo puede depender de fases comunes o de su mismo grupo";
+    public static final String DEPENDENCIA_ORDEN_INVALIDO = "Una dependencia debe tener un orden anterior al de la fase dependiente";
+    public static final String MEDICION_DUPLICADA_EN_GRUPO = "Un mismo grupo no puede tener dos fases con la misma clave de medicion";
 
     public static final String TEXTO_PREGUNTA_OBLIGATORIO = "El texto de la pregunta es obligatorio";
     public static final String TEXTO_PREGUNTA_MAX_1000 = "El texto de la pregunta no puede superar los 1000 caracteres";

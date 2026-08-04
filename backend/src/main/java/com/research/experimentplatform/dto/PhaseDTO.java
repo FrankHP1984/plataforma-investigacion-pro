@@ -1,6 +1,9 @@
 package com.research.experimentplatform.dto;
 
+import com.research.experimentplatform.model.MeasurementRole;
+
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class PhaseDTO {
 
@@ -13,13 +16,17 @@ public class PhaseDTO {
     private long questionCount;
     private Long groupId;
     private String groupName;
+    private MeasurementRole measurementRole;
+    private String measurementKey;
+    private List<Long> prerequisitePhaseIds;
 
     public PhaseDTO() {
     }
 
     public PhaseDTO(Long id, String name, Integer phaseOrder, LocalDateTime startDate,
                     LocalDateTime endDate, Long experimentId, long questionCount,
-                    Long groupId, String groupName) {
+                    Long groupId, String groupName, MeasurementRole measurementRole,
+                    String measurementKey, List<Long> prerequisitePhaseIds) {
         this.id = id;
         this.name = name;
         this.phaseOrder = phaseOrder;
@@ -29,6 +36,9 @@ public class PhaseDTO {
         this.questionCount = questionCount;
         this.groupId = groupId;
         this.groupName = groupName;
+        this.measurementRole = measurementRole;
+        this.measurementKey = measurementKey;
+        this.prerequisitePhaseIds = prerequisitePhaseIds;
     }
 
     public Long getId() {
@@ -102,4 +112,11 @@ public class PhaseDTO {
     public void setGroupName(String groupName) {
         this.groupName = groupName;
     }
+
+    public MeasurementRole getMeasurementRole() { return measurementRole; }
+    public void setMeasurementRole(MeasurementRole measurementRole) { this.measurementRole = measurementRole; }
+    public String getMeasurementKey() { return measurementKey; }
+    public void setMeasurementKey(String measurementKey) { this.measurementKey = measurementKey; }
+    public List<Long> getPrerequisitePhaseIds() { return prerequisitePhaseIds; }
+    public void setPrerequisitePhaseIds(List<Long> prerequisitePhaseIds) { this.prerequisitePhaseIds = prerequisitePhaseIds; }
 }

@@ -72,14 +72,24 @@ public class PhaseValidator {
     }
 
     // Cada fase dentro de un experimento debe tener un orden único para evitar ambigüedad.
-    public void validatePhaseOrderUnique(Long experimentId, Integer phaseOrder, Long excludePhaseId) {
+    public void validatePhaseOrderUnique(Long experimentId, Integer phaseOrder, Long excludePhaseId, Group newGroup) {
+        Long newGroupId = newGroup != null ? newGroup.getId() : null;
         List<Phase> existing = phaseRepository.findByExperimentId(experimentId);
         for (Phase p : existing) {
             if (excludePhaseId != null && p.getId().equals(excludePhaseId)) continue;
             if (p.getPhaseOrder().equals(phaseOrder)) {
-                throw new BadRequestException(ValidationMessages.ordenFaseDuplicado(phaseOrder));
+                Long existingGroupId = p.getGroup() != null ? p.getGroup().getId() : null;
+                boolean distinctParallelGroups = newGroupId != null && existingGroupId != null
+                        && !newGroupId.equals(existingGroupId);
+                if (!distinctParallelGroups) {
+                    throw new BadRequestException(ValidationMessages.ordenFaseDuplicado(phaseOrder));
+                }
             }
         }
+    }
+
+    public void validatePhaseOrderUnique(Long experimentId, Integer phaseOrder, Long excludePhaseId) {
+        validatePhaseOrderUnique(experimentId, phaseOrder, excludePhaseId, null);
     }
 
     // Comprueba que la nueva fase no se solape con las ya existentes.

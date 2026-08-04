@@ -12,6 +12,7 @@ import java.util.List;
 public record ComparisonResultDTO(
         String comparisonType,
         String questionText,
+        String measurementKey,
         List<String> groupNames,
         List<Double> means,
         Double testStatistic,

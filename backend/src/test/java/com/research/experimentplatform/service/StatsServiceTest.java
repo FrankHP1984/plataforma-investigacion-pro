@@ -1060,6 +1060,50 @@ class StatsServiceTest {
     }
 
     @Test
+    void getExperimentComparisons_betweenSubjectsAgrupaFasesPorMeasurementKey() {
+        experiment.setDesignType(DesignType.BETWEEN_SUBJECTS);
+        Group control = new Group("Control", null, null, experiment);
+        control.setId(1L);
+        Group intervention = new Group("Intervencion", null, null, experiment);
+        intervention.setId(2L);
+        Phase controlPost = new Phase("Post control", 2, experiment);
+        controlPost.setId(110L);
+        controlPost.setGroup(control);
+        controlPost.setMeasurementKey("POST");
+        Phase interventionPost = new Phase("Post intervencion", 2, experiment);
+        interventionPost.setId(120L);
+        interventionPost.setGroup(intervention);
+        interventionPost.setMeasurementKey("POST");
+        Question qControl = new Question("Resultado", QuestionType.SCALE, controlPost, 1);
+        qControl.setId(210L);
+        Question qIntervention = new Question("Resultado", QuestionType.SCALE, interventionPost, 1);
+        qIntervention.setId(220L);
+        Enrollment c1 = enrollmentWithGroup(1L, control);
+        Enrollment c2 = enrollmentWithGroup(2L, control);
+        Enrollment i1 = enrollmentWithGroup(3L, intervention);
+        Enrollment i2 = enrollmentWithGroup(4L, intervention);
+        List<Response> responses = List.of(
+                numericResponse(c1, qControl, 2), numericResponse(c2, qControl, 3),
+                numericResponse(i1, qIntervention, 7), numericResponse(i2, qIntervention, 8));
+
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
+        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(c1, c2, i1, i2));
+        when(responseRepository.findByExperimentId(1L)).thenReturn(responses);
+        when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L))
+                .thenReturn(List.of(controlPost, interventionPost));
+        when(questionRepository.findByPhaseIdOrderByQuestionOrderAsc(110L)).thenReturn(List.of(qControl));
+        when(questionRepository.findByPhaseIdOrderByQuestionOrderAsc(120L)).thenReturn(List.of(qIntervention));
+
+        ExperimentComparisonsDTO result = statsService.getExperimentComparisons(1L, "supabase-owner");
+
+        assertTrue(result.applicable());
+        assertEquals(1, result.comparisons().size());
+        assertEquals("POST", result.comparisons().get(0).measurementKey());
+        assertEquals(List.of("Control", "Intervencion"), result.comparisons().get(0).groupNames());
+    }
+
+    @Test
     void getExperimentReport_generaLasCincoSeccionesConLoYaCalculado() {
         experiment.setDesignType(DesignType.CROSS_SECTIONAL);
         experiment.setTitle("Estudio de prueba");

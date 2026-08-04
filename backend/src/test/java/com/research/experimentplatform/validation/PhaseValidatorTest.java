@@ -91,6 +91,42 @@ class PhaseValidatorTest {
     }
 
     @Test
+    void validatePhaseOrderUnique_mismoOrdenEnBrazosDistintos_noLanza() {
+        Experiment experiment = new Experiment();
+        experiment.setId(10L);
+        Group control = new Group();
+        control.setId(1L);
+        control.setExperiment(experiment);
+        Group intervention = new Group();
+        intervention.setId(2L);
+        intervention.setExperiment(experiment);
+        Phase existing = new Phase();
+        existing.setId(1L);
+        existing.setPhaseOrder(2);
+        existing.setGroup(control);
+        when(phaseRepository.findByExperimentId(10L)).thenReturn(List.of(existing));
+
+        assertDoesNotThrow(() -> phaseValidator.validatePhaseOrderUnique(10L, 2, null, intervention));
+    }
+
+    @Test
+    void validatePhaseOrderUnique_mismoOrdenEnMismoBrazo_lanzaBadRequest() {
+        Experiment experiment = new Experiment();
+        experiment.setId(10L);
+        Group control = new Group();
+        control.setId(1L);
+        control.setExperiment(experiment);
+        Phase existing = new Phase();
+        existing.setId(1L);
+        existing.setPhaseOrder(2);
+        existing.setGroup(control);
+        when(phaseRepository.findByExperimentId(10L)).thenReturn(List.of(existing));
+
+        assertThrows(BadRequestException.class,
+                () -> phaseValidator.validatePhaseOrderUnique(10L, 2, null, control));
+    }
+
+    @Test
     void validateNoOverlap_fasesSolapadas_lanzaBadRequest() {
         Phase existente = new Phase();
         existente.setId(1L);

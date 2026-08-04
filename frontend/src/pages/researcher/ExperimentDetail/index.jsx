@@ -179,6 +179,7 @@ export default function ExperimentDetail() {
         initial={phaseModal.initial}
         designType={exp?.designType}
         groups={groups}
+        phases={phases}
         onClose={() => setPhaseModal({ open: false, initial: null })}
         onSave={savePhase}
       />

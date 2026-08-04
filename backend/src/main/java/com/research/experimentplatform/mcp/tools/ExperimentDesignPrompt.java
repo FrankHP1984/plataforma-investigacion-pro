@@ -87,7 +87,10 @@ public class ExperimentDesignPrompt {
                    desenlace con preguntas concretas. Pregunta por validez, fiabilidad, versión,
                    idioma, puntuación, permisos, periodo de recuerdo y momento. Mantén idéntica
                    operacionalización entre fases comparables. Incluye pretest cognitivo y piloto;
-                   no presentes una escala ad hoc como validada.
+                   no presentes una escala ad hoc como validada. Para momentos equivalentes entre
+                   brazos, asigna el mismo measurementKey y conserva idénticos tipo, orden y texto
+                   de las preguntas; declara measurementRole y los prerequisitePhaseIds que hagan
+                   ejecutable la secuencia prevista.
 
                 7. CALIDAD Y DATOS FALTANTES. Preespecifica rangos, duplicados, controles de atención,
                    exclusiones, outliers, abandono, desviaciones, prevención de ausencia, método para

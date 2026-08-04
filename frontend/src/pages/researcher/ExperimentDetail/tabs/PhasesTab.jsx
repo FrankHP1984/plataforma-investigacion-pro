@@ -42,7 +42,7 @@ export default function PhasesTab({ detail }) {
             return (
             <div key={phase.id}>
               <div className={styles.phaseCard}>
-                <div className={styles.phaseNum}>{i + 1}</div>
+                <div className={styles.phaseNum}>{phase.phaseOrder}</div>
                 <div className={styles.phaseInfo}>
                   <div className={styles.phaseName}>
                     {phase.name}
@@ -90,6 +90,8 @@ export default function PhasesTab({ detail }) {
                     {phase.startDate && <span>{fmtDate(phase.startDate)} — {fmtDate(phase.endDate)}</span>}
                     {phase.startDate && <span>·</span>}
                     <span>{questions[phase.id] ? questions[phase.id].length : phase.questionCount} preguntas</span>
+                    {phase.measurementKey && <span>Â· Medicion: {phase.measurementKey}</span>}
+                    {phase.prerequisitePhaseIds?.length > 0 && <span>Â· {phase.prerequisitePhaseIds.length} requisito(s)</span>}
                   </div>
                 </div>
                 <div className={styles.phaseRight}>

@@ -19,8 +19,8 @@ function toISODateTime(dt) {
   return dt
 }
 
-export default function PhaseModal({ open, initial, designType, groups, onClose, onSave }) {
-  const [form, setForm] = useState({ name: '', startDate: '', endDate: '', groupId: '' })
+export default function PhaseModal({ open, initial, designType, groups, phases = [], onClose, onSave }) {
+  const [form, setForm] = useState({ name: '', phaseOrder: 1, startDate: '', endDate: '', groupId: '', measurementRole: '', measurementKey: '', prerequisitePhaseIds: [] })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -30,13 +30,20 @@ export default function PhaseModal({ open, initial, designType, groups, onClose,
     if (open) {
       setForm({
         name: initial?.name || '',
+        phaseOrder: initial?.phaseOrder || (() => {
+          const knownOrders = phases.map(p => Number(p.phaseOrder)).filter(Number.isFinite)
+          return knownOrders.length > 0 ? Math.max(...knownOrders) + 1 : phases.length + 1
+        })(),
         startDate: toDatetimeLocal(initial?.startDate),
         endDate: toDatetimeLocal(initial?.endDate),
         groupId: initial?.groupId != null ? String(initial.groupId) : '',
+        measurementRole: initial?.measurementRole || '',
+        measurementKey: initial?.measurementKey || '',
+        prerequisitePhaseIds: initial?.prerequisitePhaseIds || [],
       })
       setError('')
     }
-  }, [open, initial])
+  }, [open, initial, phases])
 
   const handleSubmit = async e => {
     e.preventDefault()
@@ -49,8 +56,14 @@ export default function PhaseModal({ open, initial, designType, groups, onClose,
     try {
       const payload = {
         name: form.name.trim(),
+        phaseOrder: Number(form.phaseOrder),
         startDate: toISODateTime(form.startDate),
         endDate: toISODateTime(form.endDate),
+        measurementRole: form.measurementRole || null,
+        measurementKey: form.measurementKey.trim() || null,
+        clearMeasurementRole: !form.measurementRole,
+        clearMeasurementKey: !form.measurementKey.trim(),
+        prerequisitePhaseIds: form.prerequisitePhaseIds,
       }
       if (isBetween) {
         payload.groupId = form.groupId ? parseInt(form.groupId) : null
@@ -78,6 +91,28 @@ export default function PhaseModal({ open, initial, designType, groups, onClose,
           </div>
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
+              <label className={styles.formLabel} htmlFor="phase-order">Orden / visita</label>
+              <input id="phase-order" className={styles.formInput} type="number" min="1" value={form.phaseOrder} onChange={e => setForm(f => ({...f, phaseOrder: e.target.value}))} />
+            </div>
+            <div className={styles.formGroup}>
+              <label className={styles.formLabel} htmlFor="measurement-role">Rol de medicion <span className={styles.opt}>(opcional)</span></label>
+              <select id="measurement-role" className={styles.formInput} value={form.measurementRole} onChange={e => setForm(f => ({...f, measurementRole: e.target.value}))}>
+                <option value="">Sin especificar</option>
+                <option value="BASELINE">Linea base</option>
+                <option value="POST_INTERVENTION">Postintervencion</option>
+                <option value="FOLLOW_UP">Seguimiento</option>
+                <option value="INTERMEDIATE">Intermedia</option>
+                <option value="OTHER">Otra</option>
+              </select>
+            </div>
+          </div>
+          <div className={styles.formGroup}>
+            <label className={styles.formLabel} htmlFor="measurement-key">Clave de medicion <span className={styles.opt}>(opcional)</span></label>
+            <input id="measurement-key" className={styles.formInput} maxLength="100" value={form.measurementKey} onChange={e => setForm(f => ({...f, measurementKey: e.target.value}))} placeholder="Ej. BASELINE, POST, MONTH_6" />
+            <div className={styles.opt} style={{ marginTop: 5 }}>Usa la misma clave en los brazos que deban compararse en el mismo momento.</div>
+          </div>
+          <div className={styles.formRow}>
+            <div className={styles.formGroup}>
               <label className={styles.formLabel} htmlFor="phase-start">Inicio <span className={styles.opt}>(opcional)</span></label>
               <input id="phase-start" className={styles.formInput} type="datetime-local" value={form.startDate} onChange={e => setForm(f => ({...f, startDate: e.target.value}))} />
             </div>
@@ -93,6 +128,23 @@ export default function PhaseModal({ open, initial, designType, groups, onClose,
                 <option value="">Todos los participantes (fase común)</option>
                 {groups.map(g => <option key={g.id} value={String(g.id)}>{g.name}</option>)}
               </select>
+            </div>
+          )}
+          {phases.some(p => p.id !== initial?.id && p.phaseOrder < Number(form.phaseOrder)) && (
+            <div className={styles.formGroup}>
+              <div className={styles.formLabel}>Fases requeridas <span className={styles.opt}>(opcional)</span></div>
+              <div style={{ display: 'grid', gap: 7, marginTop: 6 }}>
+                {phases.filter(p => p.id !== initial?.id && p.phaseOrder < Number(form.phaseOrder)).map(p => {
+                  const selectedGroup = form.groupId ? Number(form.groupId) : null
+                  const compatible = p.groupId == null || (selectedGroup != null && p.groupId === selectedGroup)
+                  return (
+                    <label key={p.id} style={{ display: 'flex', gap: 8, alignItems: 'center', opacity: compatible ? 1 : 0.45 }}>
+                      <input type="checkbox" disabled={!compatible} checked={form.prerequisitePhaseIds.includes(p.id)} onChange={e => setForm(f => ({ ...f, prerequisitePhaseIds: e.target.checked ? [...f.prerequisitePhaseIds, p.id] : f.prerequisitePhaseIds.filter(id => id !== p.id) }))} />
+                      <span>{p.name} (orden {p.phaseOrder})</span>
+                    </label>
+                  )
+                })}
+              </div>
             </div>
           )}
           {error && <p className={styles.formError}>{error}</p>}

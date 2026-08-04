@@ -176,7 +176,9 @@ export function useExperimentDetail(id) {
       const updated = await phasesApi.updatePhase(id, phaseModal.initial.id, updatePayload)
       setPhases(ps => ps.map(p => p.id === updated.id ? updated : p))
     } else {
-      const payload = { ...data, phaseOrder: phases.length + 1 }
+      const knownOrders = phases.map(p => Number(p.phaseOrder)).filter(Number.isFinite)
+      const nextOrder = knownOrders.length > 0 ? Math.max(...knownOrders) + 1 : phases.length + 1
+      const payload = { ...data, phaseOrder: data.phaseOrder ?? nextOrder }
       const created = await phasesApi.createPhase(id, payload)
       setPhases(ps => [...ps, created])
       setActivePhaseQ(created.id)

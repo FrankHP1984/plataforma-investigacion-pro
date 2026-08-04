@@ -220,7 +220,7 @@ public class ExperimentManagementTools {
             name = "agregar_fase",
             description = "Agrega una fase a un experimento que sigue en DRAFT (borrador): POST "
                     + "/api/experiments/{id}/phases. El phaseOrder debe ser un entero >= 1, unico dentro "
-                    + "del experimento; si el diseno usa una unica linea temporal (PRETEST_POSTTEST o "
+                    + "del experimento, salvo fases paralelas de brazos distintos; si el diseno usa una unica linea temporal (PRETEST_POSTTEST o "
                     + "LONGITUDINAL), la fase con phaseOrder mas bajo debe tener tambien la fecha de "
                     + "inicio mas temprana. Requisitos minimos por tipo de diseno: PRETEST_POSTTEST "
                     + "necesita EXACTAMENTE 2 fases y cada una requiere endDate (para evitar solapamiento "
@@ -249,7 +249,7 @@ public class ExperimentManagementTools {
                     + "'Postest' o 'Semana 1'.")
             String name,
             @McpToolParam(required = true, description = "Orden de la fase dentro del experimento, "
-                    + "entero mayor o igual a 1. Debe ser unico por experimento.")
+                    + "entero mayor o igual a 1. Solo puede repetirse en fases de grupos distintos.")
             Integer phaseOrder,
             @McpToolParam(required = false, description = "Fecha/hora de inicio en formato ISO-8601 "
                     + "(ejemplo: 2026-08-01T09:00:00). Obligatoria en la practica para el diseno "
@@ -261,7 +261,13 @@ public class ExperimentManagementTools {
             @McpToolParam(required = false, description = "ID de un grupo ya creado en este experimento "
                     + "(con agregar_grupo), para asociar la fase a ese grupo. Relevante en disenos "
                     + "BETWEEN_SUBJECTS. Opcional.")
-            Long groupId
+            Long groupId,
+            @McpToolParam(required = false, description = "Rol metodologico: BASELINE, POST_INTERVENTION, FOLLOW_UP, INTERMEDIATE u OTHER.")
+            String measurementRole,
+            @McpToolParam(required = false, description = "Clave estable del momento de medicion. Usa exactamente la misma, por ejemplo MONTH_6, en las fases paralelas de todos los brazos que deban compararse.")
+            String measurementKey,
+            @McpToolParam(required = false, description = "IDs de fases anteriores que deben completarse antes de responder esta fase. Deben ser comunes o del mismo grupo.")
+            List<Long> prerequisitePhaseIds
     ) {
         try {
             Map<String, Object> body = new LinkedHashMap<>();
@@ -270,6 +276,9 @@ public class ExperimentManagementTools {
             putIfPresent(body, "startDate", startDate);
             putIfPresent(body, "endDate", endDate);
             putIfPresent(body, "groupId", groupId);
+            putIfPresent(body, "measurementRole", measurementRole);
+            putIfPresent(body, "measurementKey", measurementKey);
+            putIfPresent(body, "prerequisitePhaseIds", prerequisitePhaseIds);
             return platformClient.post("/api/experiments/" + experimentId + "/phases", body);
         } catch (PlatformApiException e) {
             return errorNode(e);
@@ -292,8 +301,8 @@ public class ExperimentManagementTools {
                     + "siempre, aunque no cambie: consulta consultar_experimento o consultar_preguntas_fase "
                     + "primero si no sabes el nombre actual.")
             String name,
-            @McpToolParam(required = false, description = "Nuevo orden de la fase (entero >= 1, unico por "
-                    + "experimento). Omitir si no cambia.")
+            @McpToolParam(required = false, description = "Nuevo orden de la fase (entero >= 1; puede "
+                    + "repetirse solo entre grupos distintos). Omitir si no cambia.")
             Integer phaseOrder,
             @McpToolParam(required = false, description = "Nueva fecha/hora de inicio en ISO-8601. Omitir "
                     + "si no cambia.")
@@ -307,7 +316,17 @@ public class ExperimentManagementTools {
             @McpToolParam(required = false, description = "Poner en true para QUITAR el grupo actualmente "
                     + "asignado a la fase (dejarla sin grupo). No usar junto con groupId. Si se omite, "
                     + "equivale a false (no toca el grupo actual salvo que se indique groupId).")
-            Boolean clearGroup
+            Boolean clearGroup,
+            @McpToolParam(required = false, description = "Nuevo rol metodologico de medicion.")
+            String measurementRole,
+            @McpToolParam(required = false, description = "Nueva clave estable del momento de medicion.")
+            String measurementKey,
+            @McpToolParam(required = false, description = "Lista completa de IDs de prerequisitos; una lista vacia elimina todos.")
+            List<Long> prerequisitePhaseIds,
+            @McpToolParam(required = false, description = "True para eliminar el rol de medicion actual.")
+            Boolean clearMeasurementRole,
+            @McpToolParam(required = false, description = "True para eliminar la clave de medicion actual.")
+            Boolean clearMeasurementKey
     ) {
         try {
             Map<String, Object> body = new LinkedHashMap<>();
@@ -317,6 +336,11 @@ public class ExperimentManagementTools {
             putIfPresent(body, "endDate", endDate);
             putIfPresent(body, "groupId", groupId);
             body.put("clearGroup", clearGroup != null && clearGroup);
+            putIfPresent(body, "measurementRole", measurementRole);
+            putIfPresent(body, "measurementKey", measurementKey);
+            putIfPresent(body, "prerequisitePhaseIds", prerequisitePhaseIds);
+            body.put("clearMeasurementRole", clearMeasurementRole != null && clearMeasurementRole);
+            body.put("clearMeasurementKey", clearMeasurementKey != null && clearMeasurementKey);
             return platformClient.put("/api/experiments/phases/" + phaseId, body);
         } catch (PlatformApiException e) {
             return errorNode(e);
