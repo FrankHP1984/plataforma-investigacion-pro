@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Sidebar from '../../components/layout/Sidebar'
 import { searchOrganizations, createOrganization } from '../../api/organizations'
+import { claimOrganization } from '../../api/affiliations'
 import styles from './Organizations.module.css'
 
 const TYPE_LABELS = {
@@ -54,6 +55,24 @@ export default function Organizations() {
     loadOrganizations(query, page)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page])
+
+  // Fase D: reclamar una organización del catálogo para poder aprobar sus afiliaciones. El
+  // backend solo lo permite si el correo pertenece al dominio institucional y nadie la ha
+  // reclamado todavía; aquí basta con mostrar el motivo cuando lo rechaza.
+  const [claimFeedback, setClaimFeedback] = useState(null)
+
+  const handleClaim = async (org) => {
+    if (!window.confirm(
+      `¿Reclamar la administración de ${org.name}? Pasarás a ser quien aprueba o rechaza las `
+      + 'solicitudes de afiliación de los estudios a esta institución.'
+    )) return
+    try {
+      await claimOrganization(org.id)
+      setClaimFeedback({ id: org.id, ok: true, message: 'Ya administras esta organización.' })
+    } catch (error) {
+      setClaimFeedback({ id: org.id, ok: false, message: error.message || 'No se pudo reclamar' })
+    }
+  }
 
   const openCreateModal = () => {
     setForm({ ...initialForm, name: query })
@@ -134,6 +153,21 @@ export default function Organizations() {
                   <span className={`${styles.badge} ${org.verified ? styles.badgeVerified : styles.badgePending}`}>
                     {org.verified ? 'Verificada' : 'Pendiente de verificar'}
                   </span>
+                  <button
+                    className={styles.btnGhost}
+                    title="Reclamar la administración de esta organización"
+                    onClick={() => handleClaim(org)}
+                  >
+                    Reclamar
+                  </button>
+                  {claimFeedback?.id === org.id && (
+                    <span
+                      className={styles.orgMeta}
+                      style={{ color: claimFeedback.ok ? 'var(--cyan)' : 'var(--danger)' }}
+                    >
+                      {claimFeedback.message}
+                    </span>
+                  )}
                 </div>
               ))
             )}

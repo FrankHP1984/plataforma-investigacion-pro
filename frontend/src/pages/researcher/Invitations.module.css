@@ -54,6 +54,25 @@
   line-height: 1.6;
 }
 
+.sectionSeparator {
+  margin: 28px 0 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.sectionTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.sectionDesc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
 .card {
   background: var(--card);
   border: 1px solid var(--border);

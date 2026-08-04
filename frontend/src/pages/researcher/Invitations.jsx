@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Sidebar from '../../components/layout/Sidebar'
 import * as collaboratorsApi from '../../api/collaborators'
+import * as affiliationsApi from '../../api/affiliations'
 import styles from './Invitations.module.css'
 
 // Fase C: bandeja de invitaciones a equipos de investigación. Nadie queda vinculado a un
@@ -20,6 +21,9 @@ const ROLE_DESC = {
 
 export default function Invitations() {
   const [invitations, setInvitations] = useState([])
+  // Fase D: solicitudes de afiliación que este usuario debe resolver como administrador de una
+  // organización. Solo tiene contenido para quien administra alguna institución.
+  const [affiliations, setAffiliations] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [processing, setProcessing] = useState(null)
@@ -27,7 +31,7 @@ export default function Invitations() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      setInvitations(await collaboratorsApi.getMyInvitations())
+      setInvitations(await collaboratorsApi.getMyInvitations() || [])
       setError('')
     } catch (e) {
       setError(e.message || 'No se pudieron cargar las invitaciones')
@@ -35,6 +39,18 @@ export default function Invitations() {
       setLoading(false)
     }
   }, [])
+
+  const loadAffiliations = useCallback(async () => {
+    try {
+      setAffiliations(await affiliationsApi.getPendingAffiliations() || [])
+    } catch {
+      // Que falle la bandeja institucional no debe impedir responder a las invitaciones de
+      // equipo: son dos cosas independientes que solo comparten pantalla.
+      setAffiliations([])
+    }
+  }, [])
+
+  useEffect(() => { loadAffiliations() }, [loadAffiliations])
 
   useEffect(() => { load() }, [load])
 
@@ -45,6 +61,18 @@ export default function Invitations() {
       await load()
     } catch (e) {
       setError(e.message || 'No se pudo completar la acción')
+    } finally {
+      setProcessing(null)
+    }
+  }
+
+  const resolverAfiliacion = async (id, accion) => {
+    setProcessing(`afiliacion-${id}`)
+    try {
+      await accion(id)
+      await loadAffiliations()
+    } catch (e) {
+      setError(e.message || 'No se pudo resolver la solicitud')
     } finally {
       setProcessing(null)
     }
@@ -101,6 +129,53 @@ export default function Invitations() {
                 </div>
               </div>
             ))
+          )}
+
+          {/* Fase D: cola del administrador de organización. Solo aparece si administra alguna
+              institución con solicitudes pendientes, para no ensuciar la pantalla al resto. */}
+          {affiliations.length > 0 && (
+            <>
+              <div className={styles.sectionSeparator}>
+                <div className={styles.sectionTitle}>Solicitudes de afiliación</div>
+                <div className={styles.sectionDesc}>
+                  Estudios que piden afiliarse a una organización que administras. Tu decisión es
+                  la que concede o deniega el respaldo institucional.
+                </div>
+              </div>
+              {affiliations.map((af) => (
+                <div className={styles.card} key={af.id}>
+                  <div className={styles.cardBody}>
+                    <div className={styles.expTitle}>{af.experimentTitle}</div>
+                    <div className={styles.roleRow}>
+                      <span className={styles.badge}>{af.organizationName}</span>
+                      <span className={styles.roleDesc}>
+                        Solicitado por {af.requestedByEmail || 'un investigador'}
+                      </span>
+                    </div>
+                    <div className={styles.meta}>
+                      Solicitud recibida el{' '}
+                      {af.requestedAt ? new Date(af.requestedAt).toLocaleDateString('es-ES') : '—'}
+                    </div>
+                  </div>
+                  <div className={styles.actions}>
+                    <button
+                      className={styles.btnGhost}
+                      disabled={processing === `afiliacion-${af.id}`}
+                      onClick={() => resolverAfiliacion(af.id, affiliationsApi.rejectAffiliation)}
+                    >
+                      Rechazar
+                    </button>
+                    <button
+                      className={styles.btnPrimary}
+                      disabled={processing === `afiliacion-${af.id}`}
+                      onClick={() => resolverAfiliacion(af.id, affiliationsApi.approveAffiliation)}
+                    >
+                      {processing === `afiliacion-${af.id}` ? 'Procesando...' : 'Aprobar'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </>
           )}
         </div>
       </div>

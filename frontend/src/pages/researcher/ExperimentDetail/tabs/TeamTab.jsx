@@ -4,6 +4,7 @@ import styles from '../ExperimentDetail.module.css'
 import { IcoTrash, IcoPerson } from '../icons'
 import { useAuthContext } from '../../../../context/AuthContext'
 import * as collaboratorsApi from '../../../../api/collaborators'
+import AffiliationsSection from './AffiliationsSection'
 
 // Fase C: equipo de investigación del experimento. Quién puede hacer qué lo decide el backend;
 // aquí solo se ocultan las acciones que el rol actual no tiene, para no ofrecer botones que
@@ -35,7 +36,7 @@ export default function TeamTab({ detail }) {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      setTeam(await collaboratorsApi.getTeam(id))
+      setTeam(await collaboratorsApi.getTeam(id) || [])
       setError('')
     } catch (e) {
       setError(e.message || 'No se pudo cargar el equipo')
@@ -240,6 +241,10 @@ export default function TeamTab({ detail }) {
           </div>
         </>
       )}
+
+      {/* Fase D: qué instituciones respaldan el estudio. Comparte pestaña con el equipo porque
+          responde a la misma pregunta: quién está detrás de esta investigación. */}
+      <AffiliationsSection experimentId={id} soyPi={soyPi} />
 
       {/* Modal de invitación */}
       {inviteOpen && (
