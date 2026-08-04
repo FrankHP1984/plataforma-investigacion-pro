@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Protege las llamadas al servidor MCP (/mcp) exigiendo el access_token
@@ -22,10 +23,13 @@ public class McpBearerAuthFilter extends OncePerRequestFilter {
 
     private final OAuthTokenRepository tokenRepository;
     private final CurrentPlatformKeyResolver keyResolver;
+    private final String resourceMetadataUrl;
 
-    public McpBearerAuthFilter(OAuthTokenRepository tokenRepository, CurrentPlatformKeyResolver keyResolver) {
+    public McpBearerAuthFilter(OAuthTokenRepository tokenRepository, CurrentPlatformKeyResolver keyResolver,
+                               String resourceMetadataUrl) {
         this.tokenRepository = tokenRepository;
         this.keyResolver = keyResolver;
+        this.resourceMetadataUrl = resourceMetadataUrl;
     }
 
     @Override
@@ -38,13 +42,13 @@ public class McpBearerAuthFilter extends OncePerRequestFilter {
 
         String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith("Bearer ")) {
-            unauthorized(response, "Falta el header Authorization: Bearer <access_token>.");
+            unauthorized(response, "Falta el header Authorization: Bearer <access_token>.", false);
             return;
         }
         String accessToken = header.substring("Bearer ".length());
         OAuthToken token = tokenRepository.findById(accessToken).orElse(null);
         if (token == null) {
-            unauthorized(response, "access_token invalido.");
+            unauthorized(response, "access_token invalido.", true);
             return;
         }
 
@@ -56,9 +60,14 @@ public class McpBearerAuthFilter extends OncePerRequestFilter {
         }
     }
 
-    private void unauthorized(HttpServletResponse response, String message) throws IOException {
+    private void unauthorized(HttpServletResponse response, String message, boolean invalidToken) throws IOException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        String challenge = invalidToken
+                ? "Bearer error=\"invalid_token\", resource_metadata=\"" + resourceMetadataUrl + "\""
+                : "Bearer resource_metadata=\"" + resourceMetadataUrl + "\"";
+        response.setHeader("WWW-Authenticate", challenge);
         response.getWriter().write("{\"error\":\"invalid_token\",\"error_description\":\"" + message + "\"}");
     }
 }

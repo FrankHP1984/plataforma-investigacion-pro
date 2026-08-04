@@ -40,7 +40,10 @@ public class OAuthMetadataController {
         );
     }
 
-    @GetMapping("/.well-known/oauth-protected-resource")
+    @GetMapping({
+            "/.well-known/oauth-protected-resource",
+            "/.well-known/oauth-protected-resource/mcp"
+    })
     public Map<String, Object> protectedResourceMetadata() {
         return Map.of(
                 "resource", publicBaseUrl + "/mcp",
