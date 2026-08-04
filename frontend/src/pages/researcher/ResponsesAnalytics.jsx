@@ -175,6 +175,31 @@ function ComparisonsCard({ comparisons }) {
   )
 }
 
+function MixedAnalysisCard({ analysis }) {
+  if (!analysis?.applicable) return null
+  return (
+    <div className={`${styles.chartCard} ${styles.full}`}>
+      <div className={styles.chartHeader}>
+        <div>
+          <div className={styles.chartTitle}>Interacción del diseño mixto</div>
+          <div className={styles.chartSub}>Descriptivos grupo × condición × momento. La diferencia de diferencias no incluye todavía inferencia.</div>
+        </div>
+      </div>
+      <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
+        {analysis.interactions.map((item, index) => (
+          <div key={index} style={{ padding: 12, border: '1px solid var(--border)', borderRadius: 8 }}>
+            <div style={{ fontWeight: 600 }}>{item.questionText} · {item.measurementKey}</div>
+            <div style={{ color: 'var(--muted)', marginTop: 4, fontSize: 13 }}>
+              {item.groupNames.join(' vs. ')} · {item.conditionCodes.join(' vs. ')} · diferencia de diferencias = {item.differenceInDifferences}
+            </div>
+          </div>
+        ))}
+        {analysis.interactions.length === 0 && <div className={styles.chartSub}>Aún no hay una matriz 2 × 2 completa para calcular el contraste de interacción.</div>}
+      </div>
+    </div>
+  )
+}
+
 /* ─── Red de correlaciones (Fase 10, "network psychometrics" simplificado) ───
    Reutiliza /stats/relationships (Fase 5): mismo r/p ya calculados en el backend, aquí solo se
    visualizan como grafo los pares con |r| por encima de un umbral. No es un modelo de red
@@ -504,6 +529,7 @@ export default function ResponsesAnalytics() {
   const [questionMap, setQuestionMap] = useState({})
   const [overview,    setOverview]    = useState(null)
   const [comparisons, setComparisons] = useState(null)
+  const [mixedAnalysis, setMixedAnalysis] = useState(null)
   const [reliability, setReliability] = useState(null)
   const [relationships, setRelationships] = useState(null)
   const [qualitative, setQualitative] = useState(null)
@@ -523,6 +549,7 @@ export default function ResponsesAnalytics() {
         const respData   = await responsesApi.getExperimentResponses(id)
         const overviewData = await statsApi.getExperimentOverviewStats(id)
         const comparisonsData = await statsApi.getExperimentComparisons(id)
+        const mixedData = exp.designType === 'MIXED_SUBJECTS' ? await statsApi.getMixedAnalysis(id) : null
         const reliabilityData = await statsApi.getExperimentReliability(id)
         const relationshipsData = await statsApi.getExperimentRelationships(id)
         const qualitativeData = await statsApi.getExperimentQualitative(id)
@@ -534,6 +561,7 @@ export default function ResponsesAnalytics() {
         setGroups(groupsData)
         setOverview(overviewData)
         setComparisons(comparisonsData)
+        setMixedAnalysis(mixedData)
         setReliability(reliabilityData)
         setRelationships(relationshipsData)
         setQualitative(qualitativeData)
@@ -562,6 +590,9 @@ export default function ResponsesAnalytics() {
             ...r,
             enrollment_id: r.enrollmentId,
             question_id:   r.questionId,
+            study_event_id: r.studyEventId,
+            condition_code: r.conditionCode,
+            condition_name: r.conditionName,
             value:         valor,
           })
         }
@@ -613,20 +644,41 @@ export default function ResponsesAnalytics() {
   }
 
   function exportarCSV() {
-    const filas = [['Participante', 'Grupo', 'Pregunta', 'Fase', 'Tipo', 'Respuesta']]
+    const mixed = experiment?.designType === 'MIXED_SUBJECTS'
+    const filas = [[
+      'Participante', 'Grupo', 'Pregunta', 'Fase',
+      ...(mixed ? ['Evento', 'Condicion', 'Codigo condicion'] : []),
+      'Tipo', 'Respuesta',
+    ]]
 
-    const respuestasIndex = {}
-    for (const r of responses) {
-      respuestasIndex[`${r.enrollment_id}_${r.question_id}`] = r
-    }
+    if (mixed) {
+      const enrollmentById = Object.fromEntries(enrollments.map(e => [e.id, e]))
+      for (const r of responses) {
+        const e = enrollmentById[r.enrollment_id] || {}
+        const grupo = groupMap[e.group_id] || {}
+        const q = questionMap[r.question_id] || {}
+        filas.push([
+          `Participante #${e.participantId ?? r.enrollment_id}`,
+          grupo.name || '', q.text || `Pregunta #${r.question_id}`, q.phase_name || '',
+          r.study_event_id || '', r.condition_name || '', r.condition_code || '',
+          q.type || '', r.value,
+        ])
+      }
+    } else {
 
-    for (const e of enrollments) {
-      const grupo  = groupMap[e.group_id] || {}
-      const nombre = `Participante #${e.participantId}`
-      for (const q of Object.values(questionMap)) {
-        const r = respuestasIndex[`${e.id}_${q.id}`]
-        if (r) {
-          filas.push([nombre, grupo.name || '', q.text, q.phase_name || '', q.type || '', r.value])
+      const respuestasIndex = {}
+      for (const r of responses) {
+        respuestasIndex[`${r.enrollment_id}_${r.question_id}`] = r
+      }
+
+      for (const e of enrollments) {
+        const grupo  = groupMap[e.group_id] || {}
+        const nombre = `Participante #${e.participantId}`
+        for (const q of Object.values(questionMap)) {
+          const r = respuestasIndex[`${e.id}_${q.id}`]
+          if (r) {
+            filas.push([nombre, grupo.name || '', q.text, q.phase_name || '', q.type || '', r.value])
+          }
         }
       }
     }
@@ -793,6 +845,7 @@ export default function ResponsesAnalytics() {
           <div className={styles.analysisGrid}>
 
             <ComparisonsCard comparisons={comparisons} />
+            <MixedAnalysisCard analysis={mixedAnalysis} />
             <LongitudinalCard longitudinal={longitudinal} />
             <PowerCard power={power} />
             <RelationshipsCard relationships={relationships} />

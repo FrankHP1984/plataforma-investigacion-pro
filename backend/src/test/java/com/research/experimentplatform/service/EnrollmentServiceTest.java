@@ -299,6 +299,24 @@ class EnrollmentServiceTest {
         assertEquals(5L, result.getGroupId());
     }
 
+    @Test
+    void assignGroup_mixtoConSecuenciaAsignada_lanzaConflict() {
+        experiment.setDesignType(com.research.experimentplatform.model.DesignType.MIXED_SUBJECTS);
+        Group current = new Group("Control", "", null, experiment);
+        current.setId(4L);
+        Group requested = new Group("Intervencion", "", null, experiment);
+        requested.setId(5L);
+        Enrollment enrollment = new Enrollment(participant, experiment, EnrollmentStatus.ACTIVE);
+        enrollment.setId(20L);
+        enrollment.setGroup(current);
+        enrollment.getStudyEventAssignments().add(new com.research.experimentplatform.model.EnrollmentStudyEvent());
+
+        when(enrollmentRepository.findById(20L)).thenReturn(Optional.of(enrollment));
+        when(groupRepository.findById(5L)).thenReturn(Optional.of(requested));
+
+        assertThrows(ConflictException.class, () -> enrollmentService.assignGroup(20L, 5L));
+    }
+
     // --- updateEnrollmentStatus ---
 
     @Test

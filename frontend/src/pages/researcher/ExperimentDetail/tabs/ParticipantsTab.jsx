@@ -38,11 +38,11 @@ export default function ParticipantsTab({ detail }) {
     <div>
 
       {/* Aviso de asignacion automatica para Between-Subjects */}
-      {exp.designType === 'BETWEEN_SUBJECTS' && groups.length > 0 && (
+      {(exp.designType === 'BETWEEN_SUBJECTS' || exp.designType === 'MIXED_SUBJECTS') && groups.length > 0 && (
         <div style={{ marginBottom: 16, padding: '10px 14px', background: '#6C4DE608', borderRadius: 8, border: '1px solid #6C4DE622', fontSize: 13, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 8 }}>
           <IcoPeople />
           <span>
-            Experimento <strong>entre grupos</strong>: cada participante se asigna automaticamente al grupo con menos miembros al inscribirse.
+            Experimento <strong>{exp.designType === 'MIXED_SUBJECTS' ? 'mixto' : 'entre grupos'}</strong>: cada participante se asigna automaticamente al grupo con menos miembros al inscribirse.
             Puedes cambiar el grupo de cualquier participante usando el selector de la columna Grupo.
           </span>
         </div>

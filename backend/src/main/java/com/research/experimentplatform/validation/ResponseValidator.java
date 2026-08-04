@@ -70,6 +70,13 @@ public class ResponseValidator {
         }
     }
 
+    public void validateResponseNotDuplicate(Long enrollmentId, Long questionId, Long studyEventId) {
+        if (responseRepository.findByEnrollmentIdAndQuestionIdAndStudyEventId(
+                enrollmentId, questionId, studyEventId).isPresent()) {
+            throw new BadRequestException(ValidationMessages.RESPUESTA_YA_ENVIADA);
+        }
+    }
+
     public void validateAndSetResponseValue(Response response, Question question, SubmitResponseRequest request) {
         switch (question.getType()) {
             case TEXT:

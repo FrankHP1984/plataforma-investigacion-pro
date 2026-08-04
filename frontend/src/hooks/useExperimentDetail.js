@@ -112,7 +112,7 @@ export function useExperimentDetail(id) {
         errores.push(`Este diseño necesita exactamente 2 fases (Pretest y Postest), y tiene ${nFases}.`)
     }
 
-    if (design === 'BETWEEN_SUBJECTS') {
+    if (design === 'BETWEEN_SUBJECTS' || design === 'MIXED_SUBJECTS') {
       if (nGrupos < 2)
         errores.push(`Faltan grupos: necesitas al menos 2 grupos (uno por condición experimental), y solo tiene ${nGrupos}.`)
       if (nFases < 1)
@@ -169,7 +169,7 @@ export function useExperimentDetail(id) {
   const savePhase = async (data) => {
     if (phaseModal.initial?.id) {
       const updatePayload = { ...data }
-      if (exp?.designType === 'BETWEEN_SUBJECTS' && data.groupId === null) {
+      if ((exp?.designType === 'BETWEEN_SUBJECTS' || exp?.designType === 'MIXED_SUBJECTS') && data.groupId === null) {
         updatePayload.clearGroup = true
         delete updatePayload.groupId
       }

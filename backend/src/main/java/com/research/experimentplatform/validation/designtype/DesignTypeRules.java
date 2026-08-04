@@ -5,6 +5,7 @@ import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.model.Group;
 import com.research.experimentplatform.model.Phase;
+import com.research.experimentplatform.model.StudyEvent;
 
 import java.util.List;
 
@@ -46,6 +47,14 @@ public interface DesignTypeRules {
 
     /** Efectos al inscribir un participante (auto-asignación de grupo, generación de secuencia). */
     default void onParticipantEnrolled(Enrollment enrollment) {
+    }
+
+    /** Acceso y precedencia de un evento factorial concreto (solo MIXED_SUBJECTS). */
+    default void validateStudyEvent(Enrollment enrollment, StudyEvent event, Long enrollmentId) {
+    }
+
+    /** Validaciones adicionales antes de completar una inscripcion. */
+    default void validateCompletion(Enrollment enrollment) {
     }
 
     // Por defecto, las fases relevantes para completar la inscripción son las comunes (sin grupo)

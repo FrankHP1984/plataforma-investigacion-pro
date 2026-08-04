@@ -3,6 +3,7 @@ import { getEnrollment, completeEnrollment, signConsent } from '../api/enrollmen
 import { getExperiment } from '../api/experiments'
 import { getPhases } from '../api/phases'
 import { getPhaseQuestions, submitQuestionResponse, getEnrollmentResponses } from '../api/responses'
+import { getEnrollmentEvents } from '../api/mixedDesigns'
 
 // Toda la lógica de estado, carga y envío del cuestionario de un participante.
 // Questionnaire.jsx solo recibe este objeto y renderiza.
@@ -74,6 +75,51 @@ export function useQuestionnaire(enrollmentId) {
 
       const phases = await getPhases(enrollmentData.experimentId)
       const sorted = [...phases].sort((a, b) => a.phaseOrder - b.phaseOrder)
+
+      if (experimentData.designType === 'MIXED_SUBJECTS') {
+        const events = await getEnrollmentEvents(enrollmentId)
+        const existing = await getEnrollmentResponses(enrollmentId)
+        const answeredKeys = new Set(existing.map(r => r.studyEventId != null
+          ? `${r.studyEventId}:${r.questionId}`
+          : String(r.questionId)))
+        setYaRespondidas(answeredKeys)
+        let currentEvent = null
+        let currentQuestions = []
+        let currentEventIndex = -1
+        for (let i = 0; i < events.length; i++) {
+          const event = events[i]
+          const eventQuestions = await getPhaseQuestions(event.phaseId)
+          const incomplete = eventQuestions.some(q => !answeredKeys.has(`${event.studyEventId}:${q.id}`))
+          if (incomplete) {
+            currentEvent = event
+            currentQuestions = eventQuestions
+            currentEventIndex = i
+            break
+          }
+        }
+        if (!currentEvent) {
+          await completeEnrollment(enrollmentId).catch(() => {})
+          setCompleted(true)
+          setLoading(false)
+          return
+        }
+        if (currentEvent.startDate && new Date(currentEvent.startDate) > now) {
+          setWaitingFor({ reason: 'phase', label: currentEvent.phaseName, startDate: currentEvent.startDate })
+          setLoading(false)
+          return
+        }
+        const following = events[currentEventIndex + 1]
+        if (following) setNextPhase({ name: `${following.phaseName} / ${following.conditionName}`, startDate: following.startDate })
+        setQuestions(currentQuestions.map(q => ({
+          ...q,
+          responseKey: `${currentEvent.studyEventId}:${q.id}`,
+          studyEventId: currentEvent.studyEventId,
+          phaseName: currentEvent.phaseName,
+          conditionName: currentEvent.conditionName,
+        })))
+        setLoading(false)
+        return
+      }
 
       // Para WITHIN_SUBJECTS reordenamos las fases segun la secuencia asignada al participante
       let fasesOrdenadas = sorted
@@ -232,8 +278,10 @@ export function useQuestionnaire(enrollmentId) {
     [questions.length, currentIndex]
   )
 
+  const answerKey = question => question?.responseKey || String(question?.id)
+
   const handleAnswer = (value) => {
-    setAnswers({ ...answers, [currentQuestion.id]: value })
+    setAnswers({ ...answers, [answerKey(currentQuestion)]: value })
   }
 
   const handlePrevious = () => {
@@ -246,13 +294,15 @@ export function useQuestionnaire(enrollmentId) {
     setSubmitting(true)
     setError(null)
     try {
-      for (const [questionId, value] of Object.entries(answers)) {
+      for (const [responseKey, value] of Object.entries(answers)) {
+        const questionId = parseInt(responseKey.includes(':') ? responseKey.split(':')[1] : responseKey)
         // Si ya fue respondida antes, saltamos (las respuestas son inmutables)
-        if (yaRespondidas.has(parseInt(questionId))) {
+        if (yaRespondidas.has(responseKey) || yaRespondidas.has(questionId)) {
           continue
         }
-        const question = questions.find(q => q.id === parseInt(questionId))
-        const payload = { questionId: parseInt(questionId) }
+        const question = questions.find(q => answerKey(q) === responseKey)
+        const payload = { questionId }
+        if (question?.studyEventId != null) payload.studyEventId = question.studyEventId
         if (question?.type === 'BOOLEAN') {
           payload.booleanValue = Boolean(value)
         } else if (question?.type === 'NUMBER' || question?.type === 'SCALE') {
@@ -263,6 +313,13 @@ export function useQuestionnaire(enrollmentId) {
         await submitQuestionResponse(enrollmentId, payload)
       }
 
+      if (designType === 'MIXED_SUBJECTS' && nextPhase) {
+        setAnswers({})
+        setCurrentIndex(0)
+        setSubmitting(false)
+        await loadData()
+        return
+      }
       if (!nextPhase) {
         await completeEnrollment(enrollmentId).catch(() => {})
       }
@@ -272,7 +329,7 @@ export function useQuestionnaire(enrollmentId) {
       setError('No se pudieron enviar las respuestas')
       setSubmitting(false)
     }
-  }, [answers, yaRespondidas, questions, nextPhase, enrollmentId])
+  }, [answers, yaRespondidas, questions, nextPhase, enrollmentId, designType, loadData])
 
   const handleNext = async () => {
     if (currentIndex < questions.length - 1) {

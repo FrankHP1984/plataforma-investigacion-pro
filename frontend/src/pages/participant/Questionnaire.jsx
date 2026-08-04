@@ -42,7 +42,7 @@ export default function Questionnaire() {
 
   const renderInput = () => {
     if (!currentQuestion) return null
-    const val = answers[currentQuestion.id]
+    const val = answers[currentQuestion.responseKey || String(currentQuestion.id)]
 
     switch (currentQuestion.type) {
       case 'NUMBER':
@@ -365,7 +365,7 @@ export default function Questionnaire() {
           {currentQuestion?.phaseName && (
             <div className={styles.phasePill}>
               <div className={styles.phasePillDot}></div>
-              {currentQuestion.phaseName}
+              {currentQuestion.phaseName}{currentQuestion.conditionName ? ` / ${currentQuestion.conditionName}` : ''}
             </div>
           )}
 
@@ -399,7 +399,7 @@ export default function Questionnaire() {
                 <button
                   className={styles.btnPrimary}
                   onClick={handleNext}
-                  disabled={submitting || answers[currentQuestion.id] === undefined}
+                  disabled={submitting || answers[currentQuestion.responseKey || String(currentQuestion.id)] === undefined}
                 >
                   {submitting ? 'Enviando...' : currentIndex === questions.length - 1 ? 'Finalizar' : 'Siguiente'}
                 </button>

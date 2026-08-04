@@ -29,6 +29,10 @@ public class Group {
     @JoinColumn(name = "experiment_id", nullable = false)
     private Experiment experiment;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "factor_level_id")
+    private FactorLevel factorLevel;
+
     public Group(String name, String description, String color, Experiment experiment) {
         this.name = name;
         this.description = description;

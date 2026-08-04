@@ -28,12 +28,16 @@ import com.research.experimentplatform.dto.ScaleReliabilityDTO;
 import com.research.experimentplatform.dto.TextQuestionStatsDTO;
 import com.research.experimentplatform.dto.TostResultDTO;
 import com.research.experimentplatform.dto.WordFrequencyDTO;
+import com.research.experimentplatform.dto.ExperimentMixedAnalysisDTO;
+import com.research.experimentplatform.dto.MixedCellStatsDTO;
+import com.research.experimentplatform.dto.MixedInteractionContrastDTO;
 import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.model.DesignType;
 import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.EnrollmentStatus;
 import com.research.experimentplatform.model.Experiment;
+import com.research.experimentplatform.model.FactorLevel;
 import com.research.experimentplatform.model.Group;
 import com.research.experimentplatform.model.MeasurementScale;
 import com.research.experimentplatform.model.Phase;
@@ -489,6 +493,8 @@ public class StatsService {
 
         return switch (designType) {
             case BETWEEN_SUBJECTS -> compareBetweenSubjects(phases, groupNameByEnrollmentId, responsesByQuestionId);
+            case MIXED_SUBJECTS -> ExperimentComparisonsDTO.notApplicable(
+                    "Use /stats/mixed para analizar conjuntamente grupo, condicion y momento.");
             case WITHIN_SUBJECTS -> comparePaired(phases, responsesByQuestionId,
                     "Esta comparación por ahora solo soporta experimentos WITHIN_SUBJECTS de exactamente 2 "
                             + "condiciones; con 3 o más se necesita un ANOVA de medidas repetidas, todavía no implementado.");
@@ -582,6 +588,68 @@ public class StatsService {
         }
         return new ExperimentComparisonsDTO(true, null, comparisons);
     }
+
+    public ExperimentMixedAnalysisDTO getMixedAnalysis(Long experimentId, String supabaseId) {
+        Experiment experiment = experimentRepository.findById(experimentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
+        if (!ownershipChecker.canModify(experiment, supabaseId)) {
+            throw new ForbiddenException("You do not have permission to view stats for this experiment");
+        }
+        if (experiment.getDesignType() != DesignType.MIXED_SUBJECTS) {
+            return ExperimentMixedAnalysisDTO.notApplicable("Este endpoint solo aplica a MIXED_SUBJECTS.");
+        }
+
+        Map<MixedCellKey, DescriptiveStatistics> values = new LinkedHashMap<>();
+        for (Response response : responseRepository.findByExperimentId(experimentId)) {
+            if (response.getStudyEvent() == null || response.getNumericValue() == null
+                    || response.getEnrollment().getGroup() == null) continue;
+            Phase phase = response.getStudyEvent().getPhase();
+            String measurement = phase.getMeasurementKey() != null ? phase.getMeasurementKey() : phase.getName();
+            FactorLevel condition = response.getStudyEvent().getWithinLevel();
+            MixedCellKey key = new MixedCellKey(measurement, response.getQuestion().getText(),
+                    response.getEnrollment().getGroup().getName(), condition.getCode(), condition.getName());
+            values.computeIfAbsent(key, ignored -> new DescriptiveStatistics())
+                    .addValue(response.getNumericValue());
+        }
+        if (values.isEmpty()) {
+            return ExperimentMixedAnalysisDTO.notApplicable("Todavia no hay respuestas numericas asociadas a eventos mixtos.");
+        }
+
+        List<MixedCellStatsDTO> cells = values.entrySet().stream().map(entry -> {
+            MixedCellKey k = entry.getKey();
+            DescriptiveStatistics s = entry.getValue();
+            return new MixedCellStatsDTO(k.measurementKey(), k.questionText(), k.groupName(),
+                    k.conditionCode(), k.conditionName(), s.getN(), round2(s.getMean()),
+                    s.getN() > 1 ? round2(s.getStandardDeviation()) : null);
+        }).toList();
+
+        Map<MixedOutcomeKey, List<MixedCellStatsDTO>> byOutcome = cells.stream().collect(Collectors.groupingBy(
+                c -> new MixedOutcomeKey(c.measurementKey(), c.questionText()), LinkedHashMap::new, Collectors.toList()));
+        List<MixedInteractionContrastDTO> interactions = new ArrayList<>();
+        for (Map.Entry<MixedOutcomeKey, List<MixedCellStatsDTO>> entry : byOutcome.entrySet()) {
+            List<String> groups = entry.getValue().stream().map(MixedCellStatsDTO::groupName).distinct().sorted().toList();
+            List<String> conditions = entry.getValue().stream().map(MixedCellStatsDTO::conditionCode).distinct().sorted().toList();
+            if (groups.size() != 2 || conditions.size() != 2) continue;
+            Map<String, Double> means = entry.getValue().stream().collect(Collectors.toMap(
+                    c -> c.groupName() + "\u0000" + c.conditionCode(), MixedCellStatsDTO::mean, (a, b) -> a));
+            Double g1c1 = means.get(groups.get(0) + "\u0000" + conditions.get(0));
+            Double g1c2 = means.get(groups.get(0) + "\u0000" + conditions.get(1));
+            Double g2c1 = means.get(groups.get(1) + "\u0000" + conditions.get(0));
+            Double g2c2 = means.get(groups.get(1) + "\u0000" + conditions.get(1));
+            if (g1c1 != null && g1c2 != null && g2c1 != null && g2c2 != null) {
+                interactions.add(new MixedInteractionContrastDTO(entry.getKey().measurementKey(),
+                        entry.getKey().questionText(), groups, conditions,
+                        round2((g2c2 - g2c1) - (g1c2 - g1c1))));
+            }
+        }
+        return new ExperimentMixedAnalysisDTO(true,
+                "Descriptivos por celda y diferencia de diferencias; la inferencia requiere un modelo mixto validado.",
+                cells, interactions);
+    }
+
+    private record MixedCellKey(String measurementKey, String questionText, String groupName,
+                                String conditionCode, String conditionName) {}
+    private record MixedOutcomeKey(String measurementKey, String questionText) {}
 
     private ComparisonResultDTO withMeasurementKey(ComparisonResultDTO result, String measurementKey) {
         return new ComparisonResultDTO(result.comparisonType(), result.questionText(), measurementKey,

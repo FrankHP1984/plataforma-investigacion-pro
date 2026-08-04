@@ -8,6 +8,9 @@ public class ResponseDTO {
     private Long enrollmentId;
     private Long questionId;
     private String questionText;
+    private Long studyEventId;
+    private String conditionCode;
+    private String conditionName;
     private String textValue;
     private Integer numericValue;
     private Boolean booleanValue;
@@ -17,12 +20,16 @@ public class ResponseDTO {
     }
 
     public ResponseDTO(Long id, Long enrollmentId, Long questionId, String questionText,
+                       Long studyEventId, String conditionCode, String conditionName,
                        String textValue, Integer numericValue, Boolean booleanValue,
                        LocalDateTime submittedAt) {
         this.id = id;
         this.enrollmentId = enrollmentId;
         this.questionId = questionId;
         this.questionText = questionText;
+        this.studyEventId = studyEventId;
+        this.conditionCode = conditionCode;
+        this.conditionName = conditionName;
         this.textValue = textValue;
         this.numericValue = numericValue;
         this.booleanValue = booleanValue;
@@ -60,6 +67,13 @@ public class ResponseDTO {
     public void setQuestionText(String questionText) {
         this.questionText = questionText;
     }
+
+    public Long getStudyEventId() { return studyEventId; }
+    public void setStudyEventId(Long studyEventId) { this.studyEventId = studyEventId; }
+    public String getConditionCode() { return conditionCode; }
+    public void setConditionCode(String conditionCode) { this.conditionCode = conditionCode; }
+    public String getConditionName() { return conditionName; }
+    public void setConditionName(String conditionName) { this.conditionName = conditionName; }
 
     public String getTextValue() {
         return textValue;

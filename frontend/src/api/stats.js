@@ -10,6 +10,9 @@ export const getExperimentOverviewStats = (experimentId) =>
 export const getExperimentComparisons = (experimentId) =>
   api.get(`/experiments/${experimentId}/stats/comparisons`).then((r) => r.data)
 
+export const getMixedAnalysis = (experimentId) =>
+  api.get(`/experiments/${experimentId}/stats/mixed`).then((r) => r.data)
+
 // Pestaña "Fiabilidad": alfa de Cronbach, correlación ítem-total y puntuación compuesta por cada
 // escala definida (ver api/scales.js). applicable=false si el investigador aún no definió ninguna.
 export const getExperimentReliability = (experimentId) =>

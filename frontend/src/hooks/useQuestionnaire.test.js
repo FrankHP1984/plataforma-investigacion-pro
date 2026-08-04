@@ -5,11 +5,13 @@ import * as enrollmentsApi from '../api/enrollments'
 import * as experimentsApi from '../api/experiments'
 import * as phasesApi from '../api/phases'
 import * as responsesApi from '../api/responses'
+import * as mixedDesignsApi from '../api/mixedDesigns'
 
 vi.mock('../api/enrollments')
 vi.mock('../api/experiments')
 vi.mock('../api/phases')
 vi.mock('../api/responses')
+vi.mock('../api/mixedDesigns')
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -163,5 +165,40 @@ describe('useQuestionnaire', () => {
 
     expect(responsesApi.submitQuestionResponse).not.toHaveBeenCalled()
     expect(result.current.completed).toBe(true)
+  })
+
+  it('en un diseno mixto envia la respuesta con el evento asignado', async () => {
+    enrollmentsApi.getEnrollment.mockResolvedValue({ status: 'ACTIVE', experimentId: 1, consentSignedAt: '2020-01-01' })
+    experimentsApi.getExperiment.mockResolvedValue({
+      designType: 'MIXED_SUBJECTS', status: 'ACTIVE', consentText: null,
+    })
+    phasesApi.getPhases.mockResolvedValue([{ id: 2, name: 'Post', phaseOrder: 1, startDate: null }])
+    mixedDesignsApi.getEnrollmentEvents.mockResolvedValue([
+      { studyEventId: 50, phaseId: 2, phaseName: 'Post', conditionName: 'Tarea A', startDate: null },
+      { studyEventId: 51, phaseId: 2, phaseName: 'Post', conditionName: 'Tarea B', startDate: null },
+    ])
+    responsesApi.getPhaseQuestions.mockResolvedValue([{ id: 10, type: 'NUMBER', text: 'Puntuacion' }])
+    responsesApi.getEnrollmentResponses
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([{ studyEventId: 50, questionId: 10 }])
+    responsesApi.submitQuestionResponse.mockResolvedValue({})
+    enrollmentsApi.completeEnrollment.mockResolvedValue({})
+
+    const { result } = renderHook(() => useQuestionnaire(1))
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    expect(result.current.currentQuestion).toMatchObject({
+      id: 10, studyEventId: 50, conditionName: 'Tarea A', responseKey: '50:10',
+    })
+    act(() => result.current.handleAnswer('7'))
+    await act(async () => result.current.handleNext())
+
+    expect(responsesApi.submitQuestionResponse).toHaveBeenCalledWith(1, {
+      questionId: 10, studyEventId: 50, numericValue: 7,
+    })
+    await waitFor(() => expect(result.current.currentQuestion).toMatchObject({
+      id: 10, studyEventId: 51, conditionName: 'Tarea B', responseKey: '51:10',
+    }))
+    expect(result.current.completed).toBe(false)
   })
 })

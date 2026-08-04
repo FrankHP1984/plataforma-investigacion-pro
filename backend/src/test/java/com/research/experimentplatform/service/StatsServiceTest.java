@@ -11,6 +11,7 @@ import com.research.experimentplatform.dto.ExperimentReliabilityDTO;
 import com.research.experimentplatform.dto.ExperimentRelationshipsDTO;
 import com.research.experimentplatform.dto.ExperimentPowerDTO;
 import com.research.experimentplatform.dto.ExperimentReportDTO;
+import com.research.experimentplatform.dto.ExperimentMixedAnalysisDTO;
 import com.research.experimentplatform.dto.LongitudinalQuestionDTO;
 import com.research.experimentplatform.dto.PowerAnalysisItemDTO;
 import com.research.experimentplatform.dto.QuestionOverviewStatsDTO;
@@ -24,6 +25,9 @@ import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.EnrollmentStatus;
 import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.model.Group;
+import com.research.experimentplatform.model.DesignFactor;
+import com.research.experimentplatform.model.FactorLevel;
+import com.research.experimentplatform.model.StudyEvent;
 import com.research.experimentplatform.model.MeasurementScale;
 import com.research.experimentplatform.model.Participant;
 import com.research.experimentplatform.model.Phase;
@@ -1101,6 +1105,38 @@ class StatsServiceTest {
         assertEquals(1, result.comparisons().size());
         assertEquals("POST", result.comparisons().get(0).measurementKey());
         assertEquals(List.of("Control", "Intervencion"), result.comparisons().get(0).groupNames());
+    }
+
+    @Test
+    void getMixedAnalysis_calculaCeldasYDiferenciaDeDiferencias() {
+        experiment.setDesignType(DesignType.MIXED_SUBJECTS);
+        phase.setMeasurementKey("POST");
+        Group control = new Group("Control", null, null, experiment); control.setId(1L);
+        Group treatment = new Group("Tratamiento", null, null, experiment); treatment.setId(2L);
+        DesignFactor factor = new DesignFactor(); factor.setId(10L);
+        FactorLevel a = new FactorLevel(); a.setId(11L); a.setFactor(factor); a.setCode("A"); a.setName("A"); a.setLevelOrder(1);
+        FactorLevel b = new FactorLevel(); b.setId(12L); b.setFactor(factor); b.setCode("B"); b.setName("B"); b.setLevelOrder(2);
+        StudyEvent eventA = new StudyEvent(); eventA.setId(21L); eventA.setExperiment(experiment); eventA.setPhase(phase); eventA.setWithinLevel(a);
+        StudyEvent eventB = new StudyEvent(); eventB.setId(22L); eventB.setExperiment(experiment); eventB.setPhase(phase); eventB.setWithinLevel(b);
+        Question question = new Question("Resultado", QuestionType.SCALE, phase, 1); question.setId(30L);
+        Enrollment c1 = enrollmentWithGroup(1L, control);
+        Enrollment c2 = enrollmentWithGroup(2L, control);
+        Enrollment t1 = enrollmentWithGroup(3L, treatment);
+        Enrollment t2 = enrollmentWithGroup(4L, treatment);
+        Response ca = numericResponse(c1, question, 1); ca.setStudyEvent(eventA);
+        Response cb = numericResponse(c2, question, 3); cb.setStudyEvent(eventB);
+        Response ta = numericResponse(t1, question, 2); ta.setStudyEvent(eventA);
+        Response tb = numericResponse(t2, question, 8); tb.setStudyEvent(eventB);
+
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
+        when(ownershipChecker.canModify(experiment, "supabase-owner")).thenReturn(true);
+        when(responseRepository.findByExperimentId(1L)).thenReturn(List.of(ca, cb, ta, tb));
+
+        ExperimentMixedAnalysisDTO result = statsService.getMixedAnalysis(1L, "supabase-owner");
+
+        assertTrue(result.applicable());
+        assertEquals(4, result.cells().size());
+        assertEquals(4.0, result.interactions().get(0).differenceInDifferences());
     }
 
     @Test

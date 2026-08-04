@@ -20,7 +20,7 @@ export default function GroupsTab({ detail }) {
       </div>
 
       {/* Banner de asignacion automatica — solo para Between-Subjects */}
-      {exp.designType === 'BETWEEN_SUBJECTS' && groups.length > 0 && (
+      {(exp.designType === 'BETWEEN_SUBJECTS' || exp.designType === 'MIXED_SUBJECTS') && groups.length > 0 && (
         <div style={{ marginBottom: 20, padding: '14px 18px', background: '#6C4DE610', borderRadius: 10, border: '1px solid #6C4DE633' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
             <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--violet)' }}>Asignacion automatica activa</div>

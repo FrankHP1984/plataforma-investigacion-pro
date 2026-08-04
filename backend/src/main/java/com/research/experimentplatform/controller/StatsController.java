@@ -9,6 +9,7 @@ import com.research.experimentplatform.dto.ExperimentReliabilityDTO;
 import com.research.experimentplatform.dto.ExperimentRelationshipsDTO;
 import com.research.experimentplatform.dto.ExperimentReportDTO;
 import com.research.experimentplatform.dto.ExperimentStatsDTO;
+import com.research.experimentplatform.dto.ExperimentMixedAnalysisDTO;
 import com.research.experimentplatform.service.StatsService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
@@ -61,6 +62,14 @@ public class StatsController {
             Authentication authentication) {
         String supabaseId = (String) authentication.getDetails();
         return ResponseEntity.ok(statsService.getExperimentComparisons(experimentId, supabaseId));
+    }
+
+    @GetMapping("/{experimentId}/stats/mixed")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    public ResponseEntity<ExperimentMixedAnalysisDTO> getMixedAnalysis(
+            @PathVariable Long experimentId, Authentication authentication) {
+        return ResponseEntity.ok(statsService.getMixedAnalysis(experimentId,
+                (String) authentication.getDetails()));
     }
 
     // Pestaña "Fiabilidad" (Fase 4): alfa de Cronbach, correlación ítem-total y puntuación

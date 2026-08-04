@@ -17,6 +17,13 @@ public interface ResponseRepository extends JpaRepository<Response, Long> {
     List<Response> findByQuestionId(Long questionId);
     
     Optional<Response> findByEnrollmentIdAndQuestionId(Long enrollmentId, Long questionId);
+
+    Optional<Response> findByEnrollmentIdAndQuestionIdAndStudyEventId(
+            Long enrollmentId, Long questionId, Long studyEventId);
+
+    @Query("SELECT r FROM Response r WHERE r.enrollment.id = :enrollmentId AND r.studyEvent.id = :studyEventId")
+    List<Response> findByEnrollmentIdAndStudyEventId(@Param("enrollmentId") Long enrollmentId,
+                                                      @Param("studyEventId") Long studyEventId);
     
     @Query("SELECT r FROM Response r WHERE r.enrollment.id = :enrollmentId AND r.question.phase.id = :phaseId")
     List<Response> findByEnrollmentIdAndPhaseId(@Param("enrollmentId") Long enrollmentId, @Param("phaseId") Long phaseId);

@@ -121,8 +121,9 @@ public class EnrollmentService {
         if (requestedGroupId == null) {
             return;
         }
-        if (enrollment.getExperiment().getDesignType() != DesignType.BETWEEN_SUBJECTS) {
-            throw new BadRequestException("Groups can only be assigned in BETWEEN_SUBJECTS experiments");
+        if (enrollment.getExperiment().getDesignType() != DesignType.BETWEEN_SUBJECTS
+                && enrollment.getExperiment().getDesignType() != DesignType.MIXED_SUBJECTS) {
+            throw new BadRequestException("Groups can only be assigned in BETWEEN_SUBJECTS or MIXED_SUBJECTS experiments");
         }
 
         Group group = groupRepository.findById(requestedGroupId)
@@ -198,8 +199,9 @@ public class EnrollmentService {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found"));
 
-        if (enrollment.getExperiment().getDesignType() != DesignType.BETWEEN_SUBJECTS) {
-            throw new BadRequestException("Groups can only be assigned in BETWEEN_SUBJECTS experiments");
+        if (enrollment.getExperiment().getDesignType() != DesignType.BETWEEN_SUBJECTS
+                && enrollment.getExperiment().getDesignType() != DesignType.MIXED_SUBJECTS) {
+            throw new BadRequestException("Groups can only be assigned in BETWEEN_SUBJECTS or MIXED_SUBJECTS experiments");
         }
 
         Group requestedGroup = null;
@@ -218,6 +220,10 @@ public class EnrollmentService {
         if (enrollment.getStatus() == EnrollmentStatus.COMPLETED
                 || enrollment.getStatus() == EnrollmentStatus.WITHDRAWN) {
             throw new BadRequestException("The group cannot be changed after the enrollment has closed");
+        }
+        if (enrollment.getExperiment().getDesignType() == DesignType.MIXED_SUBJECTS
+                && !enrollment.getStudyEventAssignments().isEmpty()) {
+            throw new ConflictException("The group cannot be changed after the mixed-design sequence has been assigned");
         }
         if (responseRepository.existsByEnrollmentId(enrollmentId)) {
             throw new ConflictException("The group cannot be changed after participation has started");
@@ -260,6 +266,7 @@ public class EnrollmentService {
 
         List<Phase> allPhases = phaseRepository.findByExperimentId(experiment.getId());
         DesignTypeRules rules = designTypeRulesRegistry.get(experiment.getDesignType());
+        rules.validateCompletion(enrollment);
         List<Long> relevantPhaseIds = rules.relevantPhaseIdsForCompletion(enrollment, allPhases);
 
         for (Long phaseId : relevantPhaseIds) {

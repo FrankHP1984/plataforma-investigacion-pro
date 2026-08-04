@@ -24,7 +24,7 @@ export default function PhaseModal({ open, initial, designType, groups, phases =
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const isBetween = designType === 'BETWEEN_SUBJECTS'
+  const isBetween = designType === 'BETWEEN_SUBJECTS' || designType === 'MIXED_SUBJECTS'
 
   useEffect(() => {
     if (open) {

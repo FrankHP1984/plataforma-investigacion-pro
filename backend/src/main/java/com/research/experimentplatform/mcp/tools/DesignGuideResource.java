@@ -31,7 +31,7 @@ public class DesignGuideResource {
                     + "investigacion del usuario, los requisitos minimos de configuracion de cada "
                     + "diseno (numero de grupos/fases), y las trampas metodologicas mas comunes de cada "
                     + "uno. Explica que BETWEEN_SUBJECTS admite pretest, postest y seguimientos mediante "
-                    + "fases, y que los cinco valores no agotan todas las dimensiones metodologicas. "
+                    + "fases, y que los seis valores no agotan todas las dimensiones metodologicas. "
                     + "Documenta measurementRole, measurementKey, dependencias ejecutables y ordenes "
                     + "paralelos por brazo para estudios con mediciones repetidas. "
                     + "Consultala junto con guia_protocolo_investigacion antes de crear o activar "

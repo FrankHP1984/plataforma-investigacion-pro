@@ -31,10 +31,13 @@ el calendario y el contenido de la recogida.
 - Si cada participante se asigna a un brazo o condición excluyente, usa `BETWEEN_SUBJECTS`, aunque
   además haya basal, postest y múltiples seguimientos.
 - Si cada participante recorre todas las condiciones, usa `WITHIN_SUBJECTS`.
+- Si cada participante se asigna a un brazo y, además, recorre todas las condiciones repetidas,
+  usa `MIXED_SUBJECTS`: los grupos son el factor entre sujetos, las condiciones son el factor
+  intra-sujeto y las fases son los momentos de medición.
 - `PRETEST_POSTTEST` y `LONGITUDINAL` son plantillas especializadas para medidas repetidas cuando
   no se necesita asignación a brazos de la plataforma.
 
-No presentes los cinco valores como descripciones científicas totalmente excluyentes. Un protocolo
+No presentes los seis valores como descripciones científicas totalmente excluyentes. Un protocolo
 puede ser, en lenguaje metodológico, «entre sujetos y longitudinal»; en Epistelaris se representa
 como `BETWEEN_SUBJECTS` con varias fases temporales.
 
@@ -45,7 +48,8 @@ como `BETWEEN_SUBJECTS` con varias fases temporales.
 Usa estas preguntas para orientar al investigador hacia el diseño correcto:
 
 1. **¿Se asigna cada participante a uno de varios brazos o condiciones excluyentes?**
-   - Sí → **Entre-sujetos**, aunque se mida antes, después y en seguimientos. Representa esos
+   - Sí, y además cada participante recorre todas las condiciones repetidas → **Mixto**.
+   - Sí, pero no recorre condiciones repetidas → **Entre-sujetos**, aunque se mida antes, después y en seguimientos. Representa esos
      momentos mediante fases comunes o específicas de grupo.
 
 2. **¿Los mismos participantes pasan por todas las condiciones experimentales?**
@@ -107,6 +111,26 @@ experimentales y observa a todos con el mismo cuestionario.
 - Si el investigador no ha pensado en el orden, adviértele: es la trampa clásica de este diseño.
 
 **Ejemplo.** Cada participante resuelve tareas con tres tipos de interfaz distintos, y se compara su tiempo en las tres.
+
+---
+
+## Diseño mixto (Mixed-Subjects)
+
+**Concepto.** Combina un factor entre sujetos y otro intra-sujeto. Cada participante permanece en
+un solo brazo, pero completa todas las condiciones repetidas dentro de ese brazo.
+
+**Configuración.** Crea al menos dos grupos y una o más fases de medición. Después configura el
+factor intra-sujeto con dos o más condiciones, una semilla reproducible y `WILLIAMS`,
+`LATIN_SQUARE` o `FIXED`. Epistelaris genera eventos fase × condición, reutiliza las preguntas de
+la fase y asigna una secuencia contrabalanceada por separado dentro de cada brazo.
+
+**Análisis.** La plataforma entrega descriptivos por celda grupo × condición × momento y, para una
+matriz 2 × 2 completa, la diferencia de diferencias. No presenta esa cantidad descriptiva como una
+prueba inferencial: la inferencia confirmatoria requiere un modelo mixto validado.
+
+**Riesgos.** Arrastre entre condiciones, desequilibrio de secuencias, celdas vacías, abandono y
+confundir fase temporal con condición experimental. Usa orden fijo únicamente si el protocolo lo
+justifica y documenta periodos de lavado cuando proceda.
 
 ---
 
@@ -177,6 +201,7 @@ experimentales y observa a todos con el mismo cuestionario.
 |---|---|---|---|---|
 | Entre-sujetos | Cada persona permanece en un brazo; puede medirse repetidamente | Libre: basal, post y seguimientos mediante fases | ≥ 2 grupos; cada grupo con fase propia | Diferencias previas y secuencia temporal no forzada |
 | Intra-sujetos | Sí, en todas | No | ≥ 2 fases | Efectos de orden |
+| Mixto | Cada persona permanece en un brazo y completa todas las condiciones repetidas | Libre: las fases son momentos; las condiciones forman el eje intra-sujeto | ≥ 2 grupos, ≥ 1 fase y ≥ 2 condiciones | Confundir momento con condición o ignorar el arrastre |
 | Pretest-Postest | Sí, normalmente una cohorte sin brazos | Antes/después | Exactamente 2 fases, ambas con fecha de fin | Sin control, causa ambigua |
 | Longitudinal | Sí, normalmente una cohorte sin brazos | Varios momentos | ≥ 2 fases; todas con inicio | Abandono y solapamientos |
 | Transversal | Una medición por participante | Un momento | Exactamente 1 fase, sin grupos experimentales | Confundir asociación con cambio |

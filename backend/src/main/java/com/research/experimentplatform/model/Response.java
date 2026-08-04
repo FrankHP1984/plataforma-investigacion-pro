@@ -7,9 +7,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "responses", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"enrollment_id", "question_id"})
-})
+@Table(name = "responses")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -26,6 +24,10 @@ public class Response {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "question_id", nullable = false)
     private Question question;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "study_event_id")
+    private StudyEvent studyEvent;
 
     @Column(length = 2000)
     private String textValue;

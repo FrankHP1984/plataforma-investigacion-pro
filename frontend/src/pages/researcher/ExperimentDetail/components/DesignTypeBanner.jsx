@@ -64,6 +64,18 @@ const BANNER_CONTENT = {
     ],
     tip: 'Consejo: asegúrate de que haya suficiente tiempo o separación entre condiciones para evitar el efecto de arrastre (carry-over effect), especialmente si las condiciones implican aprendizaje o fatiga.',
   },
+  MIXED_SUBJECTS: {
+    accent: '#22D3EE', titleColor: '#22D3EE', tipColor: '#22D3EE99',
+    title: 'Diseño mixto entre/intra sujeto',
+    intro: <>Cada participante pertenece a <strong>un brazo</strong> y recorre <strong>todas las condiciones intra-sujeto</strong> en una secuencia asignada dentro de ese brazo.</>,
+    items: [
+      <><strong>Dos o más grupos</strong>, que forman el factor entre sujetos.</>,
+      <><strong>Una o más fases</strong>, que representan momentos de medición y reutilizan sus preguntas en cada condición.</>,
+      <>Configura el factor intra-sujeto, sus condiciones, el método de contrabalanceo y la semilla en la pestaña <strong>Diseño mixto</strong>.</>,
+      <>La plataforma genera eventos fase × condición y conserva la secuencia exacta asignada a cada inscripción.</>,
+    ],
+    tip: 'Williams equilibra posición y arrastre de primer orden; usa orden fijo sólo cuando el protocolo lo justifique.',
+  },
 }
 
 export default function DesignTypeBanner({ designType }) {

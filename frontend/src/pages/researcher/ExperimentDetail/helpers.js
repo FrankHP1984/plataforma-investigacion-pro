@@ -5,6 +5,7 @@ export const DESIGN_LABEL = {
   PRETEST_POSTTEST:  'Pretest–Postest',
   BETWEEN_SUBJECTS: 'Entre grupos',
   WITHIN_SUBJECTS:  'Intra sujeto',
+  MIXED_SUBJECTS:   'Mixto entre/intra sujeto',
   LONGITUDINAL:     'Longitudinal',
   CROSS_SECTIONAL:  'Transversal',
 }
@@ -26,6 +27,7 @@ export const DESIGN_PHASE_DESC = {
   BETWEEN_SUBJECTS:  'Brazos paralelos con fases comunes o por grupo; admite basal, post y seguimientos.',
   LONGITUDINAL:      'Plantilla de seguimiento temporal para una cohorte sin brazos asignados.',
   WITHIN_SUBJECTS:   'Todos los participantes pasan por todas las condiciones en orden.',
+  MIXED_SUBJECTS:    'Brazos entre sujetos combinados con condiciones repetidas y contrabalanceadas.',
   CROSS_SECTIONAL:   'Medicion en un unico momento. Requiere exactamente una fase.',
 }
 

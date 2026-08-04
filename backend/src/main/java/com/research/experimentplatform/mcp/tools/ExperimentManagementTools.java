@@ -64,7 +64,7 @@ public class ExperimentManagementTools {
             @McpToolParam(required = true, description = "Titulo del experimento (maximo 255 caracteres).")
             String title,
             @McpToolParam(required = true, description = "Estrategia operativa principal. Debe ser exactamente "
-                    + "uno de: PRETEST_POSTTEST, BETWEEN_SUBJECTS, WITHIN_SUBJECTS, LONGITUDINAL, "
+                    + "uno de: PRETEST_POSTTEST, BETWEEN_SUBJECTS, WITHIN_SUBJECTS, MIXED_SUBJECTS, LONGITUDINAL, "
                     + "CROSS_SECTIONAL. Si hay brazos asignados, usa BETWEEN_SUBJECTS aunque el protocolo "
                     + "tambien tenga pretest, postest o seguimientos mediante fases. Consulta el recurso "
                     + "guia_disenos_experimentales si no estas seguro de cual corresponde.")
@@ -120,7 +120,7 @@ public class ExperimentManagementTools {
                     + "Omitir si no se quiere cambiar.")
             String description,
             @McpToolParam(required = false, description = "Nueva estrategia operativa de diseno (PRETEST_POSTTEST, "
-                    + "BETWEEN_SUBJECTS, WITHIN_SUBJECTS, LONGITUDINAL o CROSS_SECTIONAL). Solo se puede "
+                    + "BETWEEN_SUBJECTS, WITHIN_SUBJECTS, MIXED_SUBJECTS, LONGITUDINAL o CROSS_SECTIONAL). Solo se puede "
                     + "cambiar mientras el experimento sigue en DRAFT. Omitir si no se quiere cambiar.")
             String designType,
             @McpToolParam(required = false, description = "Nueva fecha/hora de inicio en ISO-8601. No se "
@@ -157,7 +157,7 @@ public class ExperimentManagementTools {
             name = "agregar_grupo",
             description = "Agrega un grupo experimental a un experimento que sigue en DRAFT (borrador): "
                     + "POST /api/experiments/{id}/groups. Solo tiene sentido en experimentos con "
-                    + "designType=BETWEEN_SUBJECTS, que necesitan al menos 2 grupos antes de poder "
+                    + "designType=BETWEEN_SUBJECTS o MIXED_SUBJECTS, que necesitan al menos 2 grupos antes de poder "
                     + "activarse. En otros tipos de diseno no hace falta usar esta herramienta."
     )
     public JsonNode agregarGrupo(
@@ -211,6 +211,53 @@ public class ExperimentManagementTools {
             putIfPresent(body, "description", description);
             putIfPresent(body, "color", color);
             return platformClient.put("/api/experiments/groups/" + groupId, body);
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(
+            name = "configurar_diseno_mixto",
+            description = "Configura un experimento MIXED_SUBJECTS despues de crear al menos dos grupos, "
+                    + "una fase y sus preguntas. Define el factor entre sujetos, el factor intra-sujeto, "
+                    + "sus condiciones y el contrabalanceo. La plataforma genera la matriz fase x condicion, "
+                    + "normaliza los codigos y persiste secuencias separadamente dentro de cada brazo. "
+                    + "Volver a llamar en DRAFT regenera la configuracion completa."
+    )
+    public JsonNode configurarDisenoMixto(
+            @McpToolParam(required = true, description = "ID del experimento MIXED_SUBJECTS en DRAFT.")
+            Long experimentId,
+            @McpToolParam(required = true, description = "Nombre del factor entre sujetos, por ejemplo Brazo.")
+            String betweenFactorName,
+            @McpToolParam(required = true, description = "Nombre del factor intra-sujeto, por ejemplo Condicion de tarea.")
+            String withinFactorName,
+            @McpToolParam(required = true, description = "Nombres de dos o mas condiciones, en el orden metodologico previsto.")
+            List<String> conditionNames,
+            @McpToolParam(required = true, description = "Codigos estables correspondientes a conditionNames, por ejemplo A y B.")
+            List<String> conditionCodes,
+            @McpToolParam(required = true, description = "FIXED, LATIN_SQUARE o WILLIAMS. WILLIAMS es la opcion recomendada.")
+            String sequenceMethod,
+            @McpToolParam(required = true, description = "Semilla numerica reproducible para generar las secuencias.")
+            Long seed
+    ) {
+        if (conditionNames == null || conditionCodes == null || conditionNames.size() != conditionCodes.size()) {
+            ObjectNode error = objectMapper.createObjectNode();
+            error.put("error", true);
+            error.put("message", "conditionNames y conditionCodes deben tener la misma longitud");
+            return error;
+        }
+        List<Map<String, String>> levels = new java.util.ArrayList<>();
+        for (int i = 0; i < conditionNames.size(); i++) {
+            levels.add(Map.of("name", conditionNames.get(i), "code", conditionCodes.get(i)));
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("betweenFactorName", betweenFactorName);
+        body.put("withinFactorName", withinFactorName);
+        body.put("withinLevels", levels);
+        body.put("sequenceMethod", sequenceMethod);
+        body.put("seed", seed);
+        try {
+            return platformClient.put("/api/mixed-designs/experiments/" + experimentId, body);
         } catch (PlatformApiException e) {
             return errorNode(e);
         }

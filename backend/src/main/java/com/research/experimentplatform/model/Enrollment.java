@@ -48,6 +48,10 @@ public class Enrollment {
     @OneToMany(mappedBy = "enrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Response> responses = new ArrayList<>();
 
+    @OneToMany(mappedBy = "enrollment", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("sequenceOrder ASC")
+    private List<EnrollmentStudyEvent> studyEventAssignments = new ArrayList<>();
+
     @PrePersist
     protected void onCreate() {
         enrolledAt = LocalDateTime.now();

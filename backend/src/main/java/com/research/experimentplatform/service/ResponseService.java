@@ -8,11 +8,14 @@ import com.research.experimentplatform.model.EnrollmentStatus;
 import com.research.experimentplatform.model.Phase;
 import com.research.experimentplatform.model.Question;
 import com.research.experimentplatform.model.Response;
+import com.research.experimentplatform.model.StudyEvent;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.repository.EnrollmentRepository;
 import com.research.experimentplatform.repository.PhaseRepository;
 import com.research.experimentplatform.repository.QuestionRepository;
 import com.research.experimentplatform.repository.ResponseRepository;
+import com.research.experimentplatform.repository.StudyEventRepository;
+import com.research.experimentplatform.validation.designtype.DesignTypeRulesRegistry;
 import com.research.experimentplatform.validation.ResponseValidator;
 import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.validation.ValidationMessages;
@@ -31,17 +34,23 @@ public class ResponseService {
     private final QuestionRepository questionRepository;
     private final PhaseRepository phaseRepository;
     private final ResponseValidator responseValidator;
+    private final StudyEventRepository studyEventRepository;
+    private final DesignTypeRulesRegistry designTypeRulesRegistry;
 
     public ResponseService(ResponseRepository responseRepository,
                           EnrollmentRepository enrollmentRepository,
                           QuestionRepository questionRepository,
                           PhaseRepository phaseRepository,
-                          ResponseValidator responseValidator) {
+                          ResponseValidator responseValidator,
+                          StudyEventRepository studyEventRepository,
+                          DesignTypeRulesRegistry designTypeRulesRegistry) {
         this.responseRepository = responseRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.questionRepository = questionRepository;
         this.phaseRepository = phaseRepository;
         this.responseValidator = responseValidator;
+        this.studyEventRepository = studyEventRepository;
+        this.designTypeRulesRegistry = designTypeRulesRegistry;
     }
 
     @Transactional
@@ -61,14 +70,21 @@ public class ResponseService {
         LocalDateTime now = LocalDateTime.now();
         Phase phase = question.getPhase();
         DesignType designType = enrollment.getExperiment().getDesignType();
+        StudyEvent studyEvent = resolveStudyEvent(request.getStudyEventId(), designType, phase);
 
         responseValidator.validateTimeWindow(designType, phase, now);
         responseValidator.validateGroupAccess(designType, phase, enrollment);
-        validatePrerequisitesCompleted(enrollmentId, phase);
+        validatePrerequisitesCompleted(enrollmentId, phase, studyEvent);
         responseValidator.validateSequence(enrollment, phase, enrollmentId);
-        responseValidator.validateResponseNotDuplicate(enrollmentId, request.getQuestionId());
+        if (studyEvent != null) {
+            designTypeRulesRegistry.get(designType).validateStudyEvent(enrollment, studyEvent, enrollmentId);
+            responseValidator.validateResponseNotDuplicate(enrollmentId, request.getQuestionId(), studyEvent.getId());
+        } else {
+            responseValidator.validateResponseNotDuplicate(enrollmentId, request.getQuestionId());
+        }
 
         Response response = new Response(enrollment, question);
+        response.setStudyEvent(studyEvent);
 
         responseValidator.validateAndSetResponseValue(response, question, request);
 
@@ -134,6 +150,9 @@ public class ResponseService {
                 response.getEnrollment().getId(),
                 response.getQuestion().getId(),
                 response.getQuestion().getText(),
+                response.getStudyEvent() != null ? response.getStudyEvent().getId() : null,
+                response.getStudyEvent() != null ? response.getStudyEvent().getWithinLevel().getCode() : null,
+                response.getStudyEvent() != null ? response.getStudyEvent().getWithinLevel().getName() : null,
                 response.getTextValue(),
                 response.getNumericValue(),
                 response.getBooleanValue(),
@@ -141,10 +160,33 @@ public class ResponseService {
         );
     }
 
-    private void validatePrerequisitesCompleted(Long enrollmentId, Phase phase) {
+    private StudyEvent resolveStudyEvent(Long studyEventId, DesignType designType, Phase phase) {
+        if (designType == DesignType.MIXED_SUBJECTS) {
+            if (studyEventId == null) throw new BadRequestException("studyEventId is required for MIXED_SUBJECTS");
+            StudyEvent event = studyEventRepository.findById(studyEventId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Study event not found"));
+            if (!event.getPhase().getId().equals(phase.getId())) {
+                throw new BadRequestException("The question does not belong to the selected study event");
+            }
+            return event;
+        }
+        if (studyEventId != null) throw new BadRequestException("studyEventId only applies to MIXED_SUBJECTS");
+        return null;
+    }
+
+    private void validatePrerequisitesCompleted(Long enrollmentId, Phase phase, StudyEvent currentEvent) {
         for (Phase prerequisite : phase.getPrerequisites()) {
             long required = questionRepository.countByPhaseId(prerequisite.getId());
-            long answered = responseRepository.findByEnrollmentIdAndPhaseId(enrollmentId, prerequisite.getId()).size();
+            long answered;
+            if (currentEvent != null) {
+                StudyEvent prerequisiteEvent = studyEventRepository.findByPhaseIdAndWithinLevelId(
+                                prerequisite.getId(), currentEvent.getWithinLevel().getId())
+                        .orElseThrow(() -> new BadRequestException("Missing prerequisite event for this condition"));
+                answered = responseRepository.findByEnrollmentIdAndStudyEventId(
+                        enrollmentId, prerequisiteEvent.getId()).size();
+            } else {
+                answered = responseRepository.findByEnrollmentIdAndPhaseId(enrollmentId, prerequisite.getId()).size();
+            }
             if (answered < required) {
                 throw new BadRequestException(ValidationMessages.faseAnteriorIncompleta(prerequisite.getName()));
             }
