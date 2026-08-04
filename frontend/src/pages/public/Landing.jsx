@@ -447,7 +447,7 @@ export default function Landing() {
           </div>
           <div className={styles.featuresGrid}>
             {[
-              { color: 'violet', icon: 'experimentos',   title: 'Diseño experimental estructurado', desc: 'Define el tipo de diseño — pretest-postest, entre sujetos o longitudinal — y estructura las fases y grupos de tu estudio con precisión metodológica.' },
+              { color: 'violet', icon: 'experimentos',   title: 'Diseño experimental estructurado', desc: 'Define la estrategia principal —por brazos, intra-sujeto o por calendario— y usa las fases para construir pretest, postest y seguimientos.' },
               { color: 'cyan',   icon: 'publicaciones',  title: 'Cuestionarios dinámicos',           desc: 'Crea formularios con preguntas de texto, escala, opción múltiple, numéricas o booleanas. Cada fase puede tener su propio conjunto de preguntas.' },
               { color: 'mixed',  icon: 'participantes',  title: 'Gestión de participantes',          desc: 'Invita participantes mediante enlace único. Asignalos a grupos de forma manual o automática y monitoriza su progreso en tiempo real.' },
               { color: 'violet', icon: 'datos',           title: 'Recogida de datos rigurosa',        desc: 'Valida el tipo de cada respuesta automáticamente. Los datos se almacenan con trazabilidad completa: participante, fase, fecha y grupo.' },
@@ -475,7 +475,7 @@ export default function Landing() {
           <div className={styles.howInner}>
             <div className={styles.steps}>
               {[
-                { n: '1', title: 'Crea tu experimento',                  desc: 'Define el título, tipo de diseño y fechas. El experimento empieza en borrador — puedes configurarlo antes de activarlo.' },
+                { n: '1', title: 'Crea tu experimento',                  desc: 'Define el título, la estrategia de ejecución y las fechas. El experimento empieza en borrador — puedes configurarlo antes de activarlo.' },
                 { n: '2', title: 'Configura fases, grupos y preguntas',  desc: 'Estructura tu protocolo: crea fases temporales, define grupos de participantes y diseña los cuestionarios de cada fase.' },
                 { n: '3', title: 'Invita a los participantes',            desc: 'Genera un enlace único de invitación. Los participantes rellenan sus datos y quedan inscritos al estudio directamente.' },
                 { n: '4', title: 'Recoge y exporta los datos',            desc: 'Monitoriza las respuestas en tiempo real. Cuando el estudio termina, exporta todo a CSV y analiza con tus herramientas habituales.' },
@@ -502,12 +502,12 @@ export default function Landing() {
           <div className={`${styles.fadeIn}`} ref={mcpRef}>
             <div className={styles.sectionTag}><img src={sparkleAccent} alt="" className={styles.tagSparkle} /> Integración con IA</div>
             <h2 className={styles.sectionTitle}>Tu investigación, accesible<br />desde cualquier IA compatible con MCP</h2>
-            <p className={styles.sectionSubtitle}>Epistelaris expone un servidor MCP (Model Context Protocol) para que puedas consultar tus experimentos, grupos, fases y respuestas directamente desde tu asistente de IA — sin cambiar de herramienta ni escribir consultas técnicas.</p>
+            <p className={styles.sectionSubtitle}>Epistelaris expone un servidor MCP (Model Context Protocol) para consultar tus estudios, convertir una idea en un protocolo riguroso y configurar experimentos en borrador desde tu asistente de IA.</p>
           </div>
           <div className={styles.featuresGrid}>
             {[
-              { color: 'violet', icon: 'analisis',     title: 'Consulta en lenguaje natural', desc: 'Pregunta por el estado de tus experimentos, fases o respuestas y obtén el dato directamente, sin pasar por el panel.' },
-              { color: 'cyan',   icon: 'etica',         title: 'Solo lectura, siempre',        desc: 'El acceso vía MCP es de solo lectura: nunca crea, modifica ni elimina datos de tu cuenta ni de tus estudios.' },
+              { color: 'violet', icon: 'analisis',     title: 'Protocolo metodológico guiado', desc: 'Estructura pregunta, hipótesis, muestra, mediciones, sesgos, análisis, ética y datos antes de crear el estudio.' },
+              { color: 'cyan',   icon: 'etica',         title: 'Escritura bajo tu control',    desc: 'Puede crear y editar borradores cuando se lo pidas, pero no elimina datos y confirma contigo las acciones irreversibles.' },
               { color: 'mixed',  icon: 'datos',         title: 'Compatible con Claude y más',  desc: 'Conecta Epistelaris a Claude o a cualquier cliente compatible con el estándar abierto Model Context Protocol.' },
             ].map(({ color, icon, title, desc }) => (
               <div key={title} className={styles.featureCard}>

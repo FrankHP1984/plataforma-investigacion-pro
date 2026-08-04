@@ -8,10 +8,12 @@ import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.exception.ConflictException;
 import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.model.Enrollment;
+import com.research.experimentplatform.model.DesignType;
 import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.model.Invitation;
 import com.research.experimentplatform.model.InvitationStatus;
+import com.research.experimentplatform.model.Group;
 import com.research.experimentplatform.model.Participant;
 import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.model.UserRole;
@@ -36,6 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -148,6 +152,18 @@ class InvitationServiceTest {
                 invitationService.createInvitation(1L, request, "supa-inv-1"));
     }
 
+    @Test
+    void createInvitation_conGrupoFueraDeBetweenSubjects_lanzaBadRequest() {
+        experimento.setDesignType(DesignType.WITHIN_SUBJECTS);
+        CreateInvitationRequest request = new CreateInvitationRequest("participante@test.com", 7L);
+
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experimento));
+        when(ownershipChecker.canModify(experimento, "supa-inv-1")).thenReturn(true);
+
+        assertThrows(BadRequestException.class, () ->
+                invitationService.createInvitation(1L, request, "supa-inv-1"));
+    }
+
     // --- acceptInvitation ---
 
     @Test
@@ -164,17 +180,41 @@ class InvitationServiceTest {
         when(userRepository.findBySupabaseId("supa-part-1")).thenReturn(Optional.of(participanteUser));
         when(participantRepository.findByUserId(2L)).thenReturn(Optional.of(participante));
         when(enrollmentRepository.existsByParticipantIdAndExperimentId(1L, 1L)).thenReturn(false);
-        when(enrollmentRepository.save(any(Enrollment.class))).thenAnswer(i -> {
-            Enrollment e = i.getArgument(0);
-            e.setId(10L);
-            return e;
-        });
         when(invitationRepository.save(any(Invitation.class))).thenAnswer(i -> i.getArgument(0));
-        when(enrollmentService.toDTO(any(Enrollment.class))).thenReturn(new EnrollmentDTO());
+        when(enrollmentService.createEnrollment(eq(participante), eq(experimento),
+                eq(com.research.experimentplatform.model.EnrollmentStatus.ACTIVE), eq(null)))
+                .thenReturn(new EnrollmentDTO());
 
         EnrollmentDTO result = invitationService.acceptInvitation("token-valido", request, "supa-part-1");
 
         assertNotNull(result);
+        assertEquals(InvitationStatus.ACCEPTED, invitacion.getStatus());
+    }
+
+    @Test
+    void acceptInvitation_conGrupoExplicito_loConservaEnLaInscripcion() {
+        experimento.setDesignType(DesignType.BETWEEN_SUBJECTS);
+        Group grupo = new Group("Intervención", "", null, experimento);
+        grupo.setId(7L);
+        Invitation invitacion = new Invitation(experimento, "participante@test.com", grupo,
+                LocalDateTime.now().plusDays(7));
+        invitacion.setStatus(InvitationStatus.PENDING);
+        invitacion.setToken("token-grupo");
+        AcceptInvitationRequest request = new AcceptInvitationRequest(true, null, null, null, null);
+
+        when(invitationRepository.findByToken("token-grupo")).thenReturn(Optional.of(invitacion));
+        when(userRepository.findBySupabaseId("supa-part-1")).thenReturn(Optional.of(participanteUser));
+        when(participantRepository.findByUserId(2L)).thenReturn(Optional.of(participante));
+        when(enrollmentRepository.existsByParticipantIdAndExperimentId(1L, 1L)).thenReturn(false);
+        when(enrollmentService.createEnrollment(eq(participante), eq(experimento),
+                eq(com.research.experimentplatform.model.EnrollmentStatus.ACTIVE), eq(7L)))
+                .thenReturn(new EnrollmentDTO());
+        when(invitationRepository.save(any(Invitation.class))).thenAnswer(i -> i.getArgument(0));
+
+        invitationService.acceptInvitation("token-grupo", request, "supa-part-1");
+
+        verify(enrollmentService).createEnrollment(participante, experimento,
+                com.research.experimentplatform.model.EnrollmentStatus.ACTIVE, 7L);
         assertEquals(InvitationStatus.ACCEPTED, invitacion.getStatus());
     }
 

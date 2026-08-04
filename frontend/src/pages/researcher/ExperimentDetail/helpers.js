@@ -22,11 +22,11 @@ export const ENROLL_STATUS_LABEL = { ACTIVE: 'Activo', PENDING: 'Pendiente', COM
 export const ENROLL_STATUS_CSS   = { ACTIVE: 'eActive', PENDING: 'ePending', COMPLETED: 'eCompleted', WITHDRAWN: 'eWithdrawn' }
 
 export const DESIGN_PHASE_DESC = {
-  PRETEST_POSTTEST:  'Medicion inicial y final en los mismos participantes.',
-  BETWEEN_SUBJECTS:  'Cada fase puede asignarse a un grupo concreto o ser comun para todos.',
-  LONGITUDINAL:      'Cada fase es un punto temporal del seguimiento (T1, T2...).',
+  PRETEST_POSTTEST:  'Plantilla de medicion inicial y final para una cohorte sin brazos asignados.',
+  BETWEEN_SUBJECTS:  'Brazos paralelos con fases comunes o por grupo; admite basal, post y seguimientos.',
+  LONGITUDINAL:      'Plantilla de seguimiento temporal para una cohorte sin brazos asignados.',
   WITHIN_SUBJECTS:   'Todos los participantes pasan por todas las condiciones en orden.',
-  CROSS_SECTIONAL:   'Medicion en un unico momento. Suele bastar con una sola fase.',
+  CROSS_SECTIONAL:   'Medicion en un unico momento. Requiere exactamente una fase.',
 }
 
 export function getPhaseBadge(designType, index) {

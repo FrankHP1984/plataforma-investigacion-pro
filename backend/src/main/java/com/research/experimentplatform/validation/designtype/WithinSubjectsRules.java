@@ -78,6 +78,9 @@ public class WithinSubjectsRules implements DesignTypeRules {
     // Asigna una secuencia de fases rotada (contrabalanceo) al inscribirse.
     @Override
     public void onParticipantEnrolled(Enrollment enrollment) {
+        if (enrollment.getPhaseSequence() != null && !enrollment.getPhaseSequence().isBlank()) {
+            return;
+        }
         Experiment experiment = enrollment.getExperiment();
         List<Phase> fases = phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(experiment.getId());
         if (fases.isEmpty()) return;

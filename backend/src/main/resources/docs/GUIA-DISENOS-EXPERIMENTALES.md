@@ -2,6 +2,10 @@
 
 **Propósito de este documento.** Es el recurso metodológico que el servidor MCP expone a la IA. Cuando un investigador pide crear un experimento, la IA consulta esta guía para (1) identificar el diseño adecuado a su pregunta de investigación, (2) reunir los datos que ese diseño necesita, y (3) evitar configuraciones inválidas **antes** de llamar a la herramienta de creación.
 
+Esta guía resuelve la elección y configuración del diseño. Debe usarse junto con el recurso
+`guia_protocolo_investigacion`, que cubre el protocolo completo: hipótesis, desenlaces, muestra,
+asignación, medición, análisis, ética, datos y transparencia.
+
 > **Nota para el mantenedor (importante):** este documento debe mantenerse sincronizado con los validadores reales de la plataforma (`DesignTypeRules` y sus estrategias). Si un validador cambia una regla, esta guía debe reflejarlo. La plataforma es la fuente de verdad; este documento es su explicación. Una discrepancia haría que la IA prometiera algo que el backend rechaza.
 
 ---
@@ -18,36 +22,56 @@ Antes de crear ningún experimento:
 
 Regla de oro: **tu papel no es rellenar un formulario, es ayudar a diseñar un experimento válido.** Un investigador puede pedir algo metodológicamente incoherente; tu trabajo es reconducirlo con tacto.
 
+### Cómo interpretar `DesignType`
+
+`DesignType` selecciona la **regla operativa dominante** de Epistelaris; no pretende resumir por
+sí solo todas las dimensiones metodológicas del protocolo. Las fases completan esa regla y expresan
+el calendario y el contenido de la recogida.
+
+- Si cada participante se asigna a un brazo o condición excluyente, usa `BETWEEN_SUBJECTS`, aunque
+  además haya basal, postest y múltiples seguimientos.
+- Si cada participante recorre todas las condiciones, usa `WITHIN_SUBJECTS`.
+- `PRETEST_POSTTEST` y `LONGITUDINAL` son plantillas especializadas para medidas repetidas cuando
+  no se necesita asignación a brazos de la plataforma.
+
+No presentes los cinco valores como descripciones científicas totalmente excluyentes. Un protocolo
+puede ser, en lenguaje metodológico, «entre sujetos y longitudinal»; en Epistelaris se representa
+como `BETWEEN_SUBJECTS` con varias fases temporales.
+
 ---
 
 ## Árbol de decisión rápido
 
 Usa estas preguntas para orientar al investigador hacia el diseño correcto:
 
-1. **¿Los mismos participantes pasan por todas las condiciones, o cada participante ve solo una?**
-   - Los mismos → intra-sujetos, longitudinal o pretest-postest.
-   - Distintos participantes por condición → entre-sujetos o transversal.
+1. **¿Se asigna cada participante a uno de varios brazos o condiciones excluyentes?**
+   - Sí → **Entre-sujetos**, aunque se mida antes, después y en seguimientos. Representa esos
+     momentos mediante fases comunes o específicas de grupo.
 
-2. **¿Hay una intervención con una medición antes y otra después?**
-   - Sí → **Pretest-Postest**.
+2. **¿Los mismos participantes pasan por todas las condiciones experimentales?**
+   - Sí → **Intra-sujetos**.
 
-3. **¿Se estudia el cambio a lo largo del tiempo?**
-   - Mismos participantes medidos repetidamente durante un periodo largo → **Longitudinal**.
-   - Distintos grupos (p. ej., distintas edades) medidos en un solo momento → **Transversal**.
+3. **Si no hay brazos asignados por la plataforma, ¿hay una intervención concreta con una medición
+   antes y otra después?**
+   - Sí, con exactamente dos mediciones → **Pretest-Postest**.
 
-4. **¿Se comparan condiciones en un mismo momento, sin eje temporal?**
-   - Cada participante en una sola condición → **Entre-sujetos**.
-   - Cada participante en todas las condiciones → **Intra-sujetos**.
+4. **Si no hay brazos asignados, ¿se estudia cambio dentro de las mismas personas?**
+   - Sí, con mediciones repetidas en varios momentos → **Longitudinal**.
+   - No, los datos se recogen una sola vez para describir variables, prevalencias o relaciones → **Transversal**.
+
+Una única sesión de recogida no basta por sí sola para decidir: una comparación de tratamientos
+con participantes distintos sigue siendo entre-sujetos; un transversal no asigna condiciones
+experimentales y observa a todos con el mismo cuestionario.
 
 ---
 
 ## 1. Entre-sujetos (Between-Subjects)
 
-**Concepto.** Cada participante experimenta **una sola condición**. Se forman grupos distintos, uno por condición, y se comparan **entre** grupos. Imagina dos filas de personas: la fila A prueba una cosa, la fila B otra, y comparas las dos filas.
+**Concepto.** Cada participante queda asignado a **un solo brazo o condición**. Se forman grupos distintos y se comparan **entre** grupos. La misma persona puede ser medida tantas veces como requiera el protocolo dentro de su brazo: basal, postratamiento y seguimientos siguen siendo un diseño entre-sujetos en Epistelaris.
 
 **Cuándo usarlo.** Cuando exponer a la misma persona a varias condiciones la contaminaría — porque recordaría la primera, aprendería, o se cansaría. También cuando las condiciones son excluyentes (no puedes ser a la vez del grupo "placebo" y del grupo "fármaco").
 
-**Requisitos de configuración.** Al menos **2 grupos**, cada uno representando una condición. Sin dos grupos no hay nada que comparar.
+**Requisitos de configuración.** Al menos **2 grupos**, cada uno representando una condición. Cada grupo debe tener al menos **una fase asignada específicamente a él**, y cada fase debe contener al menos una pregunta. Las fases comunes pueden añadirse, pero no sustituyen la fase propia que exige cada grupo. No existe un máximo de fases: pueden utilizarse para pretest, postest y seguimiento longitudinal. Las fechas son opcionales, pero cuando se informan controlan la ventana de respuesta.
 
 **Ventajas.** Sin efectos de arrastre ni de práctica: cada persona llega "limpia" a su única condición.
 
@@ -55,8 +79,12 @@ Usa estas preguntas para orientar al investigador hacia el diseño correcto:
 - Un solo grupo: no hay comparación posible. El validador lo rechaza.
 - Diferencias entre grupos que en realidad venían de antes (no del tratamiento). Se mitiga con **asignación aleatoria** de participantes a grupos.
 - Necesita más participantes que un diseño intra-sujetos para la misma potencia estadística.
+- Las fechas controlan cuándo se puede responder, pero `BETWEEN_SUBJECTS` no obliga por sí solo a
+  completar la fase anterior. Si las ventanas se solapan, el protocolo debe contemplar ese riesgo.
+- Las fases equivalentes de brazos distintos no quedan enlazadas automáticamente como el mismo
+  momento de medición; usa nombres y órdenes consistentes para facilitar el análisis.
 
-**Ejemplo.** Grupo A estudia con música, grupo B en silencio; se compara el rendimiento en un examen entre ambos grupos.
+**Ejemplo.** Control e intervención completan una medición basal, otra postratamiento y un seguimiento a seis meses. Las fases pueden ser comunes cuando el instrumento sea compartido o específicas cuando el flujo difiera por brazo.
 
 ---
 
@@ -66,7 +94,7 @@ Usa estas preguntas para orientar al investigador hacia el diseño correcto:
 
 **Cuándo usarlo.** Cuando quieres máxima potencia estadística con pocos participantes, y cuando pasar por varias condiciones no arruina la medición. Cada persona es su propio control, lo que elimina las diferencias individuales de la comparación.
 
-**Requisitos de configuración.** Un grupo de participantes que recorre **varias fases o condiciones** sucesivas.
+**Requisitos de configuración.** Al menos **2 fases o condiciones**. Todos los participantes recorren todas las fases; no se crean grupos experimentales. Cada fase debe contener al menos una pregunta. La plataforma asigna a cada participante una secuencia rotada de las fases para reducir efectos de orden.
 
 **Ventajas.** Muchísima potencia con pocos sujetos; controla la variabilidad entre personas.
 
@@ -82,14 +110,15 @@ Usa estas preguntas para orientar al investigador hacia el diseño correcto:
 
 **Concepto.** Los **mismos participantes** se miden **antes y después** de una intervención, para detectar el cambio que esta produce. Una foto antes, una foto después, y comparas las dos.
 
-**Cuándo usarlo.** Cuando quieres medir el efecto de una intervención concreta sobre un mismo grupo.
+**Cuándo usarlo.** Como plantilla especializada cuando quieres medir antes y después a una misma cohorte sin asignarla a varios brazos de Epistelaris. Si existe control frente a intervención, usa `BETWEEN_SUBJECTS` y representa pretest y postest mediante fases.
 
-**Requisitos de configuración.** **Exactamente 2 fases.** La primera es el Pretest (medición basal), la segunda el Postest (medición final). El orden importa: la plataforma etiqueta automáticamente. **La intervención ocurre fuera de la plataforma**, entre las dos fases; la plataforma no la modela.
+**Requisitos de configuración.** **Exactamente 2 fases.** La primera por orden es el Pretest (medición basal) y la segunda el Postest (medición final). Ambas fases requieren **fecha de fin** para impedir solapamientos, y cada una debe contener al menos una pregunta. Si se indican fechas de inicio, su orden debe coincidir con el orden de las fases. **La intervención ocurre fuera de la plataforma**, entre las dos fases; la plataforma no la modela.
 
 **Ventajas.** Sencillo y directo para medir cambio pre/post.
 
 **Riesgos y errores comunes.**
 - Número de fases distinto de 2: el validador lo rechaza.
+- Omitir la fecha de fin de cualquiera de las dos fases: la plataforma no permitirá crearla o guardarla.
 - **Sin grupo de control**, el cambio observado podría deberse a otros factores (el paso del tiempo, la maduración, eventos externos), no a la intervención. Adviértelo: es la principal limitación de validez de este diseño.
 
 **Ejemplo.** Se mide la ansiedad de un grupo antes de un programa de mindfulness (Pretest), se aplica el programa fuera de la plataforma, y se vuelve a medir después (Postest).
@@ -102,13 +131,17 @@ Usa estas preguntas para orientar al investigador hacia el diseño correcto:
 
 **Cuándo usarlo.** Cuando la pregunta es sobre la **evolución** dentro de los mismos individuos: desarrollo, progresión, trayectorias.
 
-**Requisitos de configuración.** **Múltiples fases espaciadas en el tiempo**, con los mismos participantes en todas.
+**Requisitos de configuración.** Al menos **2 fases** con los mismos participantes. Todas requieren **fecha de inicio** y cada una debe contener al menos una pregunta. Para evitar solapamientos, todas las fases salvo la última deben tener **fecha de fin**; solo la última puede quedar abierta. El orden de las fases debe coincidir con el orden cronológico de sus fechas.
 
 **Ventajas.** Capta el cambio real dentro de cada persona; distingue evolución individual de diferencias entre personas.
 
 **Riesgos y errores comunes.**
 - **Attrition (abandono)**: participantes que se pierden por el camino a lo largo de un estudio largo. Es el mayor problema práctico.
-- Confundirlo con Pretest-Postest: si solo hay dos mediciones y una intervención en medio, es Pretest-Postest, no longitudinal. El longitudinal estudia el paso del tiempo, no el efecto de una intervención puntual.
+- Dejar una fase intermedia sin fecha de fin: se considera abierta indefinidamente y bloquea las fases posteriores por solapamiento.
+- Elegirlo para un estudio con brazos de control e intervención: en ese caso usa `BETWEEN_SUBJECTS`
+  y representa las distintas olas temporales mediante fases.
+- Confundirlo con la plantilla Pretest-Postest de una sola cohorte: si solo hay dos mediciones y una
+  intervención en medio, sin brazos asignados, la plantilla más específica es Pretest-Postest.
 - Coste y duración altos.
 
 **Ejemplo.** Se mide el vocabulario de un grupo de niños una vez al año durante cinco años para estudiar su desarrollo lingüístico.
@@ -117,19 +150,20 @@ Usa estas preguntas para orientar al investigador hacia el diseño correcto:
 
 ## 5. Transversal (Cross-Sectional)
 
-**Concepto.** **Distintos grupos** (por ejemplo, de distintas edades) se miden en **un único momento**. Una sola foto que capta a la vez a personas en distintas etapas. Es la alternativa rápida al longitudinal.
+**Concepto.** Todos los participantes responden el mismo instrumento en **un único momento**, sin seguimiento temporal ni asignación de condiciones experimentales. Es una fotografía de las variables medidas en una muestra.
 
-**Cuándo usarlo.** Cuando quieres comparar poblaciones o etapas sin esperar años. Un retrato del "ahora mismo" de varios grupos.
+**Cuándo usarlo.** Para encuestas, estudios de prevalencia o análisis de relaciones entre variables recogidas una sola vez. Si se quieren comparar edades, perfiles u otras cohortes, esas características se recogen como variables del cuestionario; no se modelan como grupos experimentales de la plataforma.
 
-**Requisitos de configuración.** **Varios grupos** medidos en un solo momento temporal.
+**Requisitos de configuración.** **Exactamente 1 fase**, con al menos una pregunta. No requiere grupos ni fechas. Todos los participantes ven el mismo cuestionario.
 
 **Ventajas.** Rápido y barato comparado con el longitudinal; sin abandono, porque no hay seguimiento en el tiempo.
 
 **Riesgos y errores comunes.**
-- **Efecto de cohorte**: las diferencias entre grupos de distinta edad pueden deberse a haber crecido en épocas distintas, no a la edad en sí. No se puede separar edad de generación con este diseño.
-- Interpretarlo como si fuera longitudinal: un transversal **no** demuestra cambio dentro de las personas, solo diferencias entre grupos en un momento dado. Adviértelo si el investigador saca conclusiones sobre "evolución".
+- Crear varias fases para representar cohortes o momentos: el validador exige exactamente una. Las cohortes deben representarse mediante variables medidas.
+- **Efecto de cohorte**: las diferencias entre perfiles de distinta edad pueden deberse a haber crecido en épocas distintas, no a la edad en sí.
+- Interpretarlo como si fuera longitudinal: un transversal **no** demuestra cambio dentro de las personas, solo asociaciones o diferencias observadas en un momento dado.
 
-**Ejemplo.** En un mismo mes se mide el uso de redes sociales en tres grupos de edad (15, 30 y 60 años) para comparar patrones.
+**Ejemplo.** En una única encuesta se registran la edad y el uso de redes sociales; después se estudia su relación o se comparan perfiles de edad a partir de esas variables.
 
 ---
 
@@ -137,11 +171,11 @@ Usa estas preguntas para orientar al investigador hacia el diseño correcto:
 
 | Diseño | ¿Mismos participantes? | Eje temporal | Configuración mínima | Trampa principal |
 |---|---|---|---|---|
-| Entre-sujetos | No, uno por condición | No | ≥ 2 grupos | Diferencias previas entre grupos |
-| Intra-sujetos | Sí, en todas | No | 1 grupo, varias fases | Efectos de orden |
-| Pretest-Postest | Sí | Antes/después | Exactamente 2 fases | Sin control, causa ambigua |
-| Longitudinal | Sí | Largo plazo | Varias fases espaciadas | Abandono |
-| Transversal | No, grupos distintos | Un momento | Varios grupos | Efecto de cohorte |
+| Entre-sujetos | Cada persona permanece en un brazo; puede medirse repetidamente | Libre: basal, post y seguimientos mediante fases | ≥ 2 grupos; cada grupo con fase propia | Diferencias previas y secuencia temporal no forzada |
+| Intra-sujetos | Sí, en todas | No | ≥ 2 fases | Efectos de orden |
+| Pretest-Postest | Sí, normalmente una cohorte sin brazos | Antes/después | Exactamente 2 fases, ambas con fecha de fin | Sin control, causa ambigua |
+| Longitudinal | Sí, normalmente una cohorte sin brazos | Varios momentos | ≥ 2 fases; todas con inicio | Abandono y solapamientos |
+| Transversal | Una medición por participante | Un momento | Exactamente 1 fase, sin grupos experimentales | Confundir asociación con cambio |
 
 ---
 

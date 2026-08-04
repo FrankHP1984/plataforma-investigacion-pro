@@ -32,6 +32,18 @@ function renderDashboard() {
 }
 
 describe('Dashboard — modal Nuevo experimento', () => {
+  it('explica que Entre grupos puede contener pretest, postest y seguimientos', async () => {
+    experimentsApi.getMyExperiments.mockResolvedValue({ content: [] })
+
+    renderDashboard()
+    const user = userEvent.setup()
+
+    await user.click((await screen.findAllByRole('button', { name: /nuevo experimento/i }))[0])
+
+    expect(screen.getByLabelText(/estrategia principal de ejecución/i)).toBeInTheDocument()
+    expect(screen.getByText(/elige Entre grupos aunque también haya pretest/i)).toBeInTheDocument()
+  })
+
   it('enviar con titulo vacio muestra el error de validación sin llamar a la API', async () => {
     experimentsApi.getMyExperiments.mockResolvedValue({ content: [] })
 

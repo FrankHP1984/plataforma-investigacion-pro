@@ -106,9 +106,11 @@ export default function McpIntegration() {
             </button>
             <h1 className={styles.title}>Conecta tu asistente de IA</h1>
             <p className={styles.subtitulo}>
-              Epistelaris expone un servidor MCP (Model Context Protocol) de solo lectura: tu asistente de IA
-              (Claude Desktop, Claude Code, u otro cliente compatible) puede consultar tus experimentos, grupos,
-              fases y respuestas directamente, sin cambiar de herramienta.
+              Epistelaris expone un servidor MCP (Model Context Protocol) de lectura y escritura: tu asistente de IA
+              (Claude Desktop, Claude Code, u otro cliente compatible) puede consultar tus datos y, cuando se lo pidas,
+              crear o configurar experimentos en borrador. No puede eliminar datos y debe pedirte confirmación antes
+              de activar o finalizar un experimento. También puede guiar el protocolo completo y auditar un borrador
+              para detectar incoherencias y decisiones metodológicas pendientes.
             </p>
           </div>
         </div>
@@ -135,7 +137,7 @@ export default function McpIntegration() {
               <li>Copia la URL de arriba.</li>
               <li>En tu cliente de IA, añade un nuevo conector o servidor MCP remoto pegando esa URL.</li>
               <li>Te pedirá iniciar sesión: usa tu mismo email y contraseña de Epistelaris. El login ocurre en tu navegador — tu asistente de IA nunca ve tu contraseña.</li>
-              <li>Ya puedes preguntarle por tus experimentos, fases, grupos y respuestas.</li>
+              <li>Ya puedes consultar tus datos, diseñar un protocolo riguroso o auditar y configurar un experimento.</li>
             </ol>
           </div>
         </div>

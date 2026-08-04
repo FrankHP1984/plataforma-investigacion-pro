@@ -87,7 +87,8 @@ class ExperimentServiceTest {
         ExperimentValidator experimentValidator = new ExperimentValidator(
                 phaseRepository, groupRepository, new DateRangeValidator(), new StatusTransitionValidator(), registry);
         experimentService = new ExperimentService(
-                experimentRepository, userRepository, enrollmentRepository, ownershipChecker, experimentValidator);
+                experimentRepository, userRepository, enrollmentRepository, ownershipChecker,
+                experimentValidator, registry);
     }
 
     private static Question preguntaDePrueba() {
@@ -162,6 +163,44 @@ class ExperimentServiceTest {
         ExperimentDTO result = experimentService.updateExperiment(1L, request, "supa-inv-1");
 
         assertEquals(ExperimentStatus.ACTIVE, result.getStatus());
+    }
+
+    @Test
+    void updateExperiment_alActivar_reparaSecuenciaWithinPendiente() {
+        Experiment experimento = new Experiment("Within", null, DesignType.WITHIN_SUBJECTS,
+                ExperimentStatus.DRAFT, investigador);
+        experimento.setId(1L);
+        Phase fase1 = new Phase();
+        fase1.setId(10L);
+        fase1.setPhaseOrder(1);
+        fase1.getQuestions().add(preguntaDePrueba());
+        Phase fase2 = new Phase();
+        fase2.setId(11L);
+        fase2.setPhaseOrder(2);
+        fase2.getQuestions().add(preguntaDePrueba());
+        com.research.experimentplatform.model.Participant participant =
+                new com.research.experimentplatform.model.Participant(investigador);
+        participant.setId(20L);
+        com.research.experimentplatform.model.Enrollment pending =
+                new com.research.experimentplatform.model.Enrollment(participant, experimento,
+                        com.research.experimentplatform.model.EnrollmentStatus.PENDING);
+        UpdateExperimentRequest request = new UpdateExperimentRequest(
+                null, null, null, null, null, ExperimentStatus.ACTIVE, null, null);
+
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experimento));
+        when(ownershipChecker.canModify(experimento, "supa-inv-1")).thenReturn(true);
+        when(phaseRepository.findByExperimentId(1L)).thenReturn(List.of(fase1, fase2));
+        when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L)).thenReturn(List.of(fase1, fase2));
+        when(enrollmentRepository.findByExperimentIdAndStatus(1L,
+                com.research.experimentplatform.model.EnrollmentStatus.PENDING)).thenReturn(List.of(pending));
+        when(enrollmentRepository.findByExperimentId(1L)).thenReturn(List.of(pending));
+        when(enrollmentRepository.saveAll(any())).thenAnswer(i -> i.getArgument(0));
+        when(experimentRepository.save(any(Experiment.class))).thenAnswer(i -> i.getArgument(0));
+
+        experimentService.updateExperiment(1L, request, "supa-inv-1");
+
+        assertEquals(com.research.experimentplatform.model.EnrollmentStatus.ACTIVE, pending.getStatus());
+        assertEquals("11,10", pending.getPhaseSequence());
     }
 
     @Test

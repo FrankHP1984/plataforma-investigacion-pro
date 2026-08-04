@@ -10,6 +10,7 @@ import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.EnrollmentStatus;
+import com.research.experimentplatform.model.DesignType;
 import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.model.Group;
@@ -30,7 +31,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Random;
 
 @Service
 public class InvitationService {
@@ -86,6 +86,9 @@ public class InvitationService {
 
         Group group = null;
         if (request.groupId() != null) {
+            if (experiment.getDesignType() != DesignType.BETWEEN_SUBJECTS) {
+                throw new BadRequestException("Groups can only be assigned in BETWEEN_SUBJECTS experiments");
+            }
             group = groupRepository.findById(request.groupId())
                     .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
             if (!group.getExperiment().getId().equals(experimentId)) {
@@ -158,20 +161,14 @@ public class InvitationService {
                 ? EnrollmentStatus.ACTIVE
                 : EnrollmentStatus.PENDING;
 
-        Enrollment enrollment = new Enrollment(participant, experiment, enrollmentStatus);
-
-        List<Group> experimentGroups = groupRepository.findByExperimentId(experiment.getId());
-        if (!experimentGroups.isEmpty()) {
-            int randomIndex = new Random().nextInt(experimentGroups.size());
-            enrollment.setGroup(experimentGroups.get(randomIndex));
-        }
-
-        enrollmentRepository.save(enrollment);
+        Long requestedGroupId = invitation.getGroup() != null ? invitation.getGroup().getId() : null;
+        EnrollmentDTO enrollment = enrollmentService.createEnrollment(
+                participant, experiment, enrollmentStatus, requestedGroupId);
 
         invitation.setStatus(InvitationStatus.ACCEPTED);
         invitationRepository.save(invitation);
 
-        return enrollmentService.toDTO(enrollment);
+        return enrollment;
     }
 
     @Transactional

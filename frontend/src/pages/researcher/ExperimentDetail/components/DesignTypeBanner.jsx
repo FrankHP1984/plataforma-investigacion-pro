@@ -4,8 +4,8 @@ const BANNER_CONTENT = {
   PRETEST_POSTTEST: {
     accent: '#00D4AA', titleColor: '#00D4AA', tipColor: '#00D4AA99',
     title: 'Diseño Pretest–Postest',
-    intro: <>En este diseño los <strong>mismos participantes</strong> son medidos en dos momentos: antes y después de una intervención.
-      El objetivo es detectar el cambio producido por dicha intervención comparando ambas mediciones.</>,
+    intro: <>Plantilla para una <strong>misma cohorte sin brazos asignados</strong>, medida antes y después de una intervención.
+      Si necesitas control frente a intervención, elige <strong>Entre grupos</strong> y crea allí las fases pretest y postest.</>,
     items: [
       <><strong>2 fases obligatorias.</strong> La primera se etiqueta automáticamente como <em>Pretest</em> y la segunda como <em>Postest</em>. El orden de creación importa.</>,
       <>Cada fase debe tener sus propias <strong>preguntas</strong>. Pueden ser iguales en ambas fases (para comparar directamente) o distintas según tu hipótesis.</>,
@@ -16,14 +16,15 @@ const BANNER_CONTENT = {
   BETWEEN_SUBJECTS: {
     accent: '#6C4DE6', titleColor: '#A78BF9', tipColor: '#A78BF999',
     title: 'Diseño Entre grupos (Between-Subjects)',
-    intro: <>Diferentes grupos de participantes reciben diferentes condiciones experimentales. Ningún participante está en más de un grupo,
-      por lo que no hay efecto de aprendizaje o contaminación entre condiciones.</>,
+    intro: <>Cada participante permanece en un único brazo o condición experimental. El diseño puede incluir <strong>tantas mediciones temporales como necesites</strong>:
+      basal, postratamiento y seguimientos siguen siendo parte del mismo diseño entre grupos.</>,
     items: [
       <><strong>Al menos 2 grupos</strong> (ej. {'"'}Control{'"'} y {'"'}Experimental{'"'}). Créalos primero en la pestaña <strong>Grupos</strong> antes de invitar participantes.</>,
-      <><strong>Al menos una fase</strong> con sus preguntas. Puedes asignar cada fase a un grupo concreto (solo la ve ese grupo) o dejarla como común (la ven todos).</>,
+      <><strong>Al menos una fase propia por grupo</strong>, además de las fases comunes que necesites. Puedes crear pretest, postest y múltiples seguimientos con sus fechas.</>,
       <>Los participantes se asignan a un grupo al aceptar la invitación. Una vez asignados, <strong>solo responden las fases de su grupo</strong> más las fases comunes.</>,
+      <>Las fechas controlan la ventana de respuesta, pero no fuerzan por sí solas que se complete una fase antes de la siguiente; evita solapamientos si el orden es obligatorio.</>,
     ],
-    tip: 'Consejo: crea los grupos con nombres claros que identifiquen la condición (ej. "Grupo A — sin instrucciones", "Grupo B — con instrucciones") para facilitar el análisis posterior.',
+    tip: 'Consejo: usa nombres consistentes para momentos equivalentes entre brazos, por ejemplo "Post — Control" y "Post — Intervención".',
   },
   CROSS_SECTIONAL: {
     accent: '#FB923C', titleColor: '#FB923C', tipColor: '#FB923C99',
@@ -31,7 +32,7 @@ const BANNER_CONTENT = {
     intro: <>Todos los participantes son medidos en un <strong>único momento</strong>, sin seguimiento temporal ni condiciones distintas por grupo.
       Es el diseño más sencillo: ideal para encuestas, cuestionarios de perfil o estudios de prevalencia.</>,
     items: [
-      <><strong>Una sola fase</strong> con todas las preguntas del estudio. Técnicamente puedes crear más de una fase, pero este diseño no implica seguimiento temporal.</>,
+      <><strong>Exactamente una fase</strong> con todas las preguntas del estudio. La plataforma no permite activar un diseño transversal con más de una.</>,
       <>No es necesario configurar grupos ni fechas. Todos los participantes ven exactamente el mismo cuestionario.</>,
       <>En cuanto un participante responde <strong>todas las preguntas</strong>, su inscripción pasa automáticamente a <em>Completada</em>. No puede modificar sus respuestas después.</>,
     ],
@@ -40,8 +41,8 @@ const BANNER_CONTENT = {
   LONGITUDINAL: {
     accent: '#60A5FA', titleColor: '#60A5FA', tipColor: '#60A5FA99',
     title: 'Diseño Longitudinal',
-    intro: <>Los <strong>mismos participantes</strong> son seguidos a lo largo del tiempo y medidos en múltiples momentos (T1, T2, T3…).
-      Permite estudiar cómo evolucionan las variables de interés a lo largo de semanas, meses o años.</>,
+    intro: <>Plantilla para seguir a una <strong>misma cohorte sin brazos asignados</strong> en múltiples momentos (T1, T2, T3…).
+      Si comparas control e intervención con seguimientos, elige <strong>Entre grupos</strong> y representa los momentos mediante fases.</>,
     items: [
       <><strong>Al menos 2 fases</strong>, cada una representando un punto temporal (ej. T1 = semana 0, T2 = semana 4, T3 = semana 8).</>,
       <>Cada fase debe tener <strong>fecha de inicio y fecha de cierre</strong>. Los participantes solo pueden responder esa fase dentro de esa ventana de tiempo.</>,
@@ -57,8 +58,8 @@ const BANNER_CONTENT = {
       Al exponer a todos al mismo conjunto de condiciones se eliminan las diferencias individuales como variable de confusión.</>,
     items: [
       <><strong>Al menos 2 fases</strong>, una por condición experimental (ej. {'"'}Condición A — con música{'"'}, {'"'}Condición B — en silencio{'"'}).</>,
-      <>No necesitas crear grupos. El sistema asigna automáticamente a cada participante una <strong>secuencia rotada</strong> de condiciones al inscribirse (contrabalanceo).</>,
-      <>El contrabalanceo sigue un esquema de rotación: participante 1 → A-B-C, participante 2 → B-C-A, participante 3 → C-A-B, etc. Esto neutraliza el <em>efecto de orden</em>.</>,
+      <>No necesitas crear grupos. El sistema asigna automáticamente a cada participante una <strong>secuencia rotada</strong> de condiciones al inscribirse.</>,
+      <>La rotación sigue el esquema participante 1 → A-B-C, participante 2 → B-C-A, participante 3 → C-A-B, etc. Reduce algunos efectos de posición, pero <strong>no garantiza contrabalanceo completo</strong> ni equilibrio del arrastre.</>,
       <>Puedes consultar la secuencia asignada a cada participante en la pestaña <strong>Participantes</strong>.</>,
     ],
     tip: 'Consejo: asegúrate de que haya suficiente tiempo o separación entre condiciones para evitar el efecto de arrastre (carry-over effect), especialmente si las condiciones implican aprendizaje o fatiga.',

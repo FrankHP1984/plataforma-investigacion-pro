@@ -51,3 +51,5 @@ supabase/
 
 # Previews/handoff de diseno que no forman parte del codigo de la app
 /local/
+PLAN_EQUIPOS_INVESTIGADORES_Y_ORGANIZACIONES.docx
+TODO_ASIGNACION_Y_OPERACION_EXPERIMENTAL.md

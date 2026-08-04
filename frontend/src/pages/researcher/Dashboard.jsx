@@ -149,7 +149,7 @@ function NewExperimentModal({ open, onClose, onCreate }) {
           </div>
 
           <div className={styles.formGroup}>
-            <label className={styles.formLabel} htmlFor="new-exp-design">Tipo de diseno</label>
+            <label className={styles.formLabel} htmlFor="new-exp-design">Estrategia principal de ejecución</label>
             <select
               id="new-exp-design"
               className={styles.formInput}
@@ -163,6 +163,10 @@ function NewExperimentModal({ open, onClose, onCreate }) {
               <option value="LONGITUDINAL">Longitudinal</option>
               <option value="CROSS_SECTIONAL">Transversal</option>
             </select>
+            <div style={{ marginTop: 6, color: 'var(--muted)', fontSize: 12, lineHeight: 1.45 }}>
+              Si asignas participantes a brazos, elige Entre grupos aunque también haya pretest,
+              postest o seguimientos; esos momentos se configuran después como fases.
+            </div>
           </div>
 
           <div className={styles.formRow}>
@@ -292,7 +296,7 @@ export default function Dashboard() {
             </div>
             <div>
               <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text)' }}>Conecta tu asistente de IA (MCP)</div>
-              <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>Consulta tus experimentos y respuestas desde Claude u otro cliente compatible.</div>
+              <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>Diseña, audita y configura estudios rigurosos desde Claude u otro cliente compatible.</div>
             </div>
           </div>
           <button

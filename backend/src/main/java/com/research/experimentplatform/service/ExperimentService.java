@@ -17,6 +17,7 @@ import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.UserRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
 import com.research.experimentplatform.validation.ExperimentValidator;
+import com.research.experimentplatform.validation.designtype.DesignTypeRulesRegistry;
 
 import java.util.List;
 import org.springframework.data.domain.Page;
@@ -34,17 +35,20 @@ public class ExperimentService {
     private final EnrollmentRepository enrollmentRepository;
     private final OwnershipChecker ownershipChecker;
     private final ExperimentValidator experimentValidator;
+    private final DesignTypeRulesRegistry designTypeRulesRegistry;
 
     public ExperimentService(ExperimentRepository experimentRepository,
                              UserRepository userRepository,
                              EnrollmentRepository enrollmentRepository,
                              OwnershipChecker ownershipChecker,
-                             ExperimentValidator experimentValidator) {
+                             ExperimentValidator experimentValidator,
+                             DesignTypeRulesRegistry designTypeRulesRegistry) {
         this.experimentRepository = experimentRepository;
         this.userRepository = userRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.ownershipChecker = ownershipChecker;
         this.experimentValidator = experimentValidator;
+        this.designTypeRulesRegistry = designTypeRulesRegistry;
     }
 
     @Transactional
@@ -181,6 +185,9 @@ public class ExperimentService {
         List<Enrollment> pending = enrollmentRepository.findByExperimentIdAndStatus(
                 experiment.getId(), EnrollmentStatus.PENDING);
         for (Enrollment e : pending) {
+            if (experiment.getDesignType() != null) {
+                designTypeRulesRegistry.get(experiment.getDesignType()).onParticipantEnrolled(e);
+            }
             e.setStatus(EnrollmentStatus.ACTIVE);
         }
         enrollmentRepository.saveAll(pending);

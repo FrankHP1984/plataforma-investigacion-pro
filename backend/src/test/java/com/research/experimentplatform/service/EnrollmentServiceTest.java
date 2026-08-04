@@ -40,6 +40,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import org.mockito.ArgumentCaptor;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -150,8 +152,6 @@ class EnrollmentServiceTest {
 
         when(participantRepository.findById(1L)).thenReturn(Optional.of(participant));
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(enrollmentRepository.existsByParticipantIdAndExperimentId(1L, 1L)).thenReturn(false);
-
         assertThrows(ForbiddenException.class, () ->
                 enrollmentService.enrollParticipant(1L, request));
     }
@@ -165,7 +165,6 @@ class EnrollmentServiceTest {
 
         when(participantRepository.findById(1L)).thenReturn(Optional.of(participant));
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-        when(enrollmentRepository.existsByParticipantIdAndExperimentId(1L, 1L)).thenReturn(false);
 
         assertThrows(BadRequestException.class, () ->
                 enrollmentService.enrollParticipant(1L, request));
@@ -186,6 +185,7 @@ class EnrollmentServiceTest {
 
     @Test
     void enrollParticipant_grupoDeOtroExperimento_lanzaBadRequest() {
+        experiment.setDesignType(com.research.experimentplatform.model.DesignType.BETWEEN_SUBJECTS);
         Experiment otroExperimento = new Experiment();
         otroExperimento.setId(99L);
 
@@ -203,6 +203,100 @@ class EnrollmentServiceTest {
 
         assertThrows(BadRequestException.class, () ->
                 enrollmentService.enrollParticipant(1L, request));
+    }
+
+    @Test
+    void enrollParticipant_conGrupoFueraDeBetweenSubjects_lanzaBadRequest() {
+        experiment.setDesignType(com.research.experimentplatform.model.DesignType.CROSS_SECTIONAL);
+        EnrollParticipantRequest request = new EnrollParticipantRequest();
+        request.setExperimentId(1L);
+        request.setGroupId(5L);
+
+        when(participantRepository.findById(1L)).thenReturn(Optional.of(participant));
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
+        assertThrows(BadRequestException.class, () ->
+                enrollmentService.enrollParticipant(1L, request));
+    }
+
+    @Test
+    void enrollParticipant_betweenSubjects_respetaGrupoExplicito() {
+        experiment.setDesignType(com.research.experimentplatform.model.DesignType.BETWEEN_SUBJECTS);
+        Group group = new Group("Intervención", "", null, experiment);
+        group.setId(5L);
+        EnrollParticipantRequest request = new EnrollParticipantRequest();
+        request.setExperimentId(1L);
+        request.setGroupId(5L);
+
+        when(participantRepository.findById(1L)).thenReturn(Optional.of(participant));
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
+        when(enrollmentRepository.existsByParticipantIdAndExperimentId(1L, 1L)).thenReturn(false);
+        when(groupRepository.findById(5L)).thenReturn(Optional.of(group));
+        when(enrollmentRepository.save(any(Enrollment.class))).thenAnswer(i -> i.getArgument(0));
+
+        enrollmentService.enrollParticipant(1L, request);
+
+        ArgumentCaptor<Enrollment> captor = ArgumentCaptor.forClass(Enrollment.class);
+        verify(enrollmentRepository).save(captor.capture());
+        assertEquals(5L, captor.getValue().getGroup().getId());
+    }
+
+    @Test
+    void enrollParticipant_withinSubjects_generaSecuencia() {
+        experiment.setDesignType(com.research.experimentplatform.model.DesignType.WITHIN_SUBJECTS);
+        com.research.experimentplatform.model.Phase first = new com.research.experimentplatform.model.Phase();
+        first.setId(10L);
+        com.research.experimentplatform.model.Phase second = new com.research.experimentplatform.model.Phase();
+        second.setId(11L);
+        EnrollParticipantRequest request = new EnrollParticipantRequest();
+        request.setExperimentId(1L);
+
+        when(participantRepository.findById(1L)).thenReturn(Optional.of(participant));
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
+        when(enrollmentRepository.existsByParticipantIdAndExperimentId(1L, 1L)).thenReturn(false);
+        when(phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(1L))
+                .thenReturn(java.util.List.of(first, second));
+        when(enrollmentRepository.findByExperimentId(1L)).thenReturn(java.util.List.of());
+        when(enrollmentRepository.save(any(Enrollment.class))).thenAnswer(i -> i.getArgument(0));
+
+        EnrollmentDTO result = enrollmentService.enrollParticipant(1L, request);
+
+        assertEquals("10,11", result.getPhaseSequence());
+    }
+
+    @Test
+    void assignGroup_despuesDePrimeraRespuesta_lanzaConflict() {
+        experiment.setDesignType(com.research.experimentplatform.model.DesignType.BETWEEN_SUBJECTS);
+        Group current = new Group("Control", "", null, experiment);
+        current.setId(4L);
+        Group requested = new Group("Intervención", "", null, experiment);
+        requested.setId(5L);
+        Enrollment enrollment = new Enrollment(participant, experiment, EnrollmentStatus.ACTIVE);
+        enrollment.setId(20L);
+        enrollment.setGroup(current);
+
+        when(enrollmentRepository.findById(20L)).thenReturn(Optional.of(enrollment));
+        when(groupRepository.findById(5L)).thenReturn(Optional.of(requested));
+        when(responseRepository.existsByEnrollmentId(20L)).thenReturn(true);
+
+        assertThrows(ConflictException.class, () -> enrollmentService.assignGroup(20L, 5L));
+    }
+
+    @Test
+    void assignGroup_sinRespuestas_permiteCorreccion() {
+        experiment.setDesignType(com.research.experimentplatform.model.DesignType.BETWEEN_SUBJECTS);
+        Group requested = new Group("Intervención", "", null, experiment);
+        requested.setId(5L);
+        Enrollment enrollment = new Enrollment(participant, experiment, EnrollmentStatus.ACTIVE);
+        enrollment.setId(20L);
+
+        when(enrollmentRepository.findById(20L)).thenReturn(Optional.of(enrollment));
+        when(groupRepository.findById(5L)).thenReturn(Optional.of(requested));
+        when(responseRepository.existsByEnrollmentId(20L)).thenReturn(false);
+        when(enrollmentRepository.save(any(Enrollment.class))).thenAnswer(i -> i.getArgument(0));
+
+        EnrollmentDTO result = enrollmentService.assignGroup(20L, 5L);
+
+        assertEquals(5L, result.getGroupId());
     }
 
     // --- updateEnrollmentStatus ---

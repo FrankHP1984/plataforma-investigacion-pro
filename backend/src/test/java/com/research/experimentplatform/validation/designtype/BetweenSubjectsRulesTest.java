@@ -69,6 +69,41 @@ class BetweenSubjectsRulesTest {
     }
 
     @Test
+    void validateStructureForActivation_admiteBasalPostYSeguimientoEnBrazosParalelos() {
+        Group control = new Group(); control.setId(1L);
+        Group intervention = new Group(); intervention.setId(2L);
+
+        Phase baseline = phase(10L, null);
+        Phase postControl = phase(11L, control);
+        Phase postIntervention = phase(12L, intervention);
+        Phase followUpControl = phase(13L, control);
+        Phase followUpIntervention = phase(14L, intervention);
+
+        assertDoesNotThrow(() -> rules.validateStructureForActivation(
+                new Experiment(),
+                List.of(baseline, postControl, postIntervention, followUpControl, followUpIntervention),
+                List.of(control, intervention)));
+    }
+
+    @Test
+    void relevantPhaseIdsForCompletion_incluyeComunesYTodosLosMomentosDelBrazoPropio() {
+        Group control = new Group(); control.setId(1L);
+        Group intervention = new Group(); intervention.setId(2L);
+        Enrollment enrollment = new Enrollment();
+        enrollment.setGroup(control);
+
+        List<Phase> phases = List.of(
+                phase(10L, null),
+                phase(11L, control),
+                phase(12L, intervention),
+                phase(13L, control),
+                phase(14L, intervention));
+
+        assertEquals(List.of(10L, 11L, 13L),
+                rules.relevantPhaseIdsForCompletion(enrollment, phases));
+    }
+
+    @Test
     void esTimeGated() {
         assertTrue(rules.isTimeGated());
     }
@@ -111,5 +146,12 @@ class BetweenSubjectsRulesTest {
         rules.onParticipantEnrolled(enrollment);
 
         assertEquals(99L, enrollment.getGroup().getId());
+    }
+
+    private static Phase phase(Long id, Group group) {
+        Phase phase = new Phase();
+        phase.setId(id);
+        phase.setGroup(group);
+        return phase;
     }
 }

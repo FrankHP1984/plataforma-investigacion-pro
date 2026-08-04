@@ -188,4 +188,12 @@ public final class ValidationMessages {
     }
 
     public static final String ESCALA_ITEMS_DUPLICADOS = "Una escala no puede contener la misma pregunta más de una vez";
+
+    // --- Organization (Fase A: organizaciones y equipos de investigadores) ---
+    public static final String NOMBRE_ORGANIZACION_OBLIGATORIO = "El nombre de la organización es obligatorio";
+    public static final String NOMBRE_ORGANIZACION_MAX_300 = "El nombre de la organización no puede superar los 300 caracteres";
+    public static final String TIPO_ORGANIZACION_OBLIGATORIO = "El tipo de organización es obligatorio";
+    public static final String ORGANIZACION_NO_ENCONTRADA = "Organization not found";
+    public static final String ORGANIZACION_PADRE_NO_ENCONTRADA = "La organización padre indicada no existe";
+    public static final String ORGANIZACION_ROR_ID_DUPLICADO = "Ya existe una organización con ese ror_id";
 }

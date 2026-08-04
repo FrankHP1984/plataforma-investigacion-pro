@@ -26,6 +26,8 @@ public interface ResponseRepository extends JpaRepository<Response, Long> {
     
     boolean existsByEnrollmentIdAndQuestionId(Long enrollmentId, Long questionId);
 
+    boolean existsByEnrollmentId(Long enrollmentId);
+
     boolean existsByQuestionPhaseExperimentId(Long experimentId);
 
     void deleteByEnrollmentId(Long enrollmentId);

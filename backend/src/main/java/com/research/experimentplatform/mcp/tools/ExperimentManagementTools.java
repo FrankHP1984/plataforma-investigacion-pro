@@ -51,22 +51,23 @@ public class ExperimentManagementTools {
     @McpTool(
             name = "crear_experimento",
             description = "Crea un experimento nuevo en estado DRAFT (borrador): POST /api/experiments. "
-                    + "Solo crea el experimento base (titulo, tipo de diseno, fechas, textos de "
+                    + "Solo crea el experimento base (titulo, estrategia operativa de diseno, fechas, textos de "
                     + "consentimiento/debriefing); todavia no tiene grupos ni fases. Despues hay que "
                     + "llamar a agregar_grupo y/o agregar_fase segun el tipo de diseno elegido, luego "
                     + "crear_pregunta en cada fase, y opcionalmente a activar_experimento cuando este "
-                    + "listo. Antes de llamar a esta herramienta, si no esta claro que tipo de diseno "
-                    + "corresponde a la pregunta de investigacion del usuario, consulta primero el "
-                    + "recurso MCP guia_disenos_experimentales y confirma el diseno elegido con el "
-                    + "usuario."
+                    + "listo. Antes de llamar a esta herramienta, consulta guia_protocolo_investigacion "
+                    + "y guia_disenos_experimentales, separa el protocolo externo de los campos que "
+                    + "Epistelaris puede guardar, comunica los pendientes metodologicos y confirma con "
+                    + "el usuario el plan y el diseno elegidos."
     )
     public JsonNode crearExperimento(
             @McpToolParam(required = true, description = "Titulo del experimento (maximo 255 caracteres).")
             String title,
-            @McpToolParam(required = true, description = "Tipo de diseno experimental. Debe ser exactamente "
+            @McpToolParam(required = true, description = "Estrategia operativa principal. Debe ser exactamente "
                     + "uno de: PRETEST_POSTTEST, BETWEEN_SUBJECTS, WITHIN_SUBJECTS, LONGITUDINAL, "
-                    + "CROSS_SECTIONAL. Consulta el recurso guia_disenos_experimentales si no estas "
-                    + "seguro de cual corresponde.")
+                    + "CROSS_SECTIONAL. Si hay brazos asignados, usa BETWEEN_SUBJECTS aunque el protocolo "
+                    + "tambien tenga pretest, postest o seguimientos mediante fases. Consulta el recurso "
+                    + "guia_disenos_experimentales si no estas seguro de cual corresponde.")
             String designType,
             @McpToolParam(required = false, description = "Descripcion del experimento (maximo 2000 "
                     + "caracteres). Opcional.")
@@ -118,7 +119,7 @@ public class ExperimentManagementTools {
             @McpToolParam(required = false, description = "Nueva descripcion (maximo 2000 caracteres). "
                     + "Omitir si no se quiere cambiar.")
             String description,
-            @McpToolParam(required = false, description = "Nuevo tipo de diseno (PRETEST_POSTTEST, "
+            @McpToolParam(required = false, description = "Nueva estrategia operativa de diseno (PRETEST_POSTTEST, "
                     + "BETWEEN_SUBJECTS, WITHIN_SUBJECTS, LONGITUDINAL o CROSS_SECTIONAL). Solo se puede "
                     + "cambiar mientras el experimento sigue en DRAFT. Omitir si no se quiere cambiar.")
             String designType,
@@ -227,7 +228,11 @@ public class ExperimentManagementTools {
                     + "condiciones); LONGITUDINAL necesita al menos 2 fases y todas con startDate; "
                     + "CROSS_SECTIONAL necesita EXACTAMENTE 1 fase; BETWEEN_SUBJECTS no exige un numero "
                     + "minimo de fases por si mismo, pero cada grupo debe terminar con al menos una fase "
-                    + "asignada (usa groupId). Estas reglas se validan recien al llamar a "
+                    + "asignada (usa groupId). BETWEEN_SUBJECTS puede incluir basal, postest y tantos "
+                    + "seguimientos como requiera el protocolo; las fases expresan esos momentos y "
+                    + "pueden ser comunes o especificas de grupo. PRETEST_POSTTEST y LONGITUDINAL son "
+                    + "plantillas especializadas cuando no hay brazos asignados. Estas reglas se "
+                    + "validan recien al llamar a "
                     + "activar_experimento, no al crear la fase. Recorda que cada fase necesita ademas al "
                     + "menos una pregunta (crear_pregunta) antes de poder activar el experimento. OJO con "
                     + "LONGITUDINAL: una fase sin endDate se trata como abierta indefinidamente para el "
@@ -431,7 +436,10 @@ public class ExperimentManagementTools {
                     + "fases, etc.) - crear el experimento, sus grupos, sus fases o sus preguntas NO "
                     + "valida estas reglas de antemano. Si la plataforma rechaza la activacion, el "
                     + "mensaje de error explica exactamente que falta corregir: traduce ese mensaje al "
-                    + "usuario y ayudalo a corregirlo, no te limites a repetirlo."
+                    + "usuario y ayudalo a corregirlo, no te limites a repetirlo. Antes de pedir la "
+                    + "confirmacion final, consulta guia_protocolo_investigacion y presenta su semaforo: "
+                    + "no actives con bloqueos ROJOS y explica que la validacion tecnica del backend no "
+                    + "equivale a aprobacion etica, estadistica, legal o regulatoria."
     )
     public JsonNode activarExperimento(
             @McpToolParam(required = true, description = "ID del experimento (en DRAFT) a activar.")

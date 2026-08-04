@@ -5,6 +5,7 @@ import com.research.experimentplatform.dto.EnrollmentDTO;
 import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.EnrollmentStatus;
+import com.research.experimentplatform.model.DesignType;
 import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.model.Group;
@@ -79,10 +80,6 @@ public class EnrollmentService {
         Experiment experiment = experimentRepository.findById(request.getExperimentId())
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
 
-        if (enrollmentRepository.existsByParticipantIdAndExperimentId(participantId, request.getExperimentId())) {
-            throw new ConflictException("Participant already enrolled in this experiment");
-        }
-
         if (experiment.getStatus() != ExperimentStatus.ACTIVE) {
             throw new BadRequestException("Experiment is not active");
         }
@@ -92,29 +89,48 @@ public class EnrollmentService {
             throw new ForbiddenException("You must agree to the consent form to participate");
         }
 
-        Enrollment enrollment = new Enrollment(participant, experiment, EnrollmentStatus.ACTIVE);
+        return createEnrollment(participant, experiment, EnrollmentStatus.ACTIVE, request.getGroupId());
+    }
 
-        if (request.getGroupId() != null) {
-            Group group = groupRepository.findById(request.getGroupId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
-            if (!group.getExperiment().getId().equals(experiment.getId())) {
-                throw new BadRequestException("Group does not belong to this experiment");
-            }
-            enrollment.setGroup(group);
+    /**
+     * Única puerta de creación de inscripciones. El alta directa y las invitaciones pasan por
+     * aquí para que la pertenencia a grupos y los efectos del diseño nunca diverjan.
+     */
+    @Transactional
+    public EnrollmentDTO createEnrollment(Participant participant, Experiment experiment,
+                                          EnrollmentStatus status, Long requestedGroupId) {
+        if (enrollmentRepository.existsByParticipantIdAndExperimentId(
+                participant.getId(), experiment.getId())) {
+            throw new ConflictException("Participant already enrolled in this experiment");
         }
 
-        // Efectos específicos del diseño al inscribirse (auto-asignación de grupo en
-        // BETWEEN_SUBJECTS, generación de secuencia contrabalanceada en WITHIN_SUBJECTS).
+        Enrollment enrollment = new Enrollment(participant, experiment, status);
+        applyRequestedGroup(enrollment, requestedGroupId);
         if (experiment.getDesignType() != null) {
             designTypeRulesRegistry.get(experiment.getDesignType()).onParticipantEnrolled(enrollment);
         }
 
         try {
-            Enrollment persisted = enrollmentRepository.save(enrollment);
-            return toDTO(persisted);
+            return toDTO(enrollmentRepository.save(enrollment));
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("Participant already enrolled in this experiment");
         }
+    }
+
+    private void applyRequestedGroup(Enrollment enrollment, Long requestedGroupId) {
+        if (requestedGroupId == null) {
+            return;
+        }
+        if (enrollment.getExperiment().getDesignType() != DesignType.BETWEEN_SUBJECTS) {
+            throw new BadRequestException("Groups can only be assigned in BETWEEN_SUBJECTS experiments");
+        }
+
+        Group group = groupRepository.findById(requestedGroupId)
+                .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
+        if (!group.getExperiment().getId().equals(enrollment.getExperiment().getId())) {
+            throw new BadRequestException("Group does not belong to this experiment");
+        }
+        enrollment.setGroup(group);
     }
 
     public Page<EnrollmentDTO> getParticipantEnrollments(Long participantId, Pageable pageable) {
@@ -182,17 +198,32 @@ public class EnrollmentService {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found"));
 
-        if (groupId == null) {
-            enrollment.setGroup(null);
-        } else {
-            Group group = groupRepository.findById(groupId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
-            if (!group.getExperiment().getId().equals(enrollment.getExperiment().getId())) {
-                throw new BadRequestException("Group does not belong to this experiment");
-            }
-            enrollment.setGroup(group);
+        if (enrollment.getExperiment().getDesignType() != DesignType.BETWEEN_SUBJECTS) {
+            throw new BadRequestException("Groups can only be assigned in BETWEEN_SUBJECTS experiments");
         }
 
+        Group requestedGroup = null;
+        if (groupId != null) {
+            requestedGroup = groupRepository.findById(groupId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
+            if (!requestedGroup.getExperiment().getId().equals(enrollment.getExperiment().getId())) {
+                throw new BadRequestException("Group does not belong to this experiment");
+            }
+        }
+
+        Long currentGroupId = enrollment.getGroup() != null ? enrollment.getGroup().getId() : null;
+        if (java.util.Objects.equals(currentGroupId, groupId)) {
+            return toDTO(enrollment);
+        }
+        if (enrollment.getStatus() == EnrollmentStatus.COMPLETED
+                || enrollment.getStatus() == EnrollmentStatus.WITHDRAWN) {
+            throw new BadRequestException("The group cannot be changed after the enrollment has closed");
+        }
+        if (responseRepository.existsByEnrollmentId(enrollmentId)) {
+            throw new ConflictException("The group cannot be changed after participation has started");
+        }
+
+        enrollment.setGroup(requestedGroup);
         return toDTO(enrollmentRepository.save(enrollment));
     }
 
