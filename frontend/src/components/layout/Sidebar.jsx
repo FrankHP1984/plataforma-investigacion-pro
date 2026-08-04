@@ -36,6 +36,15 @@ const IconProfile = () => (
   </svg>
 )
 
+const IconOrganizations = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <path d="M3 21h18"/>
+    <path d="M5 21V7l7-4 7 4v14"/>
+    <path d="M9 21v-6h6v6"/>
+    <path d="M9 9h1M14 9h1M9 13h1M14 13h1"/>
+  </svg>
+)
+
 const IconLogout = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -98,6 +107,16 @@ function ResearcherNav({ experimentCount }) {
         {experimentCount > 0 && (
           <span className={styles.navBadge}>{experimentCount}</span>
         )}
+      </NavLink>
+
+      <NavLink
+        to="/organizaciones"
+        className={({ isActive }) =>
+          `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+        }
+      >
+        <IconOrganizations />
+        Organizaciones
       </NavLink>
 
       {/* Sección "Cuenta" (Perfil) oculta temporalmente a petición del usuario;
