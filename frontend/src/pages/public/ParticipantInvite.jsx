@@ -103,6 +103,7 @@ export default function ParticipantInvite() {
       // 3. Aceptar la invitación (ahora hay sesión activa con JWT)
       await acceptInvitation(token, {
         consentAgreed: true,
+        consentVersionId: invitation.consentVersionId,
         firstName: formData.firstName,
         lastName: formData.lastName,
         birthDate: formData.birthDate,

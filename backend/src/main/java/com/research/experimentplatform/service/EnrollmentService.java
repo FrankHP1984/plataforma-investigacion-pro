@@ -2,10 +2,12 @@ package com.research.experimentplatform.service;
 
 import com.research.experimentplatform.dto.EnrollParticipantRequest;
 import com.research.experimentplatform.dto.EnrollmentDTO;
+import com.research.experimentplatform.dto.ConsentAcceptanceDTO;
 import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.EnrollmentStatus;
 import com.research.experimentplatform.model.DesignType;
+import com.research.experimentplatform.model.ConsentDocumentVersion;
 import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.model.Group;
@@ -51,6 +53,7 @@ public class EnrollmentService {
     private final QuestionRepository questionRepository;
     private final ResponseRepository responseRepository;
     private final AllocationService allocationService;
+    private final ConsentDocumentService consentDocumentService;
 
     public EnrollmentService(EnrollmentRepository enrollmentRepository,
                              ParticipantRepository participantRepository,
@@ -62,7 +65,8 @@ public class EnrollmentService {
                              PhaseRepository phaseRepository,
                              QuestionRepository questionRepository,
                              ResponseRepository responseRepository,
-                             AllocationService allocationService) {
+                             AllocationService allocationService,
+                             ConsentDocumentService consentDocumentService) {
         this.enrollmentRepository = enrollmentRepository;
         this.participantRepository = participantRepository;
         this.experimentRepository = experimentRepository;
@@ -74,6 +78,7 @@ public class EnrollmentService {
         this.questionRepository = questionRepository;
         this.responseRepository = responseRepository;
         this.allocationService = allocationService;
+        this.consentDocumentService = consentDocumentService;
     }
 
     @Transactional
@@ -93,7 +98,8 @@ public class EnrollmentService {
             throw new ForbiddenException("You must agree to the consent form to participate");
         }
 
-        return createEnrollment(participant, experiment, EnrollmentStatus.ACTIVE, request.getGroupId());
+        return createEnrollment(participant, experiment, EnrollmentStatus.ACTIVE,
+                request.getGroupId(), request.getConsentAgreed(), request.getConsentVersionId());
     }
 
     /**
@@ -103,10 +109,27 @@ public class EnrollmentService {
     @Transactional
     public EnrollmentDTO createEnrollment(Participant participant, Experiment experiment,
                                           EnrollmentStatus status, Long requestedGroupId) {
+        return createEnrollment(participant, experiment, status, requestedGroupId, null);
+    }
+
+    @Transactional
+    public EnrollmentDTO createEnrollment(Participant participant, Experiment experiment,
+                                          EnrollmentStatus status, Long requestedGroupId,
+                                          Boolean consentAgreed) {
+        return createEnrollment(participant, experiment, status, requestedGroupId, consentAgreed, null);
+    }
+
+    @Transactional
+    public EnrollmentDTO createEnrollment(Participant participant, Experiment experiment,
+                                          EnrollmentStatus status, Long requestedGroupId,
+                                          Boolean consentAgreed, Long consentVersionId) {
         if (enrollmentRepository.existsByParticipantIdAndExperimentId(
                 participant.getId(), experiment.getId())) {
             throw new ConflictException("Participant already enrolled in this experiment");
         }
+
+        ConsentDocumentVersion acceptedVersion = consentDocumentService
+                .resolveForAcceptance(experiment, consentAgreed, consentVersionId);
 
         Enrollment enrollment = new Enrollment(participant, experiment, status);
         if (requestedGroupId != null) {
@@ -128,6 +151,9 @@ public class EnrollmentService {
         try {
             Enrollment saved = enrollmentRepository.save(enrollment);
             reservedSlot.ifPresent(slot -> allocationService.consume(slot, saved));
+            if (acceptedVersion != null) {
+                consentDocumentService.recordAcceptance(saved, acceptedVersion);
+            }
             return toDTO(saved);
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("Participant already enrolled in this experiment");
@@ -308,6 +334,27 @@ public class EnrollmentService {
 
     public long countActiveEnrollments(Long experimentId) {
         return enrollmentRepository.countByExperimentIdAndStatus(experimentId, EnrollmentStatus.ACTIVE);
+    }
+
+    @Transactional
+    public ConsentAcceptanceDTO acceptCurrentConsent(Long enrollmentId, boolean consentAgreed,
+                                                     Long consentVersionId,
+                                                     String supabaseId) {
+        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found"));
+        User user = userRepository.findBySupabaseId(supabaseId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        Participant participant = participantRepository.findByUserId(user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Participant not found"));
+        if (!enrollment.getParticipant().getId().equals(participant.getId())) {
+            throw new ForbiddenException("You can only accept consent for your own enrollment");
+        }
+        ConsentDocumentVersion current = consentDocumentService
+                .resolveForAcceptance(enrollment.getExperiment(), consentAgreed, consentVersionId);
+        if (current == null) {
+            throw new BadRequestException("This experiment has no published consent document");
+        }
+        return consentDocumentService.recordAcceptance(enrollment, current);
     }
 
     public EnrollmentDTO toDTO(Enrollment enrollment) {

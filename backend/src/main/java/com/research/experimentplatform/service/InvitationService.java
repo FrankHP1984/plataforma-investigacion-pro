@@ -45,6 +45,7 @@ public class InvitationService {
     private final AllocationService allocationService;
     private final OwnershipChecker ownershipChecker;
     private final InvitationValidator invitationValidator;
+    private final ConsentDocumentService consentDocumentService;
 
     public InvitationService(InvitationRepository invitationRepository,
                              ExperimentRepository experimentRepository,
@@ -55,7 +56,8 @@ public class InvitationService {
                              EnrollmentService enrollmentService,
                              AllocationService allocationService,
                              OwnershipChecker ownershipChecker,
-                             InvitationValidator invitationValidator) {
+                             InvitationValidator invitationValidator,
+                             ConsentDocumentService consentDocumentService) {
         this.invitationRepository = invitationRepository;
         this.experimentRepository = experimentRepository;
         this.groupRepository = groupRepository;
@@ -66,6 +68,7 @@ public class InvitationService {
         this.allocationService = allocationService;
         this.ownershipChecker = ownershipChecker;
         this.invitationValidator = invitationValidator;
+        this.consentDocumentService = consentDocumentService;
     }
 
     @Transactional
@@ -172,7 +175,8 @@ public class InvitationService {
 
         Long requestedGroupId = invitation.getGroup() != null ? invitation.getGroup().getId() : null;
         EnrollmentDTO enrollment = enrollmentService.createEnrollment(
-                participant, experiment, enrollmentStatus, requestedGroupId);
+                participant, experiment, enrollmentStatus, requestedGroupId, request.consentAgreed(),
+                request.consentVersionId());
 
         invitation.setStatus(InvitationStatus.ACCEPTED);
         invitationRepository.save(invitation);
@@ -199,6 +203,8 @@ public class InvitationService {
     }
 
     public InvitationDTO toDTO(Invitation invitation) {
+        com.research.experimentplatform.model.ConsentDocumentVersion consentVersion =
+                consentDocumentService.findCurrentVersion(invitation.getExperiment().getId());
         return new InvitationDTO(
                 invitation.getId(),
                 invitation.getExperiment().getId(),
@@ -210,7 +216,9 @@ public class InvitationService {
                 invitation.getToken(),
                 invitation.getStatus(),
                 invitation.getCreatedAt(),
-                invitation.getExpiresAt()
+                invitation.getExpiresAt(),
+                consentVersion != null ? consentVersion.getId() : null,
+                consentVersion != null ? consentVersion.getContentSha256() : null
         );
     }
 }

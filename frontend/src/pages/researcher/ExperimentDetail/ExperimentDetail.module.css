@@ -205,6 +205,7 @@
 /* Tab bar */
 .tabBar {
   display: flex;
+  overflow-x: auto;
   padding: 0 28px;
   margin-top: 4px;
   margin-left: -28px;

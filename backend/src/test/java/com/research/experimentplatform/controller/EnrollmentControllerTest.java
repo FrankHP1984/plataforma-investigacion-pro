@@ -6,6 +6,7 @@ import com.research.experimentplatform.model.EnrollmentStatus;
 import com.research.experimentplatform.security.ApiKeyAuthenticationFilter;
 import com.research.experimentplatform.security.SupabaseAuthenticationFilter;
 import com.research.experimentplatform.service.EnrollmentService;
+import com.research.experimentplatform.service.ConsentWithdrawalService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -34,6 +35,8 @@ class EnrollmentControllerTest {
     private MockMvc mockMvc;
     @MockitoBean
     private EnrollmentService enrollmentService;
+    @MockitoBean
+    private ConsentWithdrawalService consentWithdrawalService;
 
     private static final String SUPA_ID = "supa-part";
 

@@ -42,6 +42,7 @@ public class ExperimentService {
     private final ExperimentValidator experimentValidator;
     private final DesignTypeRulesRegistry designTypeRulesRegistry;
     private final AllocationService allocationService;
+    private final ConsentDocumentService consentDocumentService;
 
     public ExperimentService(ExperimentRepository experimentRepository,
                              UserRepository userRepository,
@@ -50,7 +51,8 @@ public class ExperimentService {
                              OwnershipChecker ownershipChecker,
                              ExperimentValidator experimentValidator,
                              DesignTypeRulesRegistry designTypeRulesRegistry,
-                             AllocationService allocationService) {
+                             AllocationService allocationService,
+                             ConsentDocumentService consentDocumentService) {
         this.experimentRepository = experimentRepository;
         this.userRepository = userRepository;
         this.enrollmentRepository = enrollmentRepository;
@@ -59,6 +61,7 @@ public class ExperimentService {
         this.experimentValidator = experimentValidator;
         this.designTypeRulesRegistry = designTypeRulesRegistry;
         this.allocationService = allocationService;
+        this.consentDocumentService = consentDocumentService;
     }
 
     @Transactional
@@ -85,6 +88,7 @@ public class ExperimentService {
         experiment.setDebriefingText(request.debriefingText());
 
         Experiment created = experimentRepository.save(experiment);
+        consentDocumentService.syncFromLegacyEditor(created, request.consentText(), supabaseId);
 
         // El equipo del experimento nace con su creador como investigador principal activo: a
         // partir de la Fase B, "ser el owner" se expresa como "ser el colaborador con rol PI".
@@ -135,6 +139,7 @@ public class ExperimentService {
         applyStatusTransition(experiment, request.status());
 
         Experiment result = experimentRepository.save(experiment);
+        consentDocumentService.syncFromLegacyEditor(result, request.consentText(), supabaseId);
         return convertToDTO(result);
     }
 

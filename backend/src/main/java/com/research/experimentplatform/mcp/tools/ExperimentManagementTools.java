@@ -156,6 +156,126 @@ public class ExperimentManagementTools {
     }
 
     @McpTool(
+            name = "consultar_identificacion_experimento",
+            description = "Consulta la ficha de identificación metodológica de un experimento: identificador "
+                    + "interno estable, identificador de protocolo, acrónimo, títulos público y científico, "
+                    + "resumen breve y campos pendientes. La completitud estructural no equivale por sí sola "
+                    + "a cumplimiento SPIRIT o CONSORT."
+    )
+    public JsonNode consultarIdentificacionExperimento(
+            @McpToolParam(required = true, description = "ID del experimento.") Long experimentId) {
+        try {
+            return platformClient.get("/api/experiments/" + experimentId + "/documentation/identification");
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(
+            name = "configurar_identificacion_experimento",
+            description = "Completa la identificación metodológica estructurada de un experimento DRAFT. "
+                    + "El título público está dirigido a participantes; el científico debe identificar con "
+                    + "precisión población, intervención o exposición y diseño cuando corresponda. Una vez "
+                    + "activado, los cambios deben gestionarse como enmienda y esta herramienta los rechaza."
+    )
+    public JsonNode configurarIdentificacionExperimento(
+            @McpToolParam(required = true, description = "ID del experimento DRAFT.") Long experimentId,
+            @McpToolParam(description = "Identificador externo o institucional del protocolo; opcional.")
+            String protocolIdentifier,
+            @McpToolParam(description = "Acrónimo del estudio; opcional, máximo 40 caracteres.") String acronym,
+            @McpToolParam(required = true, description = "Título comprensible para público y participantes.")
+            String publicTitle,
+            @McpToolParam(required = true, description = "Título científico descriptivo y no promocional.")
+            String scientificTitle,
+            @McpToolParam(required = true, description = "Resumen breve del propósito, diseño y procedimientos.")
+            String briefSummary) {
+        try {
+            Map<String, Object> body = new LinkedHashMap<>();
+            putIfPresent(body, "protocolIdentifier", protocolIdentifier);
+            putIfPresent(body, "acronym", acronym);
+            body.put("publicTitle", publicTitle);
+            body.put("scientificTitle", scientificTitle);
+            body.put("briefSummary", briefSummary);
+            return platformClient.put("/api/experiments/" + experimentId + "/documentation/identification", body);
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(
+            name = "consultar_consentimiento_actual",
+            description = "Devuelve la versión vigente e inmutable del consentimiento informado, incluido "
+                    + "su número de versión y huella SHA-256. La aceptación en Epistelaris no sustituye la "
+                    + "aprobación ética ni convierte el sistema en consentimiento electrónico regulado."
+    )
+    public JsonNode consultarConsentimientoActual(
+            @McpToolParam(required = true, description = "ID del experimento.") Long experimentId) {
+        try {
+            return platformClient.get("/api/experiments/" + experimentId + "/documentation/consent/current");
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(
+            name = "listar_versiones_consentimiento",
+            description = "Lista el historial inmutable de consentimientos del experimento, con estado, "
+                    + "motivo del cambio, necesidad de reconsentimiento, huella y número de aceptaciones."
+    )
+    public JsonNode listarVersionesConsentimiento(
+            @McpToolParam(required = true, description = "ID del experimento.") Long experimentId) {
+        try {
+            return platformClient.get("/api/experiments/" + experimentId + "/documentation/consent/versions");
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(
+            name = "consultar_cobertura_consentimiento",
+            description = "Consulta la cobertura de la versión vigente: total de inscripciones, cuántas "
+                    + "la aceptaron y qué inscripciones siguen pendientes. No interpreta la aceptación "
+                    + "como aprobación ética ni como validez regulatoria."
+    )
+    public JsonNode consultarCoberturaConsentimiento(
+            @McpToolParam(required = true, description = "ID del experimento.") Long experimentId) {
+        try {
+            return platformClient.get("/api/experiments/" + experimentId
+                    + "/documentation/consent/coverage");
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(
+            name = "publicar_version_consentimiento",
+            description = "Publica una versión inmutable del consentimiento. La versión anterior se conserva "
+                    + "como SUPERSEDED. Si ya existe una versión, el motivo del cambio es obligatorio. Marca "
+                    + "requiresReconsent cuando el cambio deba ser aceptado también por participantes ya inscritos. "
+                    + "Esta operación no acredita aprobación ética o validez regulatoria."
+    )
+    public JsonNode publicarVersionConsentimiento(
+            @McpToolParam(required = true, description = "ID del experimento no finalizado.") Long experimentId,
+            @McpToolParam(required = true, description = "Título del documento.") String title,
+            @McpToolParam(required = true, description = "Texto íntegro, máximo 20000 caracteres.") String content,
+            @McpToolParam(description = "Motivo del cambio; obligatorio a partir de la versión 2.")
+            String changeReason,
+            @McpToolParam(required = true, description = "True si los inscritos deben aceptar esta nueva versión.")
+            Boolean requiresReconsent) {
+        try {
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("title", title);
+            body.put("content", content);
+            putIfPresent(body, "changeReason", changeReason);
+            body.put("requiresReconsent", Boolean.TRUE.equals(requiresReconsent));
+            return platformClient.post("/api/experiments/" + experimentId
+                    + "/documentation/consent/versions", body);
+        } catch (PlatformApiException e) {
+            return errorNode(e);
+        }
+    }
+
+    @McpTool(
             name = "agregar_grupo",
             description = "Agrega un grupo experimental a un experimento que sigue en DRAFT (borrador): "
                     + "POST /api/experiments/{id}/groups. Solo tiene sentido en experimentos con "

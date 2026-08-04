@@ -1,0 +1,18 @@
+.layout { display: grid; grid-template-columns: minmax(360px, .9fr) minmax(360px, 1.1fr); gap: 22px; align-items: start; }
+.panel { padding: 20px; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; background: rgba(255,255,255,.025); }
+.panel h3 { margin: 0 0 14px; color: var(--text); font-size: 15px; }
+.disclaimer { padding: 11px 13px; border-radius: 9px; background: rgba(245,185,66,.08); border: 1px solid rgba(245,185,66,.22); color: var(--muted); line-height: 1.5; font-size: 12px; }
+.form { display: grid; gap: 12px; margin-top: 16px; }
+.columns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.textarea { min-height: 82px; resize: vertical; }
+.history { display: grid; gap: 11px; }
+.record { padding: 13px; border: 1px solid rgba(255,255,255,.07); border-radius: 10px; background: rgba(4,10,24,.32); color: var(--muted); font-size: 12px; line-height: 1.5; }
+.record p { margin: 7px 0 0; }
+.recordTop { display: flex; justify-content: space-between; gap: 12px; color: var(--text); }
+.recordTop span { color: var(--muted); font-size: 10px; }
+.reference { overflow-wrap: anywhere; }
+.muted { color: var(--muted); font-size: 13px; }
+.error, .success { padding: 10px; border-radius: 8px; font-size: 12px; margin-top: 10px; }
+.error { color: #ff8c8c; background: rgba(255,80,80,.08); }
+.success { color: var(--cyan); background: rgba(0,212,170,.08); }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .columns { grid-template-columns: 1fr; } }

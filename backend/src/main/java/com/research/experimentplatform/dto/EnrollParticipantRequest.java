@@ -18,4 +18,7 @@ public class EnrollParticipantRequest {
 
     // Requerido cuando el experimento tiene texto de consentimiento
     private Boolean consentAgreed;
+
+    // Debe coincidir con la versión mostrada al participante; evita aceptar un texto distinto.
+    private Long consentVersionId;
 }

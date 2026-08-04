@@ -25,6 +25,21 @@ public class Experiment {
     @Column(length = 1000)
     private String description;
 
+    @Column(length = 100)
+    private String protocolIdentifier;
+
+    @Column(length = 40)
+    private String acronym;
+
+    @Column(length = 500)
+    private String publicTitle;
+
+    @Column(length = 500)
+    private String scientificTitle;
+
+    @Column(length = 5000)
+    private String briefSummary;
+
     @Column(length = 5000)
     private String consentText;
 

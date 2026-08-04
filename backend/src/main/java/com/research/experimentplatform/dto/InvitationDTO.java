@@ -25,4 +25,6 @@ public class InvitationDTO {
     private InvitationStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime expiresAt;
+    private Long consentVersionId;
+    private String consentContentSha256;
 }

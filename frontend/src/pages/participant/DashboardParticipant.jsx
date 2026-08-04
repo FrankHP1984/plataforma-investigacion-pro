@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Sidebar from '../../components/layout/Sidebar'
-import { getMyEnrollments } from '../../api/enrollments'
+import { getMyEnrollments, withdrawConsent } from '../../api/enrollments'
 import { getEnrollmentResponses } from '../../api/responses'
 import styles from './DashboardParticipant.module.css'
 
@@ -29,6 +29,10 @@ export default function DashboardParticipant() {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [enrichedEnrollments, setEnrichedEnrollments] = useState([])
+  const [withdrawTarget, setWithdrawTarget] = useState(null)
+  const [withdrawalForm, setWithdrawalForm] = useState({ dataDispositionDeclaration: 'RETAIN_AS_PER_PROTOCOL', reason: '' })
+  const [withdrawalError, setWithdrawalError] = useState('')
+  const [withdrawing, setWithdrawing] = useState(false)
 
   useEffect(() => {
     const loadData = async () => {
@@ -82,6 +86,18 @@ export default function DashboardParticipant() {
   }
 
   const pendingEnrollments = enrichedEnrollments.filter(e => e.status === 'ACTIVE')
+
+  const submitWithdrawal = async event => {
+    event.preventDefault(); setWithdrawing(true); setWithdrawalError('')
+    try {
+      await withdrawConsent(withdrawTarget.id, withdrawalForm)
+      setEnrichedEnrollments(current => current.map(item => item.id === withdrawTarget.id && ['ACTIVE', 'PENDING'].includes(item.status) ? { ...item, status: 'WITHDRAWN' } : item))
+      setWithdrawTarget(null)
+      setWithdrawalForm({ dataDispositionDeclaration: 'RETAIN_AS_PER_PROTOCOL', reason: '' })
+    } catch (error) {
+      setWithdrawalError(error.response?.data?.message || error.message || 'No se pudo registrar la retirada.')
+    } finally { setWithdrawing(false) }
+  }
 
   if (loading) {
     return (
@@ -172,6 +188,9 @@ export default function DashboardParticipant() {
                         <strong>{enrollment.responseCount || 0}</strong> respuestas
                       </div>
                     </div>
+                    {enrollment.status !== 'WITHDRAWN' && <button className={styles.btnWithdraw} onClick={() => { setWithdrawalError(''); setWithdrawTarget(enrollment) }}>
+                      Retirar consentimiento
+                    </button>}
                   </div>
                 </div>
               ))}
@@ -179,6 +198,26 @@ export default function DashboardParticipant() {
           )}
         </div>
       </div>
+
+      {withdrawTarget && <div className={styles.modalOverlay} onClick={() => !withdrawing && setWithdrawTarget(null)}>
+        <form className={styles.withdrawModal} onSubmit={submitWithdrawal} onClick={event => event.stopPropagation()}>
+          <h2>Retirar consentimiento</h2>
+          <p>La retirada detiene tu participación futura. No elimina automáticamente los datos ya recogidos: tu declaración será revisada según el protocolo y la normativa aplicable.</p>
+          <label>Qué solicitas respecto a los datos ya recogidos</label>
+          <select value={withdrawalForm.dataDispositionDeclaration} onChange={event => setWithdrawalForm(current => ({ ...current, dataDispositionDeclaration: event.target.value }))}>
+            <option value="RETAIN_AS_PER_PROTOCOL">Conservarlos según el protocolo</option>
+            <option value="STOP_FUTURE_USE">Detener su uso futuro cuando corresponda</option>
+            <option value="REQUEST_DELETION_REVIEW">Solicitar revisión de eliminación</option>
+          </select>
+          <label>Motivo <span>(opcional)</span></label>
+          <textarea maxLength={1000} value={withdrawalForm.reason} onChange={event => setWithdrawalForm(current => ({ ...current, reason: event.target.value }))} />
+          {withdrawalError && <div className={styles.withdrawError}>{withdrawalError}</div>}
+          <div className={styles.modalActions}>
+            <button type="button" onClick={() => setWithdrawTarget(null)} disabled={withdrawing}>Cancelar</button>
+            <button type="submit" className={styles.confirmWithdraw} disabled={withdrawing}>{withdrawing ? 'Registrando...' : 'Confirmar retirada'}</button>
+          </div>
+        </form>
+      </div>}
     </div>
   )
 }

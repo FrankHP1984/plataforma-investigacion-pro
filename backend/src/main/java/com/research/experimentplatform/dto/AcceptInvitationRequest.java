@@ -9,5 +9,11 @@ public record AcceptInvitationRequest(
     String firstName,
     String lastName,
     String birthDate,
-    String gender
-) {}
+    String gender,
+    Long consentVersionId
+) {
+    public AcceptInvitationRequest(boolean consentAgreed, String firstName, String lastName,
+                                   String birthDate, String gender) {
+        this(consentAgreed, firstName, lastName, birthDate, gender, null);
+    }
+}

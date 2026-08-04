@@ -2,8 +2,13 @@ package com.research.experimentplatform.controller;
 
 import com.research.experimentplatform.dto.EnrollParticipantRequest;
 import com.research.experimentplatform.dto.EnrollmentDTO;
+import com.research.experimentplatform.dto.ConsentAcceptanceDTO;
+import com.research.experimentplatform.dto.ConsentAgreementRequest;
+import com.research.experimentplatform.dto.ConsentWithdrawalDTO;
+import com.research.experimentplatform.dto.WithdrawConsentRequest;
 import com.research.experimentplatform.model.EnrollmentStatus;
 import com.research.experimentplatform.service.EnrollmentService;
+import com.research.experimentplatform.service.ConsentWithdrawalService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -20,9 +25,12 @@ import org.springframework.web.bind.annotation.*;
 public class EnrollmentController {
 
     private final EnrollmentService enrollmentService;
+    private final ConsentWithdrawalService consentWithdrawalService;
 
-    public EnrollmentController(EnrollmentService enrollmentService) {
+    public EnrollmentController(EnrollmentService enrollmentService,
+                                ConsentWithdrawalService consentWithdrawalService) {
         this.enrollmentService = enrollmentService;
+        this.consentWithdrawalService = consentWithdrawalService;
     }
 
     @GetMapping("/{enrollmentId}")
@@ -90,6 +98,35 @@ public class EnrollmentController {
         String supabaseId = (String) authentication.getDetails();
         EnrollmentDTO enrollment = enrollmentService.completeEnrollment(enrollmentId, supabaseId);
         return ResponseEntity.ok(enrollment);
+    }
+
+    @PostMapping("/{enrollmentId}/consent")
+    @PreAuthorize("hasAnyRole('PARTICIPANT', 'ADMIN')")
+    public ResponseEntity<ConsentAcceptanceDTO> acceptCurrentConsent(
+            @PathVariable Long enrollmentId,
+            @Valid @RequestBody ConsentAgreementRequest request,
+            Authentication authentication) {
+        String supabaseId = (String) authentication.getDetails();
+        return ResponseEntity.status(HttpStatus.CREATED).body(enrollmentService.acceptCurrentConsent(
+                enrollmentId, request.consentAgreed(), request.consentVersionId(), supabaseId));
+    }
+
+    @PostMapping("/{enrollmentId}/consent/withdrawal")
+    @PreAuthorize("hasRole('PARTICIPANT')")
+    public ResponseEntity<ConsentWithdrawalDTO> withdrawConsent(
+            @PathVariable Long enrollmentId,
+            @Valid @RequestBody WithdrawConsentRequest request,
+            Authentication authentication) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(consentWithdrawalService.withdraw(
+                enrollmentId, request, (String) authentication.getDetails()));
+    }
+
+    @GetMapping("/{enrollmentId}/consent/withdrawal")
+    @PreAuthorize("hasRole('PARTICIPANT')")
+    public ResponseEntity<ConsentWithdrawalDTO> getOwnConsentWithdrawal(
+            @PathVariable Long enrollmentId, Authentication authentication) {
+        return ResponseEntity.ok(consentWithdrawalService.getOwn(
+                enrollmentId, (String) authentication.getDetails()));
     }
 
     @DeleteMapping("/{enrollmentId}")

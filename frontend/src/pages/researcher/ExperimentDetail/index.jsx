@@ -18,6 +18,9 @@ import MixedDesignTab from './tabs/MixedDesignTab'
 import FactorialDesignTab from './tabs/FactorialDesignTab'
 import AllocationTab from './tabs/AllocationTab'
 import TeamTab from './tabs/TeamTab'
+import DocumentationTab from './tabs/DocumentationTab'
+import ProtocolTab from './tabs/ProtocolTab'
+import EthicsTab from './tabs/EthicsTab'
 
 import { IcoTrash, IcoLink, IcoPlay, IcoPause, IcoCal, IcoChev, IcoDoc, IcoList, IcoPeople, IcoPerson, IcoWave, IcoX } from './icons'
 import { STATUS_LABEL, STATUS_CSS, DESIGN_LABEL, fmtDate } from './helpers'
@@ -33,6 +36,9 @@ const TAB_COMPONENTS = {
   factorial: FactorialDesignTab,
   allocation: AllocationTab,
   team: TeamTab,
+  documentation: DocumentationTab,
+  protocol: ProtocolTab,
+  ethics: EthicsTab,
 }
 
 export default function ExperimentDetail() {
@@ -73,6 +79,9 @@ export default function ExperimentDetail() {
     { id: 'scales',       label: 'Escalas',        icon: <IcoList />,   count: null },
     { id: 'participants', label: 'Participantes',  icon: <IcoPerson />, count: enrollments.length },
     { id: 'responses',    label: 'Respuestas',     icon: <IcoWave />,   count: null },
+    { id: 'documentation', label: 'Documentación', icon: <IcoDoc />,    count: null },
+    { id: 'protocol',     label: 'Protocolo',      icon: <IcoDoc />,    count: null },
+    { id: 'ethics',       label: 'Ética',          icon: <IcoDoc />,    count: null },
     { id: 'team',         label: 'Equipo',         icon: <IcoPerson />, count: null },
   ]
   if (exp.designType === 'MIXED_SUBJECTS') {

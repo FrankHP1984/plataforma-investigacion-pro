@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import org.mockito.ArgumentCaptor;
 import static org.mockito.Mockito.when;
@@ -65,6 +66,8 @@ class EnrollmentServiceTest {
     private UserRepository userRepository;
     @Mock
     private AllocationService allocationService;
+    @Mock
+    private ConsentDocumentService consentDocumentService;
 
     private EnrollmentService enrollmentService;
 
@@ -95,7 +98,8 @@ class EnrollmentServiceTest {
         ));
         enrollmentService = new EnrollmentService(enrollmentRepository, participantRepository,
                 experimentRepository, groupRepository, userRepository, enrollmentValidator, registry,
-                phaseRepository, questionRepository, responseRepository, allocationService);
+                phaseRepository, questionRepository, responseRepository, allocationService,
+                consentDocumentService);
     }
 
     // --- enrollParticipant ---
@@ -129,6 +133,13 @@ class EnrollmentServiceTest {
         EnrollParticipantRequest request = new EnrollParticipantRequest();
         request.setExperimentId(1L);
         request.setConsentAgreed(true);
+        request.setConsentVersionId(30L);
+
+        com.research.experimentplatform.model.ConsentDocumentVersion consentVersion =
+                new com.research.experimentplatform.model.ConsentDocumentVersion();
+        consentVersion.setId(30L);
+        when(consentDocumentService.resolveForAcceptance(experiment, true, 30L))
+                .thenReturn(consentVersion);
 
         when(participantRepository.findById(1L)).thenReturn(Optional.of(participant));
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
@@ -142,6 +153,7 @@ class EnrollmentServiceTest {
         EnrollmentDTO result = enrollmentService.enrollParticipant(1L, request);
 
         assertEquals(EnrollmentStatus.ACTIVE, result.getStatus());
+        verify(consentDocumentService).recordAcceptance(any(Enrollment.class), eq(consentVersion));
     }
 
     @Test
@@ -167,7 +179,6 @@ class EnrollmentServiceTest {
 
         when(participantRepository.findById(1L)).thenReturn(Optional.of(participant));
         when(experimentRepository.findById(1L)).thenReturn(Optional.of(experiment));
-
         assertThrows(BadRequestException.class, () ->
                 enrollmentService.enrollParticipant(1L, request));
     }

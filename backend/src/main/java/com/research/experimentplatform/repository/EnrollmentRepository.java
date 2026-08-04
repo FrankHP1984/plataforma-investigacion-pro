@@ -6,6 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -34,4 +36,13 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     long countByStatus(EnrollmentStatus status);
 
     long countByGroupId(Long groupId);
+
+    @Query("""
+            select e from Enrollment e
+            join fetch e.participant p
+            join fetch p.user
+            where e.experiment.id = :experimentId
+            order by e.id
+            """)
+    List<Enrollment> findForConsentCoverage(@Param("experimentId") Long experimentId);
 }
