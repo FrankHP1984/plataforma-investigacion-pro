@@ -22,6 +22,15 @@ export const leaveExperiment = (experimentId) =>
 export const transferPrincipalInvestigator = (experimentId, collaboratorId) =>
   api.post(`/experiments/${experimentId}/collaborators/${collaboratorId}/transfer-pi`).then((r) => r.data)
 
+// Fase E: contribución declarada según CRediT. No cambia ningún permiso.
+export const updateCreditRoles = (experimentId, collaboratorId, creditRoles) =>
+  api.put(`/experiments/${experimentId}/collaborators/${collaboratorId}/credit-roles`, { creditRoles })
+    .then((r) => r.data)
+
+// Fase E: historial de cambios del experimento. Lo ve todo el equipo, incluido el visor.
+export const getAuditTrail = (experimentId) =>
+  api.get(`/experiments/${experimentId}/audit`).then((r) => r.data)
+
 // Bandeja del investigador invitado.
 export const getMyInvitations = () =>
   api.get('/me/invitations').then((r) => r.data)

@@ -126,6 +126,64 @@ describe('TeamTab', () => {
     expect(screen.queryByLabelText('Rol de pi@example.test')).not.toBeInTheDocument()
   })
 
+  // --- Fase E: contribución CRediT ---
+
+  it('muestra la contribución declarada y "Sin declarar" cuando no la hay', async () => {
+    collaboratorsApi.getTeam.mockResolvedValue([
+      { ...elPi, creditRoles: ['SUPERVISION'] },
+      { ...elColaborador, creditRoles: [] },
+    ])
+
+    renderTeam()
+
+    expect(await screen.findByText('Supervisión')).toBeInTheDocument()
+    expect(screen.getByText('Sin declarar')).toBeInTheDocument()
+  })
+
+  it('cada investigador puede declarar su propia contribución sin ser PI', async () => {
+    usuarioActual = { role: 'RESEARCHER', email: 'colab@example.test' }
+    collaboratorsApi.getTeam.mockResolvedValue([elPi, elColaborador])
+
+    renderTeam()
+
+    await screen.findByText(/Luis Colab/)
+    // Puede editar la suya...
+    expect(screen.getByLabelText('Declarar contribución de colab@example.test')).toBeInTheDocument()
+    // ...pero no la del investigador principal.
+    expect(screen.queryByLabelText('Declarar contribución de pi@example.test')).not.toBeInTheDocument()
+  })
+
+  it('guardar la contribución llama a la API con los roles marcados', async () => {
+    collaboratorsApi.getTeam.mockResolvedValue([elPi, { ...elColaborador, creditRoles: [] }])
+    collaboratorsApi.updateCreditRoles.mockResolvedValue({
+      ...elColaborador, creditRoles: ['FORMAL_ANALYSIS'],
+    })
+
+    renderTeam()
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByLabelText('Declarar contribución de colab@example.test'))
+    await user.click(screen.getByRole('checkbox', { name: /análisis formal/i }))
+    await user.click(screen.getByRole('button', { name: /guardar contribución/i }))
+
+    expect(collaboratorsApi.updateCreditRoles).toHaveBeenCalledWith('9', 2, ['FORMAL_ANALYSIS'])
+  })
+
+  // No declarar contribución es una respuesta válida, no un error.
+  it('permite guardar una contribución vacía', async () => {
+    collaboratorsApi.getTeam.mockResolvedValue([elPi, { ...elColaborador, creditRoles: ['SOFTWARE'] }])
+    collaboratorsApi.updateCreditRoles.mockResolvedValue({ ...elColaborador, creditRoles: [] })
+
+    renderTeam()
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByLabelText('Declarar contribución de colab@example.test'))
+    await user.click(screen.getByRole('checkbox', { name: /^software$/i }))
+    await user.click(screen.getByRole('button', { name: /guardar contribución/i }))
+
+    expect(collaboratorsApi.updateCreditRoles).toHaveBeenCalledWith('9', 2, [])
+  })
+
   it('cambiar el rol de un colaborador llama a la API', async () => {
     collaboratorsApi.getTeam.mockResolvedValue([elPi, elColaborador])
     collaboratorsApi.changeCollaboratorRole.mockResolvedValue({ ...elColaborador, role: 'VIEWER' })

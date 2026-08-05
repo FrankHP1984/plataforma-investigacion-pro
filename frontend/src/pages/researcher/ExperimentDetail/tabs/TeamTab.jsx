@@ -5,6 +5,26 @@ import { IcoTrash, IcoPerson } from '../icons'
 import { useAuthContext } from '../../../../context/AuthContext'
 import * as collaboratorsApi from '../../../../api/collaborators'
 import AffiliationsSection from './AffiliationsSection'
+import AuditSection from './AuditSection'
+
+// Los 14 roles de la taxonomia CRediT (ANSI/NISO Z39.104-2022). Describen qué hizo cada
+// investigador, no qué puede hacer: declararlos no cambia ningún permiso.
+const CREDIT_LABEL = {
+  CONCEPTUALIZATION: 'Conceptualización',
+  DATA_CURATION: 'Curación de datos',
+  FORMAL_ANALYSIS: 'Análisis formal',
+  FUNDING_ACQUISITION: 'Obtención de financiación',
+  INVESTIGATION: 'Investigación',
+  METHODOLOGY: 'Metodología',
+  PROJECT_ADMINISTRATION: 'Administración del proyecto',
+  RESOURCES: 'Recursos',
+  SOFTWARE: 'Software',
+  SUPERVISION: 'Supervisión',
+  VALIDATION: 'Validación',
+  VISUALIZATION: 'Visualización',
+  WRITING_ORIGINAL_DRAFT: 'Redacción del borrador original',
+  WRITING_REVIEW_EDITING: 'Redacción: revisión y edición',
+}
 
 // Fase C: equipo de investigación del experimento. Quién puede hacer qué lo decide el backend;
 // aquí solo se ocultan las acciones que el rol actual no tiene, para no ofrecer botones que
@@ -32,6 +52,8 @@ export default function TeamTab({ detail }) {
   const [form, setForm] = useState({ email: '', role: 'COLLABORATOR' })
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  // Fase E: declaracion de contribucion CRediT del colaborador que se este editando.
+  const [creditModal, setCreditModal] = useState(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -62,6 +84,31 @@ export default function TeamTab({ detail }) {
       await load()
     } catch (e) {
       setError(e.message || 'No se pudo completar la acción')
+    }
+  }
+
+  // Cada investigador declara su propia contribucion; el PI puede completarla por el equipo.
+  const puedeDeclararContribucion = (c) => soyPi || c.id === miFila?.id
+
+  const toggleCreditRole = (rol) => {
+    setCreditModal((m) => {
+      const seleccion = new Set(m.roles)
+      if (seleccion.has(rol)) seleccion.delete(rol)
+      else seleccion.add(rol)
+      return { ...m, roles: [...seleccion] }
+    })
+  }
+
+  const guardarContribucion = async () => {
+    setSaving(true)
+    try {
+      await collaboratorsApi.updateCreditRoles(id, creditModal.id, creditModal.roles)
+      setCreditModal(null)
+      await load()
+    } catch (e) {
+      setError(e.message || 'No se pudo guardar la contribución')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -114,6 +161,7 @@ export default function TeamTab({ detail }) {
             <tr>
               <th>Investigador</th>
               <th>Rol</th>
+              <th>Contribución (CRediT)</th>
               <th>En el equipo desde</th>
               <th></th>
             </tr>
@@ -144,6 +192,24 @@ export default function TeamTab({ detail }) {
                       </select>
                     ) : (
                       <span className={styles.pStatusBadge}>{ROLE_LABEL[c.role]}</span>
+                    )}
+                  </td>
+                  <td className={styles.tdMuted}>
+                    {/* Fase E: contribución declarada. No afecta a los permisos. */}
+                    {c.creditRoles?.length
+                      ? c.creditRoles.map((r) => CREDIT_LABEL[r] || r).join(', ')
+                      : 'Sin declarar'}
+                    {puedeDeclararContribucion(c) && (
+                      <button
+                        className={styles.iconBtn}
+                        style={{ marginLeft: 8 }}
+                        aria-label={`Declarar contribución de ${c.email}`}
+                        onClick={() => setCreditModal({
+                          id: c.id, email: c.email, roles: c.creditRoles || [],
+                        })}
+                      >
+                        Editar
+                      </button>
                     )}
                   </td>
                   <td className={styles.tdMuted}>
@@ -245,6 +311,49 @@ export default function TeamTab({ detail }) {
       {/* Fase D: qué instituciones respaldan el estudio. Comparte pestaña con el equipo porque
           responde a la misma pregunta: quién está detrás de esta investigación. */}
       <AffiliationsSection experimentId={id} soyPi={soyPi} />
+
+      {/* Fase E: quién cambió qué y cuándo. Visible para todo el equipo, incluido el visor. */}
+      <AuditSection experimentId={id} />
+
+      {/* Modal de contribución CRediT */}
+      {creditModal && (
+        <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && setCreditModal(null)}>
+          <div className={styles.modal}>
+            <div className={styles.modalHead}>
+              <div className={styles.modalTitle}>Contribución de {creditModal.email}</div>
+              <div className={styles.modalSub}>
+                Taxonomía CRediT. Describe qué hizo esta persona en el estudio; no cambia sus
+                permisos. Puede quedarse vacía: no declarar contribución es una respuesta válida.
+              </div>
+            </div>
+            <div style={{ maxHeight: 320, overflowY: 'auto' }}>
+              {Object.entries(CREDIT_LABEL).map(([valor, etiqueta]) => (
+                <label
+                  key={valor}
+                  className={styles.toggleRow}
+                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0' }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={creditModal.roles.includes(valor)}
+                    onChange={() => toggleCreditRole(valor)}
+                  />
+                  {etiqueta}
+                </label>
+              ))}
+            </div>
+            <div className={styles.modalFooter}>
+              <button type="button" className={styles.btnModal} onClick={() => setCreditModal(null)}>
+                Cancelar
+              </button>
+              <button type="button" className={styles.btnPrimary} disabled={saving}
+                onClick={guardarContribucion}>
+                {saving ? 'Guardando...' : 'Guardar contribución'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal de invitación */}
       {inviteOpen && (
