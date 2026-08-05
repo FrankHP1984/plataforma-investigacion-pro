@@ -6,6 +6,7 @@ import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.model.AffiliationStatus;
 import com.research.experimentplatform.model.Experiment;
+import com.research.experimentplatform.model.ExperimentAuditAction;
 import com.research.experimentplatform.model.ExperimentOrganizationLink;
 import com.research.experimentplatform.model.Organization;
 import com.research.experimentplatform.model.OrganizationAdmin;
@@ -48,13 +49,16 @@ public class OrganizationAffiliationService {
     private final ExperimentRepository experimentRepository;
     private final UserRepository userRepository;
     private final OwnershipChecker ownershipChecker;
+    private final AuditService auditService;
 
     public OrganizationAffiliationService(ExperimentOrganizationLinkRepository linkRepository,
                                           OrganizationAdminRepository adminRepository,
                                           OrganizationRepository organizationRepository,
                                           ExperimentRepository experimentRepository,
                                           UserRepository userRepository,
-                                          OwnershipChecker ownershipChecker) {
+                                          OwnershipChecker ownershipChecker,
+                                          AuditService auditService) {
+        this.auditService = auditService;
         this.linkRepository = linkRepository;
         this.adminRepository = adminRepository;
         this.organizationRepository = organizationRepository;
@@ -95,8 +99,12 @@ public class OrganizationAffiliationService {
         // quien lo pide es administrador de esa misma organizacion.
         ExperimentOrganizationLink link =
                 new ExperimentOrganizationLink(experiment, organization, solicitante);
+        ExperimentOrganizationLink guardado = linkRepository.save(link);
 
-        return toDTO(linkRepository.save(link));
+        auditService.record(experiment, solicitante, ExperimentAuditAction.AFFILIATION_REQUESTED,
+                organization.getName(), "Pendiente de aprobacion por la institucion");
+
+        return toDTO(guardado);
     }
 
     // Retirar una solicitud aun sin resolver, o desafiliar el experimento de una organizacion.
@@ -110,10 +118,14 @@ public class OrganizationAffiliationService {
             throw new BadRequestException(ValidationMessages.AFILIACION_NO_PERTENECE_AL_EXPERIMENTO);
         }
 
+        User actor = findUser(supabaseId);
         link.setStatus(AffiliationStatus.WITHDRAWN);
         link.setDecidedAt(LocalDateTime.now());
-        link.setDecidedBy(findUser(supabaseId));
+        link.setDecidedBy(actor);
         linkRepository.save(link);
+
+        auditService.record(experiment, actor, ExperimentAuditAction.AFFILIATION_WITHDRAWN,
+                link.getOrganization().getName(), "Retirada por el investigador principal");
     }
 
     // --- Lado de la organizacion ---
@@ -150,10 +162,20 @@ public class OrganizationAffiliationService {
             throw new BadRequestException(ValidationMessages.AFILIACION_YA_RESUELTA);
         }
 
+        User actor = findUser(supabaseId);
         link.setStatus(decision);
-        link.setDecidedBy(findUser(supabaseId));
+        link.setDecidedBy(actor);
         link.setDecidedAt(LocalDateTime.now());
-        return toDTO(linkRepository.save(link));
+        ExperimentOrganizationLink guardado = linkRepository.save(link);
+
+        auditService.record(link.getExperiment(), actor,
+                decision == AffiliationStatus.APPROVED
+                        ? ExperimentAuditAction.AFFILIATION_APPROVED
+                        : ExperimentAuditAction.AFFILIATION_REJECTED,
+                link.getOrganization().getName(),
+                "Decidido por un administrador de la organizacion");
+
+        return toDTO(guardado);
     }
 
     // --- Reclamar una organizacion ---

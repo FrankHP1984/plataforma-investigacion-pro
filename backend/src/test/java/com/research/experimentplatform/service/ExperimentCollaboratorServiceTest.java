@@ -6,7 +6,9 @@ import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.model.CollaboratorRole;
 import com.research.experimentplatform.model.CollaboratorStatus;
+import com.research.experimentplatform.model.CreditRole;
 import com.research.experimentplatform.model.DesignType;
+import com.research.experimentplatform.model.ExperimentAuditAction;
 import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.model.ExperimentCollaborator;
 import com.research.experimentplatform.model.ExperimentStatus;
@@ -25,10 +27,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -47,6 +52,12 @@ class ExperimentCollaboratorServiceTest {
     private UserRepository userRepository;
     @Mock
     private OwnershipChecker ownershipChecker;
+    // Fase E: registrar en el historial y avisar por correo son efectos laterales del flujo, no
+    // parte de su contrato, así que aquí se mockean y se verifican por separado.
+    @Mock
+    private AuditService auditService;
+    @Mock
+    private CollaborationMailService mailService;
 
     @InjectMocks
     private ExperimentCollaboratorService service;
@@ -342,6 +353,69 @@ class ExperimentCollaboratorServiceTest {
 
         assertEquals(1, equipo.size());
         assertEquals(CollaboratorRole.PRINCIPAL_INVESTIGATOR, equipo.get(0).role());
+    }
+
+    // --- Fase E: correo, historial y roles CRediT ---
+
+    @Test
+    void invite_avisaPorCorreoYRegistraEnElHistorial() {
+        dadoExperimentoExiste();
+        when(userRepository.findBySupabaseId("supa-pi")).thenReturn(Optional.of(pi));
+        when(collaboratorRepository.findVigenteByExperimentAndEmail(10L, "nuevo@example.test"))
+                .thenReturn(List.of());
+        when(userRepository.findByEmail("nuevo@example.test")).thenReturn(Optional.empty());
+        when(collaboratorRepository.save(any(ExperimentCollaborator.class))).thenAnswer(i -> i.getArgument(0));
+
+        service.invite(10L, new InviteCollaboratorRequest("nuevo@example.test",
+                CollaboratorRole.VIEWER), "supa-pi");
+
+        verify(mailService).sendCollaboratorInvitation(
+                eq("nuevo@example.test"), any(), eq("Estudio"), eq(CollaboratorRole.VIEWER));
+        verify(auditService).record(eq(experimento), eq(pi),
+                eq(ExperimentAuditAction.COLLABORATOR_INVITED), eq("nuevo@example.test"), any());
+    }
+
+    @Test
+    void updateCreditRoles_cadaInvestigadorPuedeDeclararLosSuyos() {
+        dadoExperimentoExiste();
+        ExperimentCollaborator c = fila(5L, colaborador, CollaboratorRole.COLLABORATOR, CollaboratorStatus.ACTIVE);
+        when(collaboratorRepository.findById(5L)).thenReturn(Optional.of(c));
+        when(collaboratorRepository.save(any(ExperimentCollaborator.class))).thenAnswer(i -> i.getArgument(0));
+
+        CollaboratorDTO dto = service.updateCreditRoles(10L, 5L,
+                Set.of(CreditRole.FORMAL_ANALYSIS, CreditRole.METHODOLOGY), "supa-colab");
+
+        assertEquals(Set.of(CreditRole.FORMAL_ANALYSIS, CreditRole.METHODOLOGY), dto.creditRoles());
+        // Declarar contribucion no toca los permisos: el rol sigue siendo el mismo.
+        assertEquals(CollaboratorRole.COLLABORATOR, dto.role());
+        // Y no se exige ser PI para declarar la propia contribucion.
+        verify(ownershipChecker, never()).checkPrincipalInvestigator(any(), any());
+    }
+
+    @Test
+    void updateCreditRoles_sobreOtraPersona_exigeSerPi() {
+        dadoExperimentoExiste();
+        ExperimentCollaborator c = fila(5L, colaborador, CollaboratorRole.COLLABORATOR, CollaboratorStatus.ACTIVE);
+        when(collaboratorRepository.findById(5L)).thenReturn(Optional.of(c));
+        doThrow(new ForbiddenException("solo el PI"))
+                .when(ownershipChecker).checkPrincipalInvestigator(experimento, "supa-otro");
+
+        assertThrows(ForbiddenException.class, () -> service.updateCreditRoles(
+                10L, 5L, Set.of(CreditRole.SUPERVISION), "supa-otro"));
+    }
+
+    @Test
+    void updateCreditRoles_conjuntoVacio_borraLaContribucionDeclarada() {
+        dadoExperimentoExiste();
+        ExperimentCollaborator c = fila(5L, colaborador, CollaboratorRole.COLLABORATOR, CollaboratorStatus.ACTIVE);
+        c.getCreditRoles().add(CreditRole.SOFTWARE);
+        when(collaboratorRepository.findById(5L)).thenReturn(Optional.of(c));
+        when(collaboratorRepository.save(any(ExperimentCollaborator.class))).thenAnswer(i -> i.getArgument(0));
+
+        // No declarar contribucion es una respuesta valida, no un error.
+        CollaboratorDTO dto = service.updateCreditRoles(10L, 5L, Set.of(), "supa-colab");
+
+        assertTrue(dto.creditRoles().isEmpty());
     }
 
     @Test

@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 // Pertenencia de un investigador al equipo de un experimento (Fase B del plan de "equipos de
 // investigadores y organizaciones"). Sustituye conceptualmente al owner unico: el owner pasa a
@@ -65,6 +67,15 @@ public class ExperimentCollaborator {
     // Momento en que el invitado acepto o rechazo. Null mientras siga PENDING_INVITE.
     @Column(name = "responded_at")
     private LocalDateTime respondedAt;
+
+    // Roles CRediT declarados por este investigador (Fase E). Opcionales y sin efecto sobre los
+    // permisos: describen que hizo, no que puede hacer. Ver CreditRole.
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "collaborator_credit_roles",
+            joinColumns = @JoinColumn(name = "collaborator_id"))
+    @Column(name = "credit_role", length = 40)
+    @Enumerated(EnumType.STRING)
+    private Set<CreditRole> creditRoles = new LinkedHashSet<>();
 
     @PrePersist
     protected void onCreate() {

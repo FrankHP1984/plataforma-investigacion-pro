@@ -61,6 +61,8 @@ class OrganizationAffiliationServiceTest {
     private UserRepository userRepository;
     @Mock
     private OwnershipChecker ownershipChecker;
+    @Mock
+    private AuditService auditService;
 
     @InjectMocks
     private OrganizationAffiliationService service;

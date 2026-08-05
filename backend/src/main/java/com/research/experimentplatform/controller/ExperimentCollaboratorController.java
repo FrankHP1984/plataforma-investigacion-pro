@@ -1,8 +1,11 @@
 package com.research.experimentplatform.controller;
 
+import com.research.experimentplatform.dto.AuditEventDTO;
 import com.research.experimentplatform.dto.CollaboratorDTO;
 import com.research.experimentplatform.dto.CollaboratorRoleRequest;
+import com.research.experimentplatform.dto.CreditRolesRequest;
 import com.research.experimentplatform.dto.InviteCollaboratorRequest;
+import com.research.experimentplatform.service.AuditService;
 import com.research.experimentplatform.service.ExperimentCollaboratorService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -25,9 +28,12 @@ import java.util.List;
 public class ExperimentCollaboratorController {
 
     private final ExperimentCollaboratorService collaboratorService;
+    private final AuditService auditService;
 
-    public ExperimentCollaboratorController(ExperimentCollaboratorService collaboratorService) {
+    public ExperimentCollaboratorController(ExperimentCollaboratorService collaboratorService,
+                                            AuditService auditService) {
         this.collaboratorService = collaboratorService;
+        this.auditService = auditService;
     }
 
     private static String supabaseId(Authentication authentication) {
@@ -82,6 +88,25 @@ public class ExperimentCollaboratorController {
                                                                          Authentication authentication) {
         return ResponseEntity.ok(collaboratorService.transferPrincipalInvestigator(
                 experimentId, collaboratorId, supabaseId(authentication)));
+    }
+
+    // Contribución declarada según CRediT (Fase E). No cambia ningún permiso: cada investigador
+    // declara la suya, y el PI puede completarla por el equipo.
+    @PutMapping("/experiments/{experimentId}/collaborators/{collaboratorId}/credit-roles")
+    public ResponseEntity<CollaboratorDTO> updateCreditRoles(@PathVariable Long experimentId,
+                                                             @PathVariable Long collaboratorId,
+                                                             @RequestBody CreditRolesRequest request,
+                                                             Authentication authentication) {
+        return ResponseEntity.ok(collaboratorService.updateCreditRoles(
+                experimentId, collaboratorId, request.creditRoles(), supabaseId(authentication)));
+    }
+
+    // Historial de cambios del experimento (Fase E). Visible para todo el equipo, incluido el
+    // visor: la transparencia sobre quién cambió qué es justo lo que persigue la auditoría.
+    @GetMapping("/experiments/{experimentId}/audit")
+    public ResponseEntity<List<AuditEventDTO>> auditTrail(@PathVariable Long experimentId,
+                                                          Authentication authentication) {
+        return ResponseEntity.ok(auditService.listForExperiment(experimentId, supabaseId(authentication)));
     }
 
     // --- Bandeja del investigador invitado ---

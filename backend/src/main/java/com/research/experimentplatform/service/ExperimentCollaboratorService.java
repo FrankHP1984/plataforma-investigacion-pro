@@ -7,7 +7,9 @@ import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.model.CollaboratorRole;
 import com.research.experimentplatform.model.CollaboratorStatus;
+import com.research.experimentplatform.model.CreditRole;
 import com.research.experimentplatform.model.Experiment;
+import com.research.experimentplatform.model.ExperimentAuditAction;
 import com.research.experimentplatform.model.ExperimentCollaborator;
 import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.repository.ExperimentCollaboratorRepository;
@@ -22,6 +24,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 // Fase C del plan de "equipos de investigadores y organizaciones": el CRUD de pertenencia al
 // equipo de un experimento. Nadie queda vinculado sin haber aceptado expresamente (mismo patron
@@ -40,15 +43,21 @@ public class ExperimentCollaboratorService {
     private final ExperimentRepository experimentRepository;
     private final UserRepository userRepository;
     private final OwnershipChecker ownershipChecker;
+    private final AuditService auditService;
+    private final CollaborationMailService mailService;
 
     public ExperimentCollaboratorService(ExperimentCollaboratorRepository collaboratorRepository,
                                          ExperimentRepository experimentRepository,
                                          UserRepository userRepository,
-                                         OwnershipChecker ownershipChecker) {
+                                         OwnershipChecker ownershipChecker,
+                                         AuditService auditService,
+                                         CollaborationMailService mailService) {
         this.collaboratorRepository = collaboratorRepository;
         this.experimentRepository = experimentRepository;
         this.userRepository = userRepository;
         this.ownershipChecker = ownershipChecker;
+        this.auditService = auditService;
+        this.mailService = mailService;
     }
 
     // --- Lectura ---
@@ -110,7 +119,16 @@ public class ExperimentCollaboratorService {
         invitacion.setStatus(CollaboratorStatus.PENDING_INVITE);
         invitacion.setInvitedBy(invitador);
 
-        return toDTO(collaboratorRepository.save(invitacion));
+        ExperimentCollaborator guardada = collaboratorRepository.save(invitacion);
+
+        auditService.record(experiment, invitador, ExperimentAuditAction.COLLABORATOR_INVITED,
+                email, "Rol ofrecido: " + request.role());
+
+        // El correo es solo un aviso: si falla, la invitacion sigue viva dentro de la aplicacion.
+        mailService.sendCollaboratorInvitation(
+                email, displayNameOf(invitador), experiment.getTitle(), request.role());
+
+        return toDTO(guardada);
     }
 
     // --- Respuesta del invitado ---
@@ -119,19 +137,32 @@ public class ExperimentCollaboratorService {
     public CollaboratorDTO accept(Long collaboratorId, String supabaseId) {
         ExperimentCollaborator invitacion = findPendingAddressedTo(collaboratorId, supabaseId);
         // Resuelve el usuario real si la invitacion se habia enviado solo por email.
-        invitacion.setUser(findUser(supabaseId));
+        User yo = findUser(supabaseId);
+        invitacion.setUser(yo);
         invitacion.setStatus(CollaboratorStatus.ACTIVE);
         invitacion.setRespondedAt(LocalDateTime.now());
-        return toDTO(collaboratorRepository.save(invitacion));
+        ExperimentCollaborator guardada = collaboratorRepository.save(invitacion);
+
+        auditService.record(invitacion.getExperiment(), yo,
+                ExperimentAuditAction.COLLABORATOR_ACCEPTED, yo.getEmail(),
+                "Se incorpora como " + invitacion.getRole());
+
+        return toDTO(guardada);
     }
 
     @Transactional
     public CollaboratorDTO decline(Long collaboratorId, String supabaseId) {
         ExperimentCollaborator invitacion = findPendingAddressedTo(collaboratorId, supabaseId);
-        invitacion.setUser(findUser(supabaseId));
+        User yo = findUser(supabaseId);
+        invitacion.setUser(yo);
         invitacion.setStatus(CollaboratorStatus.DECLINED);
         invitacion.setRespondedAt(LocalDateTime.now());
-        return toDTO(collaboratorRepository.save(invitacion));
+        ExperimentCollaborator guardada = collaboratorRepository.save(invitacion);
+
+        auditService.record(invitacion.getExperiment(), yo,
+                ExperimentAuditAction.COLLABORATOR_DECLINED, yo.getEmail(), null);
+
+        return toDTO(guardada);
     }
 
     // --- Modificacion (Update) ---
@@ -147,8 +178,15 @@ public class ExperimentCollaboratorService {
             throw new BadRequestException(ValidationMessages.COLABORADOR_PI_NO_CAMBIA_DE_ROL);
         }
 
+        CollaboratorRole rolAnterior = colaborador.getRole();
         colaborador.setRole(nuevoRol);
-        return toDTO(collaboratorRepository.save(colaborador));
+        ExperimentCollaborator guardada = collaboratorRepository.save(colaborador);
+
+        auditService.record(experiment, actorOrNull(supabaseId),
+                ExperimentAuditAction.COLLABORATOR_ROLE_CHANGED, etiquetaDe(colaborador),
+                rolAnterior + " -> " + nuevoRol);
+
+        return toDTO(guardada);
     }
 
     // Transferir el rol de PI: el destinatario pasa a PI y quien lo cede queda como colaborador.
@@ -179,6 +217,10 @@ public class ExperimentCollaboratorService {
         experiment.setOwner(destino.getUser());
         experimentRepository.save(experiment);
 
+        auditService.record(experiment, actorOrNull(supabaseId),
+                ExperimentAuditAction.PRINCIPAL_INVESTIGATOR_TRANSFERRED, etiquetaDe(destino),
+                "Cede la responsabilidad ultima del experimento");
+
         return toDTO(nuevoPi);
     }
 
@@ -199,6 +241,10 @@ public class ExperimentCollaboratorService {
         colaborador.setStatus(CollaboratorStatus.REMOVED);
         colaborador.setRespondedAt(LocalDateTime.now());
         collaboratorRepository.save(colaborador);
+
+        auditService.record(experiment, actorOrNull(supabaseId),
+                ExperimentAuditAction.COLLABORATOR_REMOVED, etiquetaDe(colaborador),
+                "Retirado del equipo por el investigador principal");
     }
 
     @Transactional
@@ -218,6 +264,44 @@ public class ExperimentCollaboratorService {
         yo.setStatus(CollaboratorStatus.LEFT);
         yo.setRespondedAt(LocalDateTime.now());
         collaboratorRepository.save(yo);
+
+        auditService.record(experiment, yo.getUser(),
+                ExperimentAuditAction.COLLABORATOR_LEFT, etiquetaDe(yo),
+                "Abandona el equipo voluntariamente");
+    }
+
+    // --- Roles CRediT (Fase E) ---
+
+    // Declaracion de contribucion segun la taxonomia CRediT. No cambia ningun permiso.
+    //
+    // Quien puede declararlos: cada investigador los suyos, y el PI los de cualquiera del equipo.
+    // El software no verifica ni valida la autoria: ICMJE deja explicitamente esa decision al
+    // equipo de autores, no a un tercero, y menos aun a un programa.
+    @Transactional
+    public CollaboratorDTO updateCreditRoles(Long experimentId, Long collaboratorId,
+                                             Set<CreditRole> roles, String supabaseId) {
+        Experiment experiment = findExperiment(experimentId);
+        ExperimentCollaborator colaborador = findInExperiment(experimentId, collaboratorId);
+
+        boolean esMiPropiaFicha = colaborador.getUser() != null
+                && supabaseId.equals(colaborador.getUser().getSupabaseId());
+        if (!esMiPropiaFicha) {
+            ownershipChecker.checkPrincipalInvestigator(experiment, supabaseId);
+        }
+
+        colaborador.getCreditRoles().clear();
+        if (roles != null) {
+            colaborador.getCreditRoles().addAll(roles);
+        }
+        ExperimentCollaborator guardada = collaboratorRepository.save(colaborador);
+
+        auditService.record(experiment, actorOrNull(supabaseId),
+                ExperimentAuditAction.CREDIT_ROLES_UPDATED, etiquetaDe(colaborador),
+                guardada.getCreditRoles().isEmpty()
+                        ? "Sin contribucion declarada"
+                        : guardada.getCreditRoles().toString());
+
+        return toDTO(guardada);
     }
 
     // --- Apoyo ---
@@ -271,14 +355,31 @@ public class ExperimentCollaboratorService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
     }
 
+    // Actor para el historial. A diferencia de findUser, no lanza si no encuentra al usuario:
+    // resolver quien firma una linea de auditoria nunca debe poder tumbar la operacion que se
+    // esta auditando. El evento se guarda igual, con actor desconocido.
+    private User actorOrNull(String supabaseId) {
+        return userRepository.findBySupabaseId(supabaseId).orElse(null);
+    }
+
+    // Etiqueta legible del colaborador para el historial: su correo, o el de la invitacion si
+    // todavia no tiene cuenta.
+    private static String etiquetaDe(ExperimentCollaborator c) {
+        return c.getUser() != null ? c.getUser().getEmail() : c.getInvitedEmail();
+    }
+
+    private static String displayNameOf(User u) {
+        if (u == null) {
+            return "Un investigador";
+        }
+        String nombre = ((u.getFirstName() != null ? u.getFirstName() : "") + " "
+                + (u.getLastName() != null ? u.getLastName() : "")).trim();
+        return nombre.isEmpty() ? u.getEmail() : nombre;
+    }
+
     private CollaboratorDTO toDTO(ExperimentCollaborator c) {
         User u = c.getUser();
-        String displayName = null;
-        if (u != null) {
-            String nombre = ((u.getFirstName() != null ? u.getFirstName() : "") + " "
-                    + (u.getLastName() != null ? u.getLastName() : "")).trim();
-            displayName = nombre.isEmpty() ? u.getEmail() : nombre;
-        }
+        String displayName = u != null ? displayNameOf(u) : null;
         return new CollaboratorDTO(
                 c.getId(),
                 c.getExperiment().getId(),
@@ -289,6 +390,7 @@ public class ExperimentCollaboratorService {
                 c.getRole(),
                 c.getStatus(),
                 c.getInvitedAt(),
-                c.getRespondedAt());
+                c.getRespondedAt(),
+                Set.copyOf(c.getCreditRoles()));
     }
 }
