@@ -2,9 +2,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as documentationApi from '../../../../api/researchDocumentation'
+import * as protocolApi from '../../../../api/researchProtocol'
 import DocumentationTab from './DocumentationTab'
 
 vi.mock('../../../../api/researchDocumentation')
+vi.mock('../../../../api/researchProtocol')
 
 describe('DocumentationTab', () => {
   const detail = {
@@ -26,6 +28,10 @@ describe('DocumentationTab', () => {
       missingFields: [],
     })
     documentationApi.getConsentVersions.mockResolvedValue([])
+    documentationApi.getConsentWithdrawals.mockResolvedValue([])
+    protocolApi.getResearchProtocol.mockResolvedValue({
+      versions: [{ id: 50, versionNumber: 2, title: 'Protocolo principal', status: 'FROZEN' }],
+    })
     documentationApi.getConsentCoverage.mockResolvedValue({
       totalEnrollments: 3, acceptedCurrentVersion: 0, pendingCurrentVersion: 3,
       enrollments: [
@@ -66,7 +72,7 @@ describe('DocumentationTab', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Publicar versión inmutable' }))
 
     await waitFor(() => expect(documentationApi.publishConsentVersion).toHaveBeenCalledWith(7,
-      expect.objectContaining({ content: 'Acepto participar.', requiresReconsent: false })))
+      expect.objectContaining({ protocolVersionId: 50, content: 'Acepto participar.', requiresReconsent: false })))
     expect(await screen.findByText(/Consentimiento v1 publicado/)).toBeInTheDocument()
     expect(screen.getByText('v1 · Consentimiento informado')).toBeInTheDocument()
   })

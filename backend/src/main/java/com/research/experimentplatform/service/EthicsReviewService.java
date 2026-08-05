@@ -8,9 +8,12 @@ import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.model.EthicsReviewRecord;
 import com.research.experimentplatform.model.EthicsReviewStatus;
 import com.research.experimentplatform.model.Experiment;
+import com.research.experimentplatform.model.ProtocolVersion;
+import com.research.experimentplatform.model.ProtocolVersionStatus;
 import com.research.experimentplatform.repository.ConsentDocumentVersionRepository;
 import com.research.experimentplatform.repository.EthicsReviewRecordRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
+import com.research.experimentplatform.repository.ProtocolVersionRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,15 +28,18 @@ public class EthicsReviewService {
     private final EthicsReviewRecordRepository reviewRepository;
     private final ExperimentRepository experimentRepository;
     private final ConsentDocumentVersionRepository consentVersionRepository;
+    private final ProtocolVersionRepository protocolVersionRepository;
     private final OwnershipChecker ownershipChecker;
 
     public EthicsReviewService(EthicsReviewRecordRepository reviewRepository,
                                ExperimentRepository experimentRepository,
                                ConsentDocumentVersionRepository consentVersionRepository,
+                               ProtocolVersionRepository protocolVersionRepository,
                                OwnershipChecker ownershipChecker) {
         this.reviewRepository = reviewRepository;
         this.experimentRepository = experimentRepository;
         this.consentVersionRepository = consentVersionRepository;
+        this.protocolVersionRepository = protocolVersionRepository;
         this.ownershipChecker = ownershipChecker;
     }
 
@@ -57,10 +63,12 @@ public class EthicsReviewService {
         if (isDecisionClaim(request.status())) {
             ownershipChecker.checkPrincipalInvestigator(experiment, supabaseId);
         }
+        ProtocolVersion protocolVersion = resolveProtocolVersion(experimentId, request);
         validate(experimentId, request);
 
         EthicsReviewRecord record = new EthicsReviewRecord();
         record.setExperiment(experiment);
+        record.setProtocolVersion(protocolVersion);
         record.setReviewBody(normalize(request.reviewBody()));
         record.setStatus(request.status());
         record.setExternalReference(normalize(request.externalReference()));
@@ -134,6 +142,28 @@ public class EthicsReviewService {
         }
     }
 
+    private ProtocolVersion resolveProtocolVersion(
+            Long experimentId, EthicsReviewRecordRequest request) {
+        boolean required = request.status() != EthicsReviewStatus.PENDING;
+        if (request.protocolVersionId() == null) {
+            if (required) {
+                throw new BadRequestException(
+                        "A FROZEN protocol version is required for an ethics decision");
+            }
+            return null;
+        }
+        ProtocolVersion version = protocolVersionRepository
+                .findById(request.protocolVersionId())
+                .orElseThrow(() -> new BadRequestException("The protocol version does not exist"));
+        if (!version.getProtocol().getExperiment().getId().equals(experimentId)) {
+            throw new BadRequestException("The protocol version belongs to a different experiment");
+        }
+        if (version.getStatus() != ProtocolVersionStatus.FROZEN) {
+            throw new BadRequestException("Ethics records can only reference a FROZEN protocol version");
+        }
+        return version;
+    }
+
     private static void validateDecision(EthicsReviewRecordRequest request, LocalDate today) {
         require(request.reviewBody(), "The reviewing body or committee is required for an external decision");
         require(request.externalReference(), "The external decision reference is required");
@@ -149,7 +179,12 @@ public class EthicsReviewService {
     }
 
     private EthicsReviewRecordDTO toDTO(EthicsReviewRecord record) {
+        ProtocolVersion protocolVersion = record.getProtocolVersion();
         return new EthicsReviewRecordDTO(record.getId(), record.getExperiment().getId(),
+                protocolVersion == null ? null : protocolVersion.getId(),
+                protocolVersion == null ? null : protocolVersion.getVersionNumber(),
+                protocolVersion == null ? null : protocolVersion.getTitle(),
+                protocolVersion == null ? null : protocolVersion.getStatus(),
                 record.getReviewBody(), record.getStatus(), record.getExternalReference(),
                 record.getSubmittedOn(), record.getDecisionOn(), record.getExpiresOn(),
                 record.getApprovedConsentVersionNumber(), record.getJustification(), record.getNotes(),

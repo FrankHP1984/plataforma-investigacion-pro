@@ -24,6 +24,14 @@ public class ConsentDocumentVersion {
     @JoinColumn(name = "experiment_id", nullable = false)
     private Experiment experiment;
 
+    /**
+     * Scientific protocol in force when this immutable document was published.
+     * Nullable only for records created before protocol traceability was introduced.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "protocol_version_id", updatable = false)
+    private ProtocolVersion protocolVersion;
+
     @Column(name = "version_number", nullable = false)
     private int versionNumber;
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import * as documentationApi from '../../../../api/researchDocumentation'
+import * as protocolApi from '../../../../api/researchProtocol'
 import common from '../ExperimentDetail.module.css'
 import styles from './DocumentationTab.module.css'
 
@@ -8,7 +9,7 @@ const emptyIdentification = {
 }
 
 const emptyConsent = {
-  title: 'Consentimiento informado', content: '', changeReason: '', requiresReconsent: false,
+  protocolVersionId: '', title: 'Consentimiento informado', content: '', changeReason: '', requiresReconsent: false,
 }
 
 const formatDate = value => value
@@ -24,6 +25,7 @@ export default function DocumentationTab({ detail }) {
   const [versions, setVersions] = useState([])
   const [coverage, setCoverage] = useState(null)
   const [withdrawals, setWithdrawals] = useState([])
+  const [protocolVersions, setProtocolVersions] = useState([])
   const [consentForm, setConsentForm] = useState(emptyConsent)
   const [loading, setLoading] = useState(true)
   const [savingIdentification, setSavingIdentification] = useState(false)
@@ -37,7 +39,11 @@ export default function DocumentationTab({ detail }) {
       documentationApi.getConsentVersions(exp.id),
       documentationApi.getConsentCoverage(exp.id),
       documentationApi.getConsentWithdrawals(exp.id),
-    ]).then(([identificationData, versionData, coverageData, withdrawalData]) => {
+      protocolApi.getResearchProtocol(exp.id).catch(requestError => {
+        if (requestError.status === 404 || requestError.response?.status === 404) return null
+        throw requestError
+      }),
+    ]).then(([identificationData, versionData, coverageData, withdrawalData, protocolData]) => {
       setIdentification(identificationData)
       setIdentificationForm({
         protocolIdentifier: identificationData.protocolIdentifier || '',
@@ -49,6 +55,9 @@ export default function DocumentationTab({ detail }) {
       setVersions(versionData || [])
       setCoverage(coverageData)
       setWithdrawals(withdrawalData || [])
+      const frozen = (protocolData?.versions || []).filter(version => version.status === 'FROZEN')
+      setProtocolVersions(frozen)
+      setConsentForm(current => ({ ...current, protocolVersionId: frozen[0]?.id || '' }))
     }).catch(requestError => {
       setError(requestError.message || 'No se pudo cargar la documentación metodológica.')
     }).finally(() => setLoading(false))
@@ -62,6 +71,7 @@ export default function DocumentationTab({ detail }) {
 
   const canPublish = useMemo(() => canPublishConsent && consentForm.title.trim()
     && consentForm.content.trim()
+    && consentForm.protocolVersionId
     && (!currentVersion || consentForm.changeReason.trim()), [canPublishConsent, consentForm, currentVersion])
 
   const setIdentificationField = (field, value) =>
@@ -96,7 +106,7 @@ export default function DocumentationTab({ detail }) {
         pendingCurrentVersion: current.totalEnrollments,
         enrollments: current.enrollments.map(enrollment => ({ ...enrollment, currentVersionAccepted: false })),
       } : current)
-      setConsentForm({ ...emptyConsent, title: consentForm.title })
+      setConsentForm({ ...emptyConsent, protocolVersionId: consentForm.protocolVersionId, title: consentForm.title })
       setMessage(`Consentimiento v${published.versionNumber} publicado y protegido contra sobrescritura.`)
     } catch (requestError) {
       setError(requestError.message || 'No se pudo publicar el consentimiento.')
@@ -159,6 +169,15 @@ export default function DocumentationTab({ detail }) {
             </div>
           </div>
           <form className={styles.form} onSubmit={publishConsent}>
+            <div className={common.formGroup}>
+              <label className={common.formLabel}>Versión congelada del protocolo</label>
+              <select aria-label="Versión congelada del protocolo" className={common.formInput} required
+                value={consentForm.protocolVersionId} onChange={event => setConsentForm(current => ({ ...current, protocolVersionId: Number(event.target.value) }))}>
+                <option value="">Selecciona la versión que rige este documento</option>
+                {protocolVersions.map(version => <option key={version.id} value={version.id}>v{version.versionNumber} · {version.title}</option>)}
+              </select>
+            </div>
+            {!protocolVersions.length && <div className={styles.notice}>Antes de publicar, crea y congela una versión del protocolo.</div>}
             <div className={common.formGroup}>
               <label className={common.formLabel}>Título del documento</label>
               <input aria-label="Título del documento" className={common.formInput} required maxLength={255} value={consentForm.title}
@@ -226,6 +245,9 @@ export default function DocumentationTab({ detail }) {
             <div className={styles.versionMeta}>Publicada {formatDate(version.publishedAt)} · {version.acceptanceCount} aceptación{version.acceptanceCount === 1 ? '' : 'es'}</div>
             {version.changeReason && <div className={styles.versionMeta}>Motivo: {version.changeReason}</div>}
             {version.requiresReconsent && <div className={styles.versionMeta}>Requiere reconsentimiento.</div>}
+            {version.protocolVersionId
+              ? <div className={styles.versionMeta}>Protocolo: v{version.protocolVersionNumber} · {version.protocolVersionTitle}</div>
+              : <div className={styles.versionMeta}>Registro legacy sin vinculación de protocolo demostrable.</div>}
             <div className={`${styles.versionMeta} ${styles.digest}`}>SHA-256: {version.contentSha256}</div>
             <details className={styles.versionMeta}><summary>Ver documento</summary><div style={{ whiteSpace: 'pre-wrap', marginTop: 8 }}>{version.content}</div></details>
           </article>)}

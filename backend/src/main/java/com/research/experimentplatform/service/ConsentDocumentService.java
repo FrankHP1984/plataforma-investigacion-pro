@@ -12,6 +12,7 @@ import com.research.experimentplatform.model.*;
 import com.research.experimentplatform.repository.ConsentAcceptanceRepository;
 import com.research.experimentplatform.repository.ConsentDocumentVersionRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
+import com.research.experimentplatform.repository.ProtocolVersionRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,15 +30,18 @@ public class ConsentDocumentService {
     private final ConsentDocumentVersionRepository versionRepository;
     private final ConsentAcceptanceRepository acceptanceRepository;
     private final ExperimentRepository experimentRepository;
+    private final ProtocolVersionRepository protocolVersionRepository;
     private final OwnershipChecker ownershipChecker;
 
     public ConsentDocumentService(ConsentDocumentVersionRepository versionRepository,
                                   ConsentAcceptanceRepository acceptanceRepository,
                                   ExperimentRepository experimentRepository,
+                                  ProtocolVersionRepository protocolVersionRepository,
                                   OwnershipChecker ownershipChecker) {
         this.versionRepository = versionRepository;
         this.acceptanceRepository = acceptanceRepository;
         this.experimentRepository = experimentRepository;
+        this.protocolVersionRepository = protocolVersionRepository;
         this.ownershipChecker = ownershipChecker;
     }
 
@@ -64,7 +68,8 @@ public class ConsentDocumentService {
         if (!ownershipChecker.canModify(experiment, supabaseId)) {
             throw new ForbiddenException("You do not have permission to modify this experiment");
         }
-        return toDTO(publishInternal(experiment, request.title(), request.content(), request.changeReason(),
+        ProtocolVersion protocolVersion = resolveFrozenProtocolVersion(experimentId, request.protocolVersionId());
+        return toDTO(publishInternal(experiment, protocolVersion, request.title(), request.content(), request.changeReason(),
                 request.requiresReconsent(), supabaseId));
     }
 
@@ -81,7 +86,14 @@ public class ConsentDocumentService {
             }
             return;
         }
-        publishInternal(experiment, "Consentimiento informado", content,
+        // El editor heredado publica antes de que exista protocolo congelado: se vincula la versión
+        // FROZEN vigente cuando la hay y se deja sin vínculo cuando no, como contempla V18. Exigirlo
+        // aquí impediría crear un experimento con consentimiento, que nunca puede tener protocolo aún.
+        ProtocolVersion protocolVersion = protocolVersionRepository
+                .findFirstByProtocolExperimentIdAndStatusOrderByVersionNumberDesc(
+                        experiment.getId(), ProtocolVersionStatus.FROZEN)
+                .orElse(null);
+        publishInternal(experiment, protocolVersion, "Consentimiento informado", content,
                 hasPrevious ? "Actualización desde el editor del experimento" : "Versión inicial",
                 hasPrevious && experiment.getStatus() == ExperimentStatus.ACTIVE, actor);
     }
@@ -136,7 +148,8 @@ public class ConsentDocumentService {
         return toDTO(acceptanceRepository.save(acceptance));
     }
 
-    private ConsentDocumentVersion publishInternal(Experiment experiment, String title, String content,
+    private ConsentDocumentVersion publishInternal(Experiment experiment, ProtocolVersion protocolVersion,
+                                                   String title, String content,
                                                    String changeReason, boolean requiresReconsent,
                                                    String actor) {
         if (experiment.getStatus() == ExperimentStatus.FINISHED) {
@@ -160,6 +173,7 @@ public class ConsentDocumentService {
 
         ConsentDocumentVersion version = new ConsentDocumentVersion();
         version.setExperiment(experiment);
+        version.setProtocolVersion(protocolVersion);
         version.setVersionNumber(previous == null ? 1 : previous.getVersionNumber() + 1);
         version.setTitle(title.trim());
         version.setContent(normalizedContent);
@@ -179,7 +193,12 @@ public class ConsentDocumentService {
     }
 
     private ConsentVersionDTO toDTO(ConsentDocumentVersion version) {
+        ProtocolVersion protocolVersion = version.getProtocolVersion();
         return new ConsentVersionDTO(version.getId(), version.getExperiment().getId(),
+                protocolVersion == null ? null : protocolVersion.getId(),
+                protocolVersion == null ? null : protocolVersion.getVersionNumber(),
+                protocolVersion == null ? null : protocolVersion.getTitle(),
+                protocolVersion == null ? null : protocolVersion.getStatus(),
                 version.getVersionNumber(), version.getTitle(), version.getContent(),
                 version.getContentSha256(), version.getStatus(), version.getChangeReason(),
                 version.isRequiresReconsent(), version.getCreatedBy(), version.getCreatedAt(),
@@ -187,7 +206,12 @@ public class ConsentDocumentService {
     }
 
     private CurrentConsentDTO toCurrentDTO(ConsentDocumentVersion version) {
+        ProtocolVersion protocolVersion = version.getProtocolVersion();
         return new CurrentConsentDTO(version.getId(), version.getExperiment().getId(),
+                protocolVersion == null ? null : protocolVersion.getId(),
+                protocolVersion == null ? null : protocolVersion.getVersionNumber(),
+                protocolVersion == null ? null : protocolVersion.getTitle(),
+                protocolVersion == null ? null : protocolVersion.getStatus(),
                 version.getVersionNumber(), version.getTitle(), version.getContent(),
                 version.getContentSha256(), version.isRequiresReconsent(), version.getPublishedAt());
     }
@@ -201,6 +225,22 @@ public class ConsentDocumentService {
     private Experiment findExperiment(Long id) {
         return experimentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Experiment not found"));
+    }
+
+    private ProtocolVersion resolveFrozenProtocolVersion(Long experimentId, Long protocolVersionId) {
+        if (protocolVersionId == null) {
+            throw new BadRequestException(
+                    "A FROZEN protocol version is required before publishing consent");
+        }
+        ProtocolVersion version = protocolVersionRepository.findById(protocolVersionId)
+                .orElseThrow(() -> new BadRequestException("The protocol version does not exist"));
+        if (!version.getProtocol().getExperiment().getId().equals(experimentId)) {
+            throw new BadRequestException("The protocol version belongs to a different experiment");
+        }
+        if (version.getStatus() != ProtocolVersionStatus.FROZEN) {
+            throw new BadRequestException("Consent must be linked to a FROZEN protocol version");
+        }
+        return version;
     }
 
     private static String sha256(String content) {

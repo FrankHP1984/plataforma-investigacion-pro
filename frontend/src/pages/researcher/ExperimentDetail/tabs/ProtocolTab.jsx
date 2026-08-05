@@ -22,7 +22,7 @@ export default function ProtocolTab({ detail }) {
 
   useEffect(() => {
     protocolApi.getResearchProtocol(experimentId).then(setProtocol).catch(requestError => {
-      if (requestError.response?.status !== 404) setError(errorText(requestError))
+      if (requestError.status !== 404 && requestError.response?.status !== 404) setError(errorText(requestError))
     }).finally(() => setLoading(false))
   }, [experimentId])
 

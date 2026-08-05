@@ -15,6 +15,8 @@ public interface ProtocolVersionRepository extends JpaRepository<ProtocolVersion
     List<ProtocolVersion> findByProtocolIdOrderByVersionNumberDesc(Long protocolId);
     Optional<ProtocolVersion> findFirstByProtocolIdOrderByVersionNumberDesc(Long protocolId);
     boolean existsByProtocolIdAndStatus(Long protocolId, ProtocolVersionStatus status);
+    Optional<ProtocolVersion> findFirstByProtocolExperimentIdAndStatusOrderByVersionNumberDesc(
+            Long experimentId, ProtocolVersionStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select v from ProtocolVersion v "

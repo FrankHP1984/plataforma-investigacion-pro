@@ -9,6 +9,7 @@ import com.research.experimentplatform.model.Experiment;
 import com.research.experimentplatform.repository.ConsentDocumentVersionRepository;
 import com.research.experimentplatform.repository.EthicsReviewRecordRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
+import com.research.experimentplatform.repository.ProtocolVersionRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,7 @@ class EthicsReviewServiceTest {
     @Mock EthicsReviewRecordRepository reviewRepository;
     @Mock ExperimentRepository experimentRepository;
     @Mock ConsentDocumentVersionRepository consentVersionRepository;
+    @Mock ProtocolVersionRepository protocolVersionRepository;
     @Mock OwnershipChecker ownershipChecker;
 
     private EthicsReviewService service;
@@ -37,10 +39,12 @@ class EthicsReviewServiceTest {
     @BeforeEach
     void setUp() {
         service = new EthicsReviewService(reviewRepository, experimentRepository,
-                consentVersionRepository, ownershipChecker);
+                consentVersionRepository, protocolVersionRepository, ownershipChecker);
         experiment = new Experiment();
         experiment.setId(7L);
         when(experimentRepository.findById(7L)).thenReturn(Optional.of(experiment));
+        lenient().when(protocolVersionRepository.findById(50L))
+                .thenReturn(Optional.of(frozenProtocolVersion()));
     }
 
     @Test
@@ -149,7 +153,20 @@ class EthicsReviewServiceTest {
     private EthicsReviewRecordRequest request(EthicsReviewStatus status, String body, String externalReference,
                                               LocalDate submitted, LocalDate decision, LocalDate expires,
                                               Integer consentVersion, String justification, String evidence) {
-        return new EthicsReviewRecordRequest(body, status, externalReference, submitted, decision, expires,
+        return new EthicsReviewRecordRequest(status == EthicsReviewStatus.PENDING ? null : 50L,
+                body, status, externalReference, submitted, decision, expires,
                 consentVersion, justification, null, evidence);
+    }
+
+    private com.research.experimentplatform.model.ProtocolVersion frozenProtocolVersion() {
+        var protocol = new com.research.experimentplatform.model.ResearchProtocol();
+        protocol.setExperiment(experiment);
+        var version = new com.research.experimentplatform.model.ProtocolVersion();
+        version.setId(50L);
+        version.setProtocol(protocol);
+        version.setVersionNumber(1);
+        version.setTitle("Protocol");
+        version.setStatus(com.research.experimentplatform.model.ProtocolVersionStatus.FROZEN);
+        return version;
     }
 }

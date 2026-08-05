@@ -252,10 +252,13 @@ public class ExperimentManagementTools {
             description = "Publica una versión inmutable del consentimiento. La versión anterior se conserva "
                     + "como SUPERSEDED. Si ya existe una versión, el motivo del cambio es obligatorio. Marca "
                     + "requiresReconsent cuando el cambio deba ser aceptado también por participantes ya inscritos. "
+                    + "Debe vincularse expresamente a una versión FROZEN del protocolo del mismo experimento. "
                     + "Esta operación no acredita aprobación ética o validez regulatoria."
     )
     public JsonNode publicarVersionConsentimiento(
             @McpToolParam(required = true, description = "ID del experimento no finalizado.") Long experimentId,
+            @McpToolParam(required = true, description = "ID de la versión FROZEN del protocolo que rige este consentimiento.")
+            Long protocolVersionId,
             @McpToolParam(required = true, description = "Título del documento.") String title,
             @McpToolParam(required = true, description = "Texto íntegro, máximo 20000 caracteres.") String content,
             @McpToolParam(description = "Motivo del cambio; obligatorio a partir de la versión 2.")
@@ -264,6 +267,7 @@ public class ExperimentManagementTools {
             Boolean requiresReconsent) {
         try {
             Map<String, Object> body = new LinkedHashMap<>();
+            body.put("protocolVersionId", protocolVersionId);
             body.put("title", title);
             body.put("content", content);
             putIfPresent(body, "changeReason", changeReason);

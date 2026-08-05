@@ -8,6 +8,8 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 public record EthicsReviewRecordRequest(
+        @Positive(message = "La versión del protocolo debe ser positiva")
+        Long protocolVersionId,
         @Size(max = 500, message = "El organismo o comité no puede superar los 500 caracteres")
         String reviewBody,
         @NotNull(message = "El estado de la revisión ética es obligatorio")

@@ -7,10 +7,12 @@ import com.research.experimentplatform.model.*;
 import com.research.experimentplatform.repository.ConsentAcceptanceRepository;
 import com.research.experimentplatform.repository.ConsentDocumentVersionRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
+import com.research.experimentplatform.repository.ProtocolVersionRepository;
 import com.research.experimentplatform.security.OwnershipChecker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -27,6 +29,7 @@ class ConsentDocumentServiceTest {
     @Mock ConsentDocumentVersionRepository versionRepository;
     @Mock ConsentAcceptanceRepository acceptanceRepository;
     @Mock ExperimentRepository experimentRepository;
+    @Mock ProtocolVersionRepository protocolVersionRepository;
     @Mock OwnershipChecker ownershipChecker;
 
     private ConsentDocumentService service;
@@ -35,7 +38,7 @@ class ConsentDocumentServiceTest {
     @BeforeEach
     void setUp() {
         service = new ConsentDocumentService(versionRepository, acceptanceRepository,
-                experimentRepository, ownershipChecker);
+                experimentRepository, protocolVersionRepository, ownershipChecker);
         experiment = new Experiment();
         experiment.setId(3L);
         experiment.setStatus(ExperimentStatus.DRAFT);
@@ -45,6 +48,8 @@ class ConsentDocumentServiceTest {
     void publishCreatesImmutableVersionWithDigest() {
         when(experimentRepository.findById(3L)).thenReturn(Optional.of(experiment));
         when(ownershipChecker.canModify(experiment, "researcher")).thenReturn(true);
+        ProtocolVersion protocolVersion = frozenProtocolVersion(30L);
+        when(protocolVersionRepository.findById(30L)).thenReturn(Optional.of(protocolVersion));
         when(versionRepository.findFirstByExperimentIdOrderByVersionNumberDesc(3L))
                 .thenReturn(Optional.empty());
         when(versionRepository.findFirstByExperimentIdAndStatus(3L, ConsentVersionStatus.CURRENT))
@@ -56,13 +61,50 @@ class ConsentDocumentServiceTest {
         });
 
         ConsentVersionDTO result = service.publish(3L,
-                new PublishConsentVersionRequest("Consentimiento", "Acepto participar", null, false),
+                new PublishConsentVersionRequest(30L, "Consentimiento", "Acepto participar", null, false),
                 "researcher");
 
         assertEquals(1, result.versionNumber());
         assertEquals(64, result.contentSha256().length());
         assertEquals(ConsentVersionStatus.CURRENT, result.status());
+        assertEquals(30L, result.protocolVersionId());
         assertEquals("Acepto participar", experiment.getConsentText());
+    }
+
+    @Test
+    void legacyEditorPublishesWithoutFrozenProtocol() {
+        when(versionRepository.findFirstByExperimentIdOrderByVersionNumberDesc(3L))
+                .thenReturn(Optional.empty());
+        when(protocolVersionRepository.findFirstByProtocolExperimentIdAndStatusOrderByVersionNumberDesc(
+                3L, ProtocolVersionStatus.FROZEN)).thenReturn(Optional.empty());
+        when(versionRepository.findFirstByExperimentIdAndStatus(3L, ConsentVersionStatus.CURRENT))
+                .thenReturn(Optional.empty());
+        when(versionRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertDoesNotThrow(() -> service.syncFromLegacyEditor(experiment, "Acepto participar", "researcher"));
+
+        ArgumentCaptor<ConsentDocumentVersion> saved = ArgumentCaptor.forClass(ConsentDocumentVersion.class);
+        verify(versionRepository).save(saved.capture());
+        assertNull(saved.getValue().getProtocolVersion());
+    }
+
+    @Test
+    void legacyEditorLinksTheMostRecentFrozenProtocol() {
+        ProtocolVersion newest = frozenProtocolVersion(31L);
+        newest.setVersionNumber(2);
+        when(versionRepository.findFirstByExperimentIdOrderByVersionNumberDesc(3L))
+                .thenReturn(Optional.empty());
+        when(protocolVersionRepository.findFirstByProtocolExperimentIdAndStatusOrderByVersionNumberDesc(
+                3L, ProtocolVersionStatus.FROZEN)).thenReturn(Optional.of(newest));
+        when(versionRepository.findFirstByExperimentIdAndStatus(3L, ConsentVersionStatus.CURRENT))
+                .thenReturn(Optional.empty());
+        when(versionRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.syncFromLegacyEditor(experiment, "Acepto participar", "researcher");
+
+        ArgumentCaptor<ConsentDocumentVersion> saved = ArgumentCaptor.forClass(ConsentDocumentVersion.class);
+        verify(versionRepository).save(saved.capture());
+        assertEquals(31L, saved.getValue().getProtocolVersion().getId());
     }
 
     @Test
@@ -92,5 +134,17 @@ class ConsentDocumentServiceTest {
         assertEquals("a".repeat(64), result.acceptedContentSha256());
         assertEquals(ConsentAcceptanceMethod.PLATFORM_CHECKBOX, result.method());
         verify(acceptanceRepository).save(any(ConsentAcceptance.class));
+    }
+
+    private ProtocolVersion frozenProtocolVersion(Long id) {
+        ResearchProtocol protocol = new ResearchProtocol();
+        protocol.setExperiment(experiment);
+        ProtocolVersion version = new ProtocolVersion();
+        version.setId(id);
+        version.setProtocol(protocol);
+        version.setVersionNumber(1);
+        version.setTitle("Protocol");
+        version.setStatus(ProtocolVersionStatus.FROZEN);
+        return version;
     }
 }

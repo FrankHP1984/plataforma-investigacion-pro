@@ -39,9 +39,11 @@ public class EthicsReviewTools {
             description = "Añade una entrada inmutable de evidencia sobre una revisión ética externa. "
                     + "PENDING puede registrarlo un investigador con edición. APPROVED, APPROVED_WITH_CONDITIONS, "
                     + "REJECTED, EXPIRED y NOT_REQUIRED_JUSTIFIED solo puede declararlos el investigador principal. "
+                    + "Las decisiones deben vincularse a la versión FROZEN del protocolo que cubren; "
                     + "La herramienta no solicita una revisión ni concede aprobación: documenta una decisión externa.")
     public JsonNode registrarRevisionEtica(
             @McpToolParam(required = true, description = "ID del experimento.") Long experimentId,
+            @McpToolParam(required = false, description = "ID de la versión FROZEN del protocolo. Opcional solo para PENDING; obligatorio para decisiones.") Long protocolVersionId,
             @McpToolParam(required = true, description = "Estado exacto: NOT_REQUIRED_JUSTIFIED, PENDING, APPROVED, APPROVED_WITH_CONDITIONS, REJECTED o EXPIRED.") String status,
             @McpToolParam(required = false, description = "Organismo o comité revisor. Obligatorio salvo NOT_REQUIRED_JUSTIFIED.") String reviewBody,
             @McpToolParam(required = false, description = "Referencia externa de la decisión. Obligatoria para una decisión final.") String externalReference,
@@ -55,6 +57,7 @@ public class EthicsReviewTools {
         try {
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("status", status);
+            if (protocolVersionId != null) body.put("protocolVersionId", protocolVersionId);
             put(body, "reviewBody", reviewBody);
             put(body, "externalReference", externalReference);
             put(body, "submittedOn", submittedOn);

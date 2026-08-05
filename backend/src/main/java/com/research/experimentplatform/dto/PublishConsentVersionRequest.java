@@ -4,6 +4,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record PublishConsentVersionRequest(
+        @jakarta.validation.constraints.NotNull(message = "La versión del protocolo es obligatoria")
+        @jakarta.validation.constraints.Positive(message = "La versión del protocolo debe ser positiva")
+        Long protocolVersionId,
+
         @NotBlank(message = "El título del consentimiento es obligatorio")
         @Size(max = 255, message = "El título no puede superar los 255 caracteres")
         String title,

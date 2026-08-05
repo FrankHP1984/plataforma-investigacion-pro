@@ -24,6 +24,11 @@ public class EthicsReviewRecord {
     @JoinColumn(name = "experiment_id", nullable = false, updatable = false)
     private Experiment experiment;
 
+    /** Protocol version submitted to, or covered by, this external review record. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "protocol_version_id", updatable = false)
+    private ProtocolVersion protocolVersion;
+
     @Column(name = "review_body", length = 500, updatable = false)
     private String reviewBody;
 

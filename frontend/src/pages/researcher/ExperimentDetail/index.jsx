@@ -21,6 +21,7 @@ import TeamTab from './tabs/TeamTab'
 import DocumentationTab from './tabs/DocumentationTab'
 import ProtocolTab from './tabs/ProtocolTab'
 import EthicsTab from './tabs/EthicsTab'
+import ComplianceTab from './tabs/ComplianceTab'
 
 import { IcoTrash, IcoLink, IcoPlay, IcoPause, IcoCal, IcoChev, IcoDoc, IcoList, IcoPeople, IcoPerson, IcoWave, IcoX } from './icons'
 import { STATUS_LABEL, STATUS_CSS, DESIGN_LABEL, fmtDate } from './helpers'
@@ -39,6 +40,7 @@ const TAB_COMPONENTS = {
   documentation: DocumentationTab,
   protocol: ProtocolTab,
   ethics: EthicsTab,
+  compliance: ComplianceTab,
 }
 
 export default function ExperimentDetail() {
@@ -82,6 +84,7 @@ export default function ExperimentDetail() {
     { id: 'documentation', label: 'Documentación', icon: <IcoDoc />,    count: null },
     { id: 'protocol',     label: 'Protocolo',      icon: <IcoDoc />,    count: null },
     { id: 'ethics',       label: 'Ética',          icon: <IcoDoc />,    count: null },
+    { id: 'compliance',   label: 'Evidencias',     icon: <IcoList />,   count: null },
     { id: 'team',         label: 'Equipo',         icon: <IcoPerson />, count: null },
   ]
   if (exp.designType === 'MIXED_SUBJECTS') {
