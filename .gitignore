@@ -35,7 +35,10 @@ KICKOFF.md
 INFORME_PRUEBAS.md
 HALLAZGOS_TESTING_VALIDACIONES.md
 
-# Infraestructura de testing local generada por subagentes (no se versiona)
+# Infraestructura de testing local generada por subagentes (no se versiona).
+# (Las plantillas del Banco de Pruebas NO viven aqui: son entrada real del codigo y se empaquetan
+# en el jar, en backend/src/main/resources/testing/scenarios/. Lo que queda bajo /testing/ es
+# salida local de subagentes -- findings/, manifest -- y por eso se sigue ignorando entero.)
 /testing/
 /tests/
 /validation-specs/

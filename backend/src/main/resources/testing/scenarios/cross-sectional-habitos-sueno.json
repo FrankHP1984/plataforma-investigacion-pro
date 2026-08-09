@@ -1,0 +1,67 @@
+{
+  "templateId": "cross-sectional-habitos-sueno",
+  "templateVersion": "1.0",
+  "designType": "CROSS_SECTIONAL",
+  "title": "Hábitos de sueño y rendimiento académico (encuesta transversal)",
+  "description": "Encuesta de una sola oleada sobre calidad de sueño autopercibida y rendimiento académico en estudiantes universitarios.",
+  "consentText": "Su participación es voluntaria y anónima. Puede abandonar la encuesta en cualquier momento sin consecuencias.",
+  "debriefingText": "Gracias por participar. Los resultados agregados se usarán para caracterizar la relación entre sueño y rendimiento académico autopercibido.",
+  "participantCount": 60,
+  "phases": [
+    {
+      "name": "Encuesta única",
+      "phaseOrder": 1,
+      "startOffsetDays": -10,
+      "endOffsetDays": -3,
+      "questions": [
+        {
+          "text": "En una escala de 1 (muy mala) a 7 (excelente), ¿cómo calificaría la calidad de su sueño en las últimas dos semanas?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 1,
+          "profile": {"kind": "NORMAL", "mean": 4.6, "sd": 1.3}
+        },
+        {
+          "text": "¿Cuántas horas duerme en promedio por noche?",
+          "type": "NUMBER",
+          "minValue": 3,
+          "maxValue": 10,
+          "required": true,
+          "questionOrder": 2,
+          "profile": {"kind": "NORMAL", "mean": 6.4, "sd": 1.1}
+        },
+        {
+          "text": "En una escala de 1 (muy bajo) a 7 (muy alto), ¿cómo calificaría su rendimiento académico este semestre?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 3,
+          "profile": {"kind": "NORMAL", "mean": 4.9, "sd": 1.2}
+        },
+        {
+          "text": "¿Consume cafeína después de las 6pm?",
+          "type": "BOOLEAN",
+          "required": true,
+          "questionOrder": 4,
+          "profile": {"kind": "BOOLEAN", "probabilityTrue": 0.38}
+        },
+        {
+          "text": "Comentario opcional sobre sus hábitos de sueño",
+          "type": "TEXT",
+          "required": false,
+          "questionOrder": 5,
+          "profile": {"kind": "TEXT", "pool": [
+            "Suelo acostarme tarde por los estudios.",
+            "Duermo bien entre semana pero mal los fines de semana.",
+            "El móvil me quita horas de sueño.",
+            "Sin comentarios adicionales.",
+            "Me cuesta conciliar el sueño antes de exámenes."
+          ]}
+        }
+      ]
+    }
+  ]
+}

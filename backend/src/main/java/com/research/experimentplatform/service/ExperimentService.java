@@ -69,7 +69,11 @@ public class ExperimentService {
         User owner = userRepository.findBySupabaseId(supabaseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Owner not found"));
 
-        if (owner.getRole() != UserRole.RESEARCHER && owner.getRole() != UserRole.ADMIN) {
+        // TESTER puede crear experimentos igual que RESEARCHER: son las cuentas del Banco de
+        // Pruebas (ver TestScenarioService), que reproducen el mismo flujo que un investigador
+        // real para generar datos sinteticos de testing.
+        if (owner.getRole() != UserRole.RESEARCHER && owner.getRole() != UserRole.ADMIN
+                && owner.getRole() != UserRole.TESTER) {
             throw new ForbiddenException("Only researchers can create experiments");
         }
 
