@@ -39,7 +39,7 @@ public class OrganizationController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<OrganizationDTO> createOrganization(
             @Valid @RequestBody CreateOrganizationRequest request,
             Authentication authentication) {

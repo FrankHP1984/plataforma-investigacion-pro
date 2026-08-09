@@ -15,7 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/allocation/experiments/{experimentId}")
-@PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+@PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
 public class AllocationController {
     private final AllocationService allocationService;
 

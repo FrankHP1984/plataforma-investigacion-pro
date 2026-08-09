@@ -15,7 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/experiments/{experimentId}/ethics-reviews")
-@PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+@PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
 @Tag(name = "Revisión ética", description = "Registro de evidencia de decisiones externas; Epistelaris no concede aprobación ética")
 public class EthicsReviewController {
     private final EthicsReviewService ethicsReviewService;

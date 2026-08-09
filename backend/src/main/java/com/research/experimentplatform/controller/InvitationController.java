@@ -26,7 +26,7 @@ public class InvitationController {
     }
 
     @PostMapping("/api/experiments/{experimentId}/invitations")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<InvitationDTO> createInvitation(
             @PathVariable Long experimentId,
             @Valid @RequestBody CreateInvitationRequest request,
@@ -37,7 +37,7 @@ public class InvitationController {
     }
 
     @GetMapping("/api/experiments/{experimentId}/invitations")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<List<InvitationDTO>> getInvitationsByExperiment(
             @PathVariable Long experimentId,
             Authentication authentication) {

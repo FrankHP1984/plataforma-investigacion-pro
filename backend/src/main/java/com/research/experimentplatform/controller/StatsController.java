@@ -32,7 +32,7 @@ public class StatsController {
     }
 
     @GetMapping("/{experimentId}/stats")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentStatsDTO> getExperimentStats(
             @PathVariable Long experimentId,
             Authentication authentication) {
@@ -44,7 +44,7 @@ public class StatsController {
     // tipo) y calidad de dato (attention checks). Común a cualquier designType, a diferencia de
     // /stats que es solo progreso operativo del estudio.
     @GetMapping("/{experimentId}/stats/overview")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentOverviewStatsDTO> getExperimentOverviewStats(
             @PathVariable Long experimentId,
             Authentication authentication) {
@@ -56,7 +56,7 @@ public class StatsController {
     // de la respuesta indica con applicable/reason si este experimento tiene una comparación
     // válida — el frontend no decide nada mirando el tipo de diseño por su cuenta.
     @GetMapping("/{experimentId}/stats/comparisons")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentComparisonsDTO> getExperimentComparisons(
             @PathVariable Long experimentId,
             Authentication authentication) {
@@ -65,7 +65,7 @@ public class StatsController {
     }
 
     @GetMapping("/{experimentId}/stats/mixed")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentMixedAnalysisDTO> getMixedAnalysis(
             @PathVariable Long experimentId, Authentication authentication) {
         return ResponseEntity.ok(statsService.getMixedAnalysis(experimentId,
@@ -76,7 +76,7 @@ public class StatsController {
     // compuesta por cada MeasurementScale que el investigador haya definido para este experimento.
     // applicable=false (con reason) si todavía no ha definido ninguna escala.
     @GetMapping("/{experimentId}/stats/reliability")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentReliabilityDTO> getExperimentReliability(
             @PathVariable Long experimentId,
             Authentication authentication) {
@@ -89,7 +89,7 @@ public class StatsController {
     // /stats/comparisons): applicable=false (con reason) si hay menos de 2 preguntas numéricas o
     // si ningún par tiene todavía suficientes respuestas emparejadas.
     @GetMapping("/{experimentId}/stats/relationships")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentRelationshipsDTO> getExperimentRelationships(
             @PathVariable Long experimentId,
             Authentication authentication) {
@@ -100,7 +100,7 @@ public class StatsController {
     // Pestaña "Cualitativo" (Fase 6): frecuencia de palabras y longitud media de respuesta por
     // cada pregunta de texto libre. applicable=false si el experimento no tiene preguntas TEXT.
     @GetMapping("/{experimentId}/stats/qualitative")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentQualitativeDTO> getExperimentQualitative(
             @PathVariable Long experimentId,
             Authentication authentication) {
@@ -111,7 +111,7 @@ public class StatsController {
     // Pestaña "Longitudinal" (Fase 7): serie temporal (media/DE por fase) + tendencia OLS. Solo
     // aplica a designType==LONGITUDINAL.
     @GetMapping("/{experimentId}/stats/longitudinal")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentLongitudinalDTO> getExperimentLongitudinal(
             @PathVariable Long experimentId,
             Authentication authentication) {
@@ -122,7 +122,7 @@ public class StatsController {
     // Pestaña "Potencia" (Fase 8): tamaño de muestra recomendado (aproximación de Cohen) vs.
     // actual, por cada comparación ya calculada en /stats/comparisons.
     @GetMapping("/{experimentId}/stats/power")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentPowerDTO> getExperimentPower(
             @PathVariable Long experimentId,
             Authentication authentication) {
@@ -134,7 +134,7 @@ public class StatsController {
     // endpoints de /stats (no recalcula nada), pensado para exportar/pegar en un apartado de
     // Resultados.
     @GetMapping("/{experimentId}/stats/report")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentReportDTO> getExperimentReport(
             @PathVariable Long experimentId,
             Authentication authentication) {

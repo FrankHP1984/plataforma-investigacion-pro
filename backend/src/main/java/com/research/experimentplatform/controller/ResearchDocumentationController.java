@@ -37,14 +37,14 @@ public class ResearchDocumentationController {
     }
 
     @GetMapping("/identification")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentIdentificationDTO> getIdentification(
             @PathVariable Long experimentId, Authentication authentication) {
         return ResponseEntity.ok(identificationService.get(experimentId, supabaseId(authentication)));
     }
 
     @PutMapping("/identification")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentIdentificationDTO> updateIdentification(
             @PathVariable Long experimentId,
             @Valid @RequestBody ExperimentIdentificationRequest request,
@@ -60,14 +60,14 @@ public class ResearchDocumentationController {
     }
 
     @GetMapping("/consent/versions")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<List<ConsentVersionDTO>> getConsentHistory(
             @PathVariable Long experimentId, Authentication authentication) {
         return ResponseEntity.ok(consentService.getHistory(experimentId, supabaseId(authentication)));
     }
 
     @GetMapping("/consent/coverage")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ConsentCoverageDTO> getConsentCoverage(
             @PathVariable Long experimentId, Authentication authentication) {
         return ResponseEntity.ok(consentCoverageService.getCoverage(
@@ -75,7 +75,7 @@ public class ResearchDocumentationController {
     }
 
     @GetMapping("/consent/withdrawals")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<List<ConsentWithdrawalDTO>> getConsentWithdrawals(
             @PathVariable Long experimentId, Authentication authentication) {
         return ResponseEntity.ok(consentWithdrawalService.listForExperiment(
@@ -83,7 +83,7 @@ public class ResearchDocumentationController {
     }
 
     @PostMapping("/consent/versions")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ConsentVersionDTO> publishConsent(
             @PathVariable Long experimentId,
             @Valid @RequestBody PublishConsentVersionRequest request,

@@ -32,7 +32,7 @@ public class QuestionController {
     }
 
     @PostMapping("/phases/{phaseId}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<QuestionDTO> createQuestion(
             @PathVariable Long phaseId,
             @Valid @RequestBody CreateQuestionRequest request,
@@ -55,7 +55,7 @@ public class QuestionController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<QuestionDTO> updateQuestion(
             @PathVariable Long id,
             @Valid @RequestBody UpdateQuestionRequest request,
@@ -66,7 +66,7 @@ public class QuestionController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<Void> deleteQuestion(
             @PathVariable Long id,
             Authentication authentication) {
@@ -91,7 +91,7 @@ public class QuestionController {
     }
 
     @GetMapping("/{questionId}/responses")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<List<ResponseDTO>> getResponsesByQuestion(@PathVariable Long questionId) {
         List<ResponseDTO> responses = responseService.getResponsesByQuestion(questionId);
         return ResponseEntity.ok(responses);
@@ -106,7 +106,7 @@ public class QuestionController {
     }
 
     @DeleteMapping("/responses/{id}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<Void> deleteResponse(@PathVariable Long id) {
         responseService.deleteResponse(id);
         return ResponseEntity.noContent().build();

@@ -24,7 +24,7 @@ import java.util.List;
 @RequestMapping("/api")
 @Tag(name = "Equipo de investigación",
         description = "Colaboradores de un experimento: invitar, aceptar, expulsar, transferir")
-@PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+@PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
 public class ExperimentCollaboratorController {
 
     private final ExperimentCollaboratorService collaboratorService;

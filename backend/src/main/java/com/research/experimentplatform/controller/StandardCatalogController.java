@@ -12,7 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/standards")
-@PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+@PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
 @Tag(name = "Catálogo metodológico",
         description = "Versiones revisadas de estándares de transparencia y sus ítems; consulta solamente")
 public class StandardCatalogController {

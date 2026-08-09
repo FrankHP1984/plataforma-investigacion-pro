@@ -39,7 +39,7 @@ public class ParticipantController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ParticipantDTO> getParticipant(@PathVariable Long id, Authentication authentication) {
         String supabaseId = (String) authentication.getDetails();
         boolean isAdmin = authentication.getAuthorities().stream()

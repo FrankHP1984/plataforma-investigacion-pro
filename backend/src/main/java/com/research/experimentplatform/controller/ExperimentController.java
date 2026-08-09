@@ -56,7 +56,7 @@ public class ExperimentController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentDTO> createExperiment(
             @Valid @RequestBody CreateExperimentRequest request,
             Authentication authentication) {
@@ -78,7 +78,7 @@ public class ExperimentController {
     }
 
     @GetMapping("/my")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<Page<ExperimentDTO>> getMyExperiments(
             Authentication authentication, Pageable pageable) {
         String supabaseId = (String) authentication.getDetails();
@@ -86,7 +86,7 @@ public class ExperimentController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentDTO> updateExperiment(
             @PathVariable Long id,
             @Valid @RequestBody UpdateExperimentRequest request,
@@ -97,7 +97,7 @@ public class ExperimentController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentDTO> patchStatus(
             @PathVariable Long id,
             @RequestBody Map<String, String> body,
@@ -110,7 +110,7 @@ public class ExperimentController {
     }
 
     @PostMapping("/{id}/finish")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<ExperimentDTO> finishExperiment(
             @PathVariable Long id,
             Authentication authentication) {
@@ -119,7 +119,7 @@ public class ExperimentController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<Void> deleteExperiment(
             @PathVariable Long id,
             Authentication authentication) {
@@ -129,20 +129,20 @@ public class ExperimentController {
     }
 
     @GetMapping("/{experimentId}/participants")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<Page<EnrollmentDTO>> getExperimentParticipants(
             @PathVariable Long experimentId, Pageable pageable) {
         return ResponseEntity.ok(enrollmentService.getExperimentEnrollments(experimentId, pageable));
     }
 
     @GetMapping("/{experimentId}/responses")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<List<ResponseDTO>> getExperimentResponses(@PathVariable Long experimentId) {
         return ResponseEntity.ok(responseService.getResponsesByExperiment(experimentId));
     }
 
     @PostMapping("/{experimentId}/groups")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<GroupDTO> addGroup(
             @PathVariable Long experimentId,
             @Valid @RequestBody CreateGroupRequest request,
@@ -159,7 +159,7 @@ public class ExperimentController {
     }
 
     @PutMapping("/groups/{groupId}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<GroupDTO> updateGroup(
             @PathVariable Long groupId,
             @Valid @RequestBody CreateGroupRequest request,
@@ -169,7 +169,7 @@ public class ExperimentController {
     }
 
     @DeleteMapping("/groups/{groupId}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<Void> deleteGroup(
             @PathVariable Long groupId,
             Authentication authentication) {
@@ -179,7 +179,7 @@ public class ExperimentController {
     }
 
     @PostMapping("/{experimentId}/phases")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<PhaseDTO> addPhase(
             @PathVariable Long experimentId,
             @Valid @RequestBody CreatePhaseRequest request,
@@ -196,7 +196,7 @@ public class ExperimentController {
     }
 
     @PutMapping("/phases/{phaseId}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<PhaseDTO> updatePhase(
             @PathVariable Long phaseId,
             @Valid @RequestBody UpdatePhaseRequest request,
@@ -206,7 +206,7 @@ public class ExperimentController {
     }
 
     @DeleteMapping("/phases/{phaseId}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<Void> deletePhase(
             @PathVariable Long phaseId,
             Authentication authentication) {
@@ -218,7 +218,7 @@ public class ExperimentController {
     // Fase 4 (escalas y fiabilidad): agrupar preguntas SCALE de este experimento en una escala
     // psicométrica para poder calcular alfa de Cronbach vía GET /{experimentId}/stats/reliability.
     @PostMapping("/{experimentId}/scales")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<MeasurementScaleDTO> addScale(
             @PathVariable Long experimentId,
             @Valid @RequestBody CreateMeasurementScaleRequest request,
@@ -229,13 +229,13 @@ public class ExperimentController {
     }
 
     @GetMapping("/{experimentId}/scales")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<List<MeasurementScaleDTO>> getScales(@PathVariable Long experimentId) {
         return ResponseEntity.ok(measurementScaleService.getScalesByExperiment(experimentId));
     }
 
     @DeleteMapping("/scales/{scaleId}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<Void> deleteScale(
             @PathVariable Long scaleId,
             Authentication authentication) {

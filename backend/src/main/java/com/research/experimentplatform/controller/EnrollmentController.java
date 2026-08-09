@@ -48,7 +48,7 @@ public class EnrollmentController {
     }
 
     @GetMapping("/participants/{participantId}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<Page<EnrollmentDTO>> getParticipantEnrollments(
             @PathVariable Long participantId, Pageable pageable) {
         Page<EnrollmentDTO> enrollments = enrollmentService.getParticipantEnrollments(participantId, pageable);
@@ -65,7 +65,7 @@ public class EnrollmentController {
     }
 
     @GetMapping("/experiments/{experimentId}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<Page<EnrollmentDTO>> getExperimentEnrollments(
             @PathVariable Long experimentId, Pageable pageable) {
         Page<EnrollmentDTO> enrollments = enrollmentService.getExperimentEnrollments(experimentId, pageable);
@@ -73,7 +73,7 @@ public class EnrollmentController {
     }
 
     @PutMapping("/{enrollmentId}/status")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<EnrollmentDTO> updateEnrollmentStatus(
             @PathVariable Long enrollmentId,
             @RequestParam EnrollmentStatus status) {
@@ -82,7 +82,7 @@ public class EnrollmentController {
     }
 
     @PatchMapping("/{enrollmentId}/group")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<EnrollmentDTO> assignGroup(
             @PathVariable Long enrollmentId,
             @RequestParam(required = false) Long groupId) {
@@ -137,7 +137,7 @@ public class EnrollmentController {
     }
 
     @DeleteMapping("/{enrollmentId}/force")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<Void> forceDeleteEnrollment(@PathVariable Long enrollmentId) {
         enrollmentService.forceDeleteEnrollment(enrollmentId);
         return ResponseEntity.noContent().build();

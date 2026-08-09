@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/experiments/{experimentId}/protocol")
-@PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+@PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
 @Tag(name = "Protocolo de investigación",
         description = "Versiones congeladas y enmiendas trazables del protocolo")
 public class ResearchProtocolController {

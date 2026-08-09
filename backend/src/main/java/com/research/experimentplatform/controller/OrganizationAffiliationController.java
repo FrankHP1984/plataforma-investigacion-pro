@@ -20,7 +20,7 @@ import java.util.List;
 @RequestMapping("/api")
 @Tag(name = "Afiliación institucional",
         description = "Afiliar un experimento a una organización y su aprobación por la institución")
-@PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+@PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
 public class OrganizationAffiliationController {
 
     private final OrganizationAffiliationService affiliationService;

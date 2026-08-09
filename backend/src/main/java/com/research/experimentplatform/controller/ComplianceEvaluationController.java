@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/experiments/{experimentId}/compliance-evaluations")
-@PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+@PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
 @Tag(name = "Matriz de evidencia", description = "Evaluaciones versionadas; no certifican cumplimiento automáticamente")
 public class ComplianceEvaluationController {
     private final ComplianceEvaluationService service;

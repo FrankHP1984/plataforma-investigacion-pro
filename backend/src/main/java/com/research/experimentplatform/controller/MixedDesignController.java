@@ -22,7 +22,7 @@ public class MixedDesignController {
     }
 
     @PutMapping("/experiments/{experimentId}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<MixedDesignDTO> configure(@PathVariable Long experimentId,
                                                      @Valid @RequestBody ConfigureMixedDesignRequest request,
                                                      Authentication authentication) {

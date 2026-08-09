@@ -16,7 +16,7 @@ public class FactorialDesignController {
     public FactorialDesignController(FactorialDesignService service) { this.service = service; }
 
     @PostMapping("/experiments/{experimentId}")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<FactorialDesignDTO> configure(@PathVariable Long experimentId,
                                                         @Valid @RequestBody ConfigureFactorialRequest request,
                                                         Authentication authentication) {
@@ -29,7 +29,7 @@ public class FactorialDesignController {
     }
 
     @GetMapping("/experiments/{experimentId}/analysis")
-    @PreAuthorize("hasAnyRole('RESEARCHER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('RESEARCHER', 'TESTER', 'ADMIN')")
     public ResponseEntity<FactorialAnalysisDTO> analysis(@PathVariable Long experimentId,
                                                          Authentication authentication) {
         return ResponseEntity.ok(service.analysis(experimentId, (String) authentication.getDetails()));
