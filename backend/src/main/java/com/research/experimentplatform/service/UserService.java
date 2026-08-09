@@ -57,13 +57,21 @@ public class UserService {
 
     public record SyncResult(UserDTO user, boolean created) {}
 
+    // El frontend llama a /users/sync con un rol fijo ('RESEARCHER' al registrarse o al volver de
+    // AuthCallback), asi que sincronizar NO puede reescribir a ciegas el rol de una cuenta que ya
+    // existe: una cuenta TESTER se degradaba sola a RESEARCHER con solo iniciar sesion, dejando el
+    // Banco de Pruebas inservible hasta arreglar el rol a mano en base de datos.
+    private static boolean puedeReemplazarRol(User existing, UserRole entrante) {
+        return entrante != null && existing.getRole() != UserRole.TESTER;
+    }
+
     @Transactional
     public SyncResult syncUser(String supabaseId, String email, UserRole role, String firstName, String lastName) {
         Optional<User> bySupabaseId = userRepository.findBySupabaseId(supabaseId);
         if (bySupabaseId.isPresent()) {
             User existing = bySupabaseId.get();
             existing.setEmail(email);
-            if (role != null) existing.setRole(role);
+            if (puedeReemplazarRol(existing, role)) existing.setRole(role);
             if (firstName != null && !firstName.isBlank() && (existing.getFirstName() == null || existing.getFirstName().isBlank())) existing.setFirstName(firstName);
             if (lastName  != null && !lastName.isBlank()  && (existing.getLastName()  == null || existing.getLastName().isBlank()))  existing.setLastName(lastName);
             return new SyncResult(convertToDTO(userRepository.save(existing)), false);
@@ -74,7 +82,7 @@ public class UserService {
         if (byEmail.isPresent()) {
             User existing = byEmail.get();
             existing.setSupabaseId(supabaseId);
-            if (role != null) existing.setRole(role);
+            if (puedeReemplazarRol(existing, role)) existing.setRole(role);
             if (firstName != null && !firstName.isBlank() && (existing.getFirstName() == null || existing.getFirstName().isBlank())) existing.setFirstName(firstName);
             if (lastName  != null && !lastName.isBlank()  && (existing.getLastName()  == null || existing.getLastName().isBlank()))  existing.setLastName(lastName);
             return new SyncResult(convertToDTO(userRepository.save(existing)), false);

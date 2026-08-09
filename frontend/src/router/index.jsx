@@ -27,6 +27,13 @@ import ProfileParticipant   from '../pages/participant/ProfileParticipant'
 // Error pages
 import NotFound from '../pages/errors/NotFound'
 
+// Una cuenta TESTER es funcionalmente un investigador (ver PLAN_BANCO_DE_PRUEBAS.md): el backend
+// ya la admite en los endpoints de RESEARCHER, asi que el router tiene que dejarla pasar igual.
+// Sin esto, un TESTER acababa en /404 nada mas iniciar sesion.
+const ROLES_EQUIVALENTES = {
+  RESEARCHER: ['RESEARCHER', 'TESTER'],
+}
+
 function PrivateRoute({ children, role }) {
   const { user, isAuthenticated, isLoading } = useAuthContext()
 
@@ -36,7 +43,7 @@ function PrivateRoute({ children, role }) {
     return <Navigate to="/" replace />
   }
 
-  if (role && user.role !== role) {
+  if (role && !(ROLES_EQUIVALENTES[role] ?? [role]).includes(user.role)) {
     return <Navigate to="/404" replace />
   }
 
