@@ -37,6 +37,9 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     long countByGroupId(Long groupId);
 
+    @Query("select count(distinct e.participant.id) from Enrollment e where e.experiment.id in :experimentIds")
+    long countDistinctParticipantsByExperimentIdIn(@Param("experimentIds") List<Long> experimentIds);
+
     @Query("""
             select e from Enrollment e
             join fetch e.participant p

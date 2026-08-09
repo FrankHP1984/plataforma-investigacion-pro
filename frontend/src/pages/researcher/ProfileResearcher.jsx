@@ -2,9 +2,12 @@
 import { useNavigate } from 'react-router-dom'
 import Sidebar from '../../components/layout/Sidebar'
 import { useAuthContext } from '../../context/AuthContext'
-import { fetchMe, deleteMe } from '../../api/users'
+import { supabase } from '../../api/client'
+import { fetchMe, fetchMyStats, deleteMe } from '../../api/users'
 import { listApiKeys, createApiKey, revokeApiKey } from '../../api/apiKeys'
 import styles from './ProfileResearcher.module.css'
+
+const PLAN_LIMITS = { experiments: 5, participants: 200 }
 
 const IconCheck = () => (
   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -17,15 +20,6 @@ const IconAlert = () => (
     <circle cx="12" cy="12" r="10"/>
     <line x1="12" y1="8" x2="12" y2="12"/>
     <line x1="12" y1="16" x2="12.01" y2="16"/>
-  </svg>
-)
-
-const IconCalendar = () => (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <rect x="3" y="4" width="18" height="18" rx="2"/>
-    <line x1="16" y1="2" x2="16" y2="6"/>
-    <line x1="8" y1="2" x2="8" y2="6"/>
-    <line x1="3" y1="10" x2="21" y2="10"/>
   </svg>
 )
 
@@ -58,10 +52,24 @@ export default function ProfileResearcher() {
     institution: '',
     department: '',
     position: '',
-    orcidId: ''
+    orcidId: '',
+    researchArea: '',
+    createdAt: null
   })
-  
-  const [researchAreas] = useState([])
+
+  const researchAreas = formData.researchArea
+    ? formData.researchArea.split(',').map((area) => area.trim()).filter(Boolean)
+    : []
+
+  const [stats, setStats] = useState({ experimentsCount: 0, participantsTotal: 0, responsesTotal: 0 })
+  const [loadingStats, setLoadingStats] = useState(true)
+
+  const [pwdCurrent, setPwdCurrent] = useState('')
+  const [pwdNew, setPwdNew] = useState('')
+  const [pwdConfirm, setPwdConfirm] = useState('')
+  const [pwdSaving, setPwdSaving] = useState(false)
+  const [pwdError, setPwdError] = useState('')
+  const [pwdSuccess, setPwdSuccess] = useState(false)
 
   const [apiKeys, setApiKeys] = useState([])
   const [loadingKeys, setLoadingKeys] = useState(true)
@@ -82,7 +90,9 @@ export default function ProfileResearcher() {
           institution: userData.institution || '',
           department: userData.department || '',
           position: userData.position || '',
-          orcidId: userData.orcidId || ''
+          orcidId: userData.orcidId || '',
+          researchArea: userData.researchArea || '',
+          createdAt: userData.createdAt || null
         })
       } catch (error) {
         console.error('Error loading user data:', error)
@@ -91,6 +101,21 @@ export default function ProfileResearcher() {
       }
     }
     loadUserData()
+  }, [])
+
+  useEffect(() => {
+    const loadStats = async () => {
+      setLoadingStats(true)
+      try {
+        const data = await fetchMyStats()
+        setStats(data)
+      } catch (error) {
+        console.error('Error loading account stats:', error)
+      } finally {
+        setLoadingStats(false)
+      }
+    }
+    loadStats()
   }, [])
 
   const loadApiKeys = async () => {
@@ -137,6 +162,56 @@ export default function ProfileResearcher() {
   const fmtFecha = (iso) => {
     if (!iso) return 'Nunca'
     return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+  }
+
+  const fmtMesAnio = (iso) => {
+    if (!iso) return '—'
+    return new Date(iso).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
+  }
+
+  const closePwdModal = () => {
+    setPwdModal(false)
+    setPwdCurrent('')
+    setPwdNew('')
+    setPwdConfirm('')
+    setPwdError('')
+    setPwdSuccess(false)
+  }
+
+  const handleChangePassword = async () => {
+    setPwdError('')
+    if (pwdNew.length < 8) {
+      setPwdError('La nueva contraseña debe tener al menos 8 caracteres.')
+      return
+    }
+    if (pwdNew !== pwdConfirm) {
+      setPwdError('Las contraseñas nuevas no coinciden.')
+      return
+    }
+    setPwdSaving(true)
+    try {
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: formData.email,
+        password: pwdCurrent
+      })
+      if (signInError) {
+        setPwdError('La contraseña actual no es correcta.')
+        return
+      }
+      const { error: updateError } = await supabase.auth.updateUser({ password: pwdNew })
+      if (updateError) {
+        setPwdError(updateError.message || 'No se pudo actualizar la contraseña.')
+        return
+      }
+      setPwdSuccess(true)
+      setPwdCurrent('')
+      setPwdNew('')
+      setPwdConfirm('')
+    } catch {
+      setPwdError('No se pudo actualizar la contraseña. Inténtalo de nuevo.')
+    } finally {
+      setPwdSaving(false)
+    }
   }
 
   const getInitials = (name) => {
@@ -280,15 +355,17 @@ export default function ProfileResearcher() {
                     Cambiar
                   </button>
                 </div>
+              </div>
 
+              <div className={styles.card}>
+                <div className={styles.cardTitle}>Notificaciones</div>
+                <div className={styles.cardSub}>Elige qué avisos quieres recibir por correo.</div>
                 <div className={styles.securityItem}>
                   <div className={styles.secInfo}>
-                    <div className={styles.secLabel}>Sesiones activas</div>
-                    <div className={styles.secSub}>1 sesión activa · Chrome en macOS</div>
+                    <div className={styles.secLabel}>Preferencias de notificaciones</div>
+                    <div className={styles.secSub}>Todavía no puedes configurarlas: por ahora recibes todos los avisos por defecto.</div>
                   </div>
-                  <button className={styles.btnGhost} style={{ fontSize: 12, padding: '6px 14px' }}>
-                    Ver sesiones
-                  </button>
+                  <span className={styles.badgeSoon}>Próximamente</span>
                 </div>
               </div>
 
@@ -422,35 +499,31 @@ export default function ProfileResearcher() {
                 <div>
                   <div className={styles.usageHeader}>
                     <span className={styles.usageLabel}>Experimentos activos</span>
-                    <span className={styles.usageVal}>1 / 5</span>
+                    <span className={styles.usageVal}>
+                      {loadingStats ? '…' : `${stats.experimentsCount} / ${PLAN_LIMITS.experiments}`}
+                    </span>
                   </div>
                   <div className={styles.usageBar}>
-                    <div className={`${styles.usageFill} ${styles.fillViolet}`} style={{ width: '20%' }} />
+                    <div
+                      className={`${styles.usageFill} ${styles.fillViolet}`}
+                      style={{ width: `${Math.min(100, (stats.experimentsCount / PLAN_LIMITS.experiments) * 100)}%` }}
+                    />
                   </div>
                 </div>
                 <div>
                   <div className={styles.usageHeader}>
                     <span className={styles.usageLabel}>Participantes totales</span>
-                    <span className={styles.usageVal}>9 / 200</span>
+                    <span className={styles.usageVal}>
+                      {loadingStats ? '…' : `${stats.participantsTotal} / ${PLAN_LIMITS.participants}`}
+                    </span>
                   </div>
                   <div className={styles.usageBar}>
-                    <div className={`${styles.usageFill} ${styles.fillCyan}`} style={{ width: '4.5%' }} />
+                    <div
+                      className={`${styles.usageFill} ${styles.fillCyan}`}
+                      style={{ width: `${Math.min(100, (stats.participantsTotal / PLAN_LIMITS.participants) * 100)}%` }}
+                    />
                   </div>
                 </div>
-                <div>
-                  <div className={styles.usageHeader}>
-                    <span className={styles.usageLabel}>Almacenamiento de datos</span>
-                    <span className={styles.usageVal}>12 MB / 1 GB</span>
-                  </div>
-                  <div className={styles.usageBar}>
-                    <div className={`${styles.usageFill} ${styles.fillViolet}`} style={{ width: '1.2%' }} />
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.planRenew}>
-                <IconCalendar />
-                Renovación el 11 de mayo de 2026
               </div>
 
               <button className={styles.btnUpgrade} disabled>Planes de pago — próximamente</button>
@@ -461,23 +534,19 @@ export default function ProfileResearcher() {
               <div className={styles.statsTitle}>Actividad de la cuenta</div>
               <div className={styles.statRow}>
                 <span className={styles.statLabel}>Miembro desde</span>
-                <span className={styles.statVal}>Marzo 2026</span>
+                <span className={styles.statVal}>{fmtMesAnio(formData.createdAt)}</span>
               </div>
               <div className={styles.statRow}>
                 <span className={styles.statLabel}>Experimentos creados</span>
-                <span className={styles.statVal}>1</span>
+                <span className={styles.statVal}>{loadingStats ? '…' : stats.experimentsCount}</span>
               </div>
               <div className={styles.statRow}>
                 <span className={styles.statLabel}>Participantes totales</span>
-                <span className={styles.statVal}>9</span>
+                <span className={styles.statVal}>{loadingStats ? '…' : stats.participantsTotal}</span>
               </div>
               <div className={styles.statRow}>
                 <span className={styles.statLabel}>Respuestas registradas</span>
-                <span className={styles.statVal}>108</span>
-              </div>
-              <div className={styles.statRow}>
-                <span className={styles.statLabel}>Ultimo acceso</span>
-                <span className={styles.statVal}>Hoy, 10:42</span>
+                <span className={styles.statVal}>{loadingStats ? '…' : stats.responsesTotal}</span>
               </div>
             </div>
 
@@ -488,26 +557,62 @@ export default function ProfileResearcher() {
 
       {/* MODALS */}
       {pwdModal && (
-        <div className={styles.modalOverlay} onClick={(e) => e.target === e.currentTarget && setPwdModal(false)}>
+        <div className={styles.modalOverlay} onClick={(e) => e.target === e.currentTarget && closePwdModal()}>
           <div className={styles.modal}>
             <h2 className={styles.modalTitle}>Cambiar contraseña</h2>
-            <p className={styles.modalSub}>Introduce tu contraseña actual y la nueva contraseña que quieras usar.</p>
-            <div className={styles.field}>
-              <label htmlFor="pwd-current">Contraseña actual</label>
-              <input id="pwd-current" type="password" placeholder="••••••••••" />
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="pwd-new">Nueva contraseña</label>
-              <input id="pwd-new" type="password" placeholder="Mínimo 8 caracteres" />
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="pwd-confirm">Confirmar nueva contraseña</label>
-              <input id="pwd-confirm" type="password" placeholder="Repite la nueva contraseña" />
-            </div>
-            <div className={styles.modalActions}>
-              <button className={styles.btnGhost} onClick={() => setPwdModal(false)}>Cancelar</button>
-              <button className={styles.btnPrimary} onClick={() => setPwdModal(false)}>Actualizar contraseña</button>
-            </div>
+            {pwdSuccess ? (
+              <>
+                <p className={styles.modalSub}>Tu contraseña se ha actualizado correctamente.</p>
+                <div className={styles.modalActions}>
+                  <button className={styles.btnPrimary} onClick={closePwdModal}>Cerrar</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className={styles.modalSub}>Introduce tu contraseña actual y la nueva contraseña que quieras usar.</p>
+                <div className={styles.field}>
+                  <label htmlFor="pwd-current">Contraseña actual</label>
+                  <input
+                    id="pwd-current"
+                    type="password"
+                    placeholder="••••••••••"
+                    value={pwdCurrent}
+                    onChange={(e) => setPwdCurrent(e.target.value)}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor="pwd-new">Nueva contraseña</label>
+                  <input
+                    id="pwd-new"
+                    type="password"
+                    placeholder="Mínimo 8 caracteres"
+                    value={pwdNew}
+                    onChange={(e) => setPwdNew(e.target.value)}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor="pwd-confirm">Confirmar nueva contraseña</label>
+                  <input
+                    id="pwd-confirm"
+                    type="password"
+                    placeholder="Repite la nueva contraseña"
+                    value={pwdConfirm}
+                    onChange={(e) => setPwdConfirm(e.target.value)}
+                  />
+                </div>
+                {pwdError && <p style={{ color: 'var(--danger)', fontSize: 12.5, marginTop: -8, marginBottom: 12 }}>{pwdError}</p>}
+                <div className={styles.modalActions}>
+                  <button className={styles.btnGhost} onClick={closePwdModal} disabled={pwdSaving}>Cancelar</button>
+                  <button
+                    className={styles.btnPrimary}
+                    onClick={handleChangePassword}
+                    disabled={pwdSaving || !pwdCurrent || !pwdNew || !pwdConfirm}
+                  >
+                    {pwdSaving ? 'Actualizando...' : 'Actualizar contraseña'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

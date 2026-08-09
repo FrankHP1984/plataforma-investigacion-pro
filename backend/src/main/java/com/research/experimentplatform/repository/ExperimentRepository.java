@@ -32,4 +32,14 @@ public interface ExperimentRepository extends JpaRepository<Experiment, Long> {
                             and c.status = com.research.experimentplatform.model.CollaboratorStatus.ACTIVE)
             """)
     Page<Experiment> findAccessibleBy(@Param("supabaseId") String supabaseId, Pageable pageable);
+
+    @Query("""
+            select e.id from Experiment e
+            where e.owner.supabaseId = :supabaseId
+               or exists (select 1 from ExperimentCollaborator c
+                          where c.experiment = e
+                            and c.user.supabaseId = :supabaseId
+                            and c.status = com.research.experimentplatform.model.CollaboratorStatus.ACTIVE)
+            """)
+    List<Long> findAccessibleIdsBy(@Param("supabaseId") String supabaseId);
 }

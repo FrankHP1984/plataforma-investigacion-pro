@@ -2,6 +2,7 @@ package com.research.experimentplatform.controller;
 
 import com.research.experimentplatform.dto.SyncUserRequest;
 import com.research.experimentplatform.dto.UpdateUserRequest;
+import com.research.experimentplatform.dto.UserAccountStatsDTO;
 import com.research.experimentplatform.dto.UserDTO;
 import com.research.experimentplatform.model.UserRole;
 import com.research.experimentplatform.service.UserService;
@@ -26,6 +27,12 @@ public class UserController {
     public ResponseEntity<UserDTO> getMe(Authentication authentication) {
         String supabaseId = (String) authentication.getDetails();
         return ResponseEntity.ok(userService.getUserBySupabaseId(supabaseId));
+    }
+
+    @GetMapping("/me/stats")
+    public ResponseEntity<UserAccountStatsDTO> getMyStats(Authentication authentication) {
+        String supabaseId = (String) authentication.getDetails();
+        return ResponseEntity.ok(userService.getAccountStats(supabaseId));
     }
 
     @PutMapping("/me")

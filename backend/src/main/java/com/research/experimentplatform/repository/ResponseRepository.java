@@ -30,6 +30,9 @@ public interface ResponseRepository extends JpaRepository<Response, Long> {
     
     @Query("SELECT r FROM Response r WHERE r.question.phase.experiment.id = :experimentId")
     List<Response> findByExperimentId(@Param("experimentId") Long experimentId);
+
+    @Query("SELECT count(r) FROM Response r WHERE r.question.phase.experiment.id in :experimentIds")
+    long countByExperimentIdIn(@Param("experimentIds") List<Long> experimentIds);
     
     boolean existsByEnrollmentIdAndQuestionId(Long enrollmentId, Long questionId);
 

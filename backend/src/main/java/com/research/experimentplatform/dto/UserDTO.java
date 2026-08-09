@@ -1,6 +1,7 @@
 package com.research.experimentplatform.dto;
 
 import com.research.experimentplatform.model.UserRole;
+import java.time.LocalDateTime;
 
 public record UserDTO(
     Long id,
@@ -16,5 +17,6 @@ public record UserDTO(
     String language,
     String timezone,
     String researchArea,
-    String preferredDesign
+    String preferredDesign,
+    LocalDateTime createdAt
 ) {}

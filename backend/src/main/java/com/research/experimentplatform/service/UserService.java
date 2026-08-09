@@ -1,6 +1,7 @@
 package com.research.experimentplatform.service;
 
 import com.research.experimentplatform.dto.UpdateUserRequest;
+import com.research.experimentplatform.dto.UserAccountStatsDTO;
 import com.research.experimentplatform.dto.UserDTO;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.model.Enrollment;
@@ -9,6 +10,7 @@ import com.research.experimentplatform.model.UserRole;
 import com.research.experimentplatform.repository.EnrollmentRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.ParticipantRepository;
+import com.research.experimentplatform.repository.ResponseRepository;
 import com.research.experimentplatform.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,15 +27,18 @@ public class UserService {
     private final ExperimentRepository experimentRepository;
     private final ParticipantRepository participantRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final ResponseRepository responseRepository;
 
     public UserService(UserRepository userRepository,
                        ExperimentRepository experimentRepository,
                        ParticipantRepository participantRepository,
-                       EnrollmentRepository enrollmentRepository) {
+                       EnrollmentRepository enrollmentRepository,
+                       ResponseRepository responseRepository) {
         this.userRepository = userRepository;
         this.experimentRepository = experimentRepository;
         this.participantRepository = participantRepository;
         this.enrollmentRepository = enrollmentRepository;
+        this.responseRepository = responseRepository;
     }
 
     public UserDTO getUserBySupabaseId(String supabaseId) {
@@ -158,7 +163,21 @@ public class UserService {
             user.getLanguage(),
             user.getTimezone(),
             user.getResearchArea(),
-            user.getPreferredDesign()
+            user.getPreferredDesign(),
+            user.getCreatedAt()
         );
+    }
+
+    // Estadisticas reales de la cuenta para el panel "Mi perfil": experimentos, participantes y
+    // respuestas de los experimentos a los que el investigador tiene acceso (como PI o como
+    // colaborador activo — misma regla que findAccessibleBy).
+    public UserAccountStatsDTO getAccountStats(String supabaseId) {
+        List<Long> experimentIds = experimentRepository.findAccessibleIdsBy(supabaseId);
+        if (experimentIds.isEmpty()) {
+            return new UserAccountStatsDTO(0, 0, 0);
+        }
+        long participantsTotal = enrollmentRepository.countDistinctParticipantsByExperimentIdIn(experimentIds);
+        long responsesTotal = responseRepository.countByExperimentIdIn(experimentIds);
+        return new UserAccountStatsDTO(experimentIds.size(), participantsTotal, responsesTotal);
     }
 }
