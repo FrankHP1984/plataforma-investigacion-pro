@@ -62,6 +62,14 @@ public class TestScenarioService {
     private static final String MOCK_EMAIL_DOMAIN = "banco-pruebas.local";
     private static final long ROUND_INTERVAL_SECONDS = 30;
 
+    // Ancho de la ventana provisional de cada ronda durante la siembra sincrona. Tiene que cubrir
+    // lo que tarde en enviarse la ronda entera: con 30s bastaba contra una base de datos local,
+    // pero en produccion (Supabase via pooler) sembrar 60-80 participantes tarda mas, la ventana se
+    // cerraba a mitad y la siguiente respuesta moria con "Esta fase ya ha finalizado" en los disenos
+    // con control de fechas. Es holgado a proposito: no cuesta nada, porque estas fechas son
+    // transitorias y backdatePhaseDates las reescribe al final con las historicas de la plantilla.
+    private static final long ROUND_WINDOW_SECONDS = 3600;
+
     private final TestScenarioRepository testScenarioRepository;
     private final ExperimentRepository experimentRepository;
     private final PhaseRepository phaseRepository;
@@ -456,12 +464,13 @@ public class TestScenarioService {
                 phaseReq.setPhaseOrder(phaseTemplate.phaseOrder());
                 phaseReq.setGroupId(targetGroupId);
                 if (phaseTemplate.startOffsetDays() != null || phaseTemplate.endOffsetDays() != null) {
-                    // Ronda 0 debe estar abierta YA (start <= "now" capturado antes de crear
-                    // nada); las siguientes se abren mas adelante en el reloj real, justo cuando
-                    // submitPhaseOuter llega a ellas tras esperar ROUND_INTERVAL_SECONDS.
-                    LocalDateTime roundStart = now.plusSeconds(ROUND_INTERVAL_SECONDS * templatePhaseIndex - 2);
+                    // Ronda 0 debe estar abierta YA (start <= "now" capturado antes de crear nada).
+                    // Las siguientes se colocan detras, sin solaparse, solo para que la creacion sea
+                    // valida: sus fechas reales las fija abrirRondaEnElRelojReal cuando la siembra
+                    // llega a ellas, asi que no importa lo que tarde la ronda anterior.
+                    LocalDateTime roundStart = now.plusSeconds(ROUND_WINDOW_SECONDS * templatePhaseIndex - 2);
                     phaseReq.setStartDate(roundStart);
-                    phaseReq.setEndDate(roundStart.plusSeconds(ROUND_INTERVAL_SECONDS - 1));
+                    phaseReq.setEndDate(roundStart.plusSeconds(ROUND_WINDOW_SECONDS - 1));
                 }
                 PhaseDTO phaseDto = phaseService.createPhase(experimentId, phaseReq, supabaseId);
 
@@ -660,12 +669,12 @@ public class TestScenarioService {
             byRound.computeIfAbsent(phase.templatePhaseIndex(), k -> new ArrayList<>()).add(phase);
         }
 
-        boolean firstRound = true;
+        List<BuiltPhase> rondaAnterior = null;
         for (List<BuiltPhase> round : byRound.values()) {
-            if (!firstRound) {
-                sleepUntilNextRound();
+            if (rondaAnterior != null) {
+                abrirRondaEnElRelojReal(rondaAnterior, round);
             }
-            firstRound = false;
+            rondaAnterior = round;
 
             for (BuiltPhase phase : round) {
                 for (EnrollmentInfo enrollment : enrollments) {
@@ -690,12 +699,31 @@ public class TestScenarioService {
         }
     }
 
-    private void sleepUntilNextRound() {
-        try {
-            Thread.sleep(ROUND_INTERVAL_SECONDS * 1000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrumpido esperando la siguiente ronda de siembra", e);
+    // Avanza de ronda sin depender de cuanto haya tardado la anterior: cierra las fases que se
+    // acaban de responder y abre las siguientes aqui y ahora, sin solaparlas. Antes esto era un
+    // Thread.sleep de ROUND_INTERVAL_SECONDS confiando en que la ronda hubiera cabido en su ventana
+    // de 30s; cuando no cabia -- produccion, con la latencia de Supabase -- la fase ya estaba
+    // cerrada al llegar la siguiente respuesta y la siembra moria con "Esta fase ya ha finalizado".
+    // Las fechas definitivas las pone backdatePhaseDates al terminar; estas solo tienen que dejar
+    // abierta la ronda que toca mientras se responde.
+    private void abrirRondaEnElRelojReal(List<BuiltPhase> rondaAnterior, List<BuiltPhase> rondaActual) {
+        LocalDateTime ahora = LocalDateTime.now();
+        ajustarVentana(rondaAnterior, null, ahora.minusSeconds(2));
+        ajustarVentana(rondaActual, ahora.minusSeconds(1), ahora.plusSeconds(ROUND_WINDOW_SECONDS));
+    }
+
+    private void ajustarVentana(List<BuiltPhase> ronda, LocalDateTime inicio, LocalDateTime fin) {
+        for (BuiltPhase bp : ronda) {
+            if (bp.startOffsetDays() == null && bp.endOffsetDays() == null) {
+                continue;
+            }
+            Phase phase = phaseRepository.findById(bp.phaseId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Phase not found"));
+            if (inicio != null) {
+                phase.setStartDate(inicio);
+            }
+            phase.setEndDate(fin);
+            phaseRepository.save(phase);
         }
     }
 
