@@ -1,0 +1,49 @@
+{
+  "templateId": "mixed-subjects-entrenamiento",
+  "templateVersion": "1.0",
+  "designType": "MIXED_SUBJECTS",
+  "title": "Tipo de entrenamiento y evolución del rendimiento en el tiempo",
+  "description": "Factor entre-sujetos (tipo de entrenamiento: individual vs. en grupo) cruzado con un factor intra-sujeto (momento de medición: antes/después), midiendo rendimiento percibido.",
+  "consentText": "Su participación es voluntaria. Será asignado a una modalidad de entrenamiento y evaluado dos veces.",
+  "debriefingText": "Gracias por participar. El estudio comparaba dos modalidades de entrenamiento y su evolución en el tiempo.",
+  "participantCount": 56,
+  "groups": ["Entrenamiento individual", "Entrenamiento en grupo"],
+  "mixed": {
+    "betweenFactorName": "Tipo de entrenamiento",
+    "withinFactorName": "Momento de medición",
+    "withinLevels": [
+      {"name": "Antes", "code": "ANTES"},
+      {"name": "Después", "code": "DESPUES"}
+    ],
+    "sequenceMethod": "FIXED"
+  },
+  "phases": [
+    {
+      "name": "Sesión de evaluación",
+      "phaseOrder": 1,
+      "startOffsetDays": -21,
+      "endOffsetDays": -14,
+      "questions": [
+        {
+          "text": "En una escala de 1 (muy bajo) a 7 (muy alto), ¿cómo calificaría su rendimiento percibido?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 1,
+          "profile": {"kind": "NORMAL", "mean": 4.0, "sd": 1.0},
+          "profileByGroupAndCondition": [
+            [
+              {"kind": "NORMAL", "mean": 4.0, "sd": 1.0},
+              {"kind": "NORMAL", "mean": 4.6, "sd": 1.0}
+            ],
+            [
+              {"kind": "NORMAL", "mean": 3.9, "sd": 1.0},
+              {"kind": "NORMAL", "mean": 5.4, "sd": 1.0}
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

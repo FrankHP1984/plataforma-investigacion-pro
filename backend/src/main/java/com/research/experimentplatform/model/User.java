@@ -45,6 +45,9 @@ public class User {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false)
+    private boolean isSynthetic = false;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

@@ -1,0 +1,45 @@
+{
+  "templateId": "between-subjects-feedback-motivacion",
+  "templateVersion": "1.0",
+  "designType": "BETWEEN_SUBJECTS",
+  "title": "Estilo de feedback y motivación intrínseca",
+  "description": "Comparación entre dos grupos independientes: participantes que reciben feedback centrado en el proceso frente a feedback centrado en el resultado, midiendo motivación intrínseca tras una tarea.",
+  "consentText": "Su participación es voluntaria. Será asignado aleatoriamente a una de las dos condiciones del estudio.",
+  "debriefingText": "Gracias por participar. El estudio comparaba dos estilos de feedback y su efecto sobre la motivación; ambos son formas legítimas de dar retroalimentación.",
+  "participantCount": 70,
+  "groups": ["Feedback de proceso", "Feedback de resultado"],
+  "phases": [
+    {
+      "name": "Medición post-tarea",
+      "phaseOrder": 1,
+      "startOffsetDays": -14,
+      "endOffsetDays": -10,
+      "questions": [
+        {
+          "text": "En una escala de 1 (nada motivado) a 7 (muy motivado), ¿cuánta motivación siente para seguir practicando esta tarea?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 1,
+          "profile": {"kind": "NORMAL", "mean": 4.5, "sd": 1.2},
+          "profileByGroup": [
+            {"kind": "NORMAL", "mean": 5.4, "sd": 1.0},
+            {"kind": "NORMAL", "mean": 4.1, "sd": 1.2}
+          ]
+        },
+        {
+          "text": "¿Volvería a intentar la tarea aunque no fuera obligatorio?",
+          "type": "BOOLEAN",
+          "required": true,
+          "questionOrder": 2,
+          "profile": {"kind": "BOOLEAN", "probabilityTrue": 0.5},
+          "profileByGroup": [
+            {"kind": "BOOLEAN", "probabilityTrue": 0.72},
+            {"kind": "BOOLEAN", "probabilityTrue": 0.41}
+          ]
+        }
+      ]
+    }
+  ]
+}

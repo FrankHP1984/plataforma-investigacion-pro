@@ -1,0 +1,53 @@
+{
+  "templateId": "factorial-mensaje-ansiedad",
+  "templateVersion": "1.0",
+  "designType": "FACTORIAL",
+  "title": "Tipo de mensaje × ansiedad basal sobre intención de cambio de conducta",
+  "description": "Diseño factorial 2×2 clásico de psicología social: tipo de mensaje persuasivo (amenaza vs. ganancia) cruzado con nivel de ansiedad basal (alta vs. baja), midiendo intención de cambio de conducta.",
+  "consentText": "Su participación es voluntaria. Leerá un breve mensaje y responderá algunas preguntas.",
+  "debriefingText": "Gracias por participar. El estudio comparaba cómo distintos tipos de mensaje afectan la intención de cambio según el nivel de ansiedad de partida.",
+  "participantCount": 80,
+  "factorial": {
+    "factors": [
+      {
+        "name": "Tipo de mensaje",
+        "levels": [
+          {"name": "Amenaza", "code": "AMENAZA"},
+          {"name": "Ganancia", "code": "GANANCIA"}
+        ]
+      },
+      {
+        "name": "Ansiedad basal",
+        "levels": [
+          {"name": "Alta", "code": "ALTA"},
+          {"name": "Baja", "code": "BAJA"}
+        ]
+      }
+    ]
+  },
+  "phases": [
+    {
+      "name": "Medición post-mensaje",
+      "phaseOrder": 1,
+      "startOffsetDays": -7,
+      "endOffsetDays": -5,
+      "questions": [
+        {
+          "text": "En una escala de 1 (nada dispuesto) a 7 (totalmente dispuesto), ¿cuánto está dispuesto a cambiar su conducta tras leer este mensaje?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 1,
+          "profile": {"kind": "NORMAL", "mean": 4.0, "sd": 1.1},
+          "profileByGroup": [
+            {"kind": "NORMAL", "mean": 5.6, "sd": 1.0},
+            {"kind": "NORMAL", "mean": 4.2, "sd": 1.1},
+            {"kind": "NORMAL", "mean": 3.4, "sd": 1.1},
+            {"kind": "NORMAL", "mean": 4.6, "sd": 1.0}
+          ]
+        }
+      ]
+    }
+  ]
+}

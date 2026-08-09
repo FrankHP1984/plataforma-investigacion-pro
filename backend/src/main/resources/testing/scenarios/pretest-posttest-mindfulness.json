@@ -1,0 +1,64 @@
+{
+  "templateId": "pretest-posttest-mindfulness",
+  "templateVersion": "1.0",
+  "designType": "PRETEST_POSTTEST",
+  "title": "Efecto de un programa breve de mindfulness sobre el estrés percibido",
+  "description": "Programa de mindfulness de 4 semanas. Se mide el estrés percibido antes y después de la intervención en el mismo grupo de participantes.",
+  "consentText": "Su participación es voluntaria. Los datos se tratarán de forma confidencial y solo se usarán con fines de investigación.",
+  "debriefingText": "Gracias por completar el programa. El mindfulness ha mostrado reducir el estrés percibido en estudios previos; esperamos que su experiencia haya sido similar.",
+  "participantCount": 40,
+  "phases": [
+    {
+      "name": "Pretest",
+      "phaseOrder": 1,
+      "startOffsetDays": -35,
+      "endOffsetDays": -30,
+      "questions": [
+        {
+          "text": "En una escala de 1 (nada estresado) a 7 (extremadamente estresado), ¿cómo describiría su nivel de estrés en la última semana?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 1,
+          "profile": {"kind": "NORMAL", "mean": 5.3, "sd": 1.0}
+        },
+        {
+          "text": "¿Cuántas veces esta semana ha sentido dificultad para relajarse?",
+          "type": "NUMBER",
+          "minValue": 0,
+          "maxValue": 14,
+          "required": true,
+          "questionOrder": 2,
+          "profile": {"kind": "NORMAL", "mean": 6.5, "sd": 2.0}
+        }
+      ]
+    },
+    {
+      "name": "Postest",
+      "phaseOrder": 2,
+      "startOffsetDays": -5,
+      "endOffsetDays": 0,
+      "questions": [
+        {
+          "text": "En una escala de 1 (nada estresado) a 7 (extremadamente estresado), ¿cómo describiría su nivel de estrés en la última semana?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 1,
+          "profile": {"kind": "NORMAL", "mean": 3.6, "sd": 1.1}
+        },
+        {
+          "text": "¿Cuántas veces esta semana ha sentido dificultad para relajarse?",
+          "type": "NUMBER",
+          "minValue": 0,
+          "maxValue": 14,
+          "required": true,
+          "questionOrder": 2,
+          "profile": {"kind": "NORMAL", "mean": 3.2, "sd": 1.8}
+        }
+      ]
+    }
+  ]
+}

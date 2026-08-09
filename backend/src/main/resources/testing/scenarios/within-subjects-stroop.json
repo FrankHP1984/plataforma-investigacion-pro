@@ -1,0 +1,42 @@
+{
+  "templateId": "within-subjects-stroop",
+  "templateVersion": "1.0",
+  "designType": "WITHIN_SUBJECTS",
+  "title": "Interferencia atencional en una tarea tipo Stroop",
+  "description": "Cada participante pasa por dos condiciones (congruente e incongruente) y se autoinforma la dificultad percibida en cada una, midiendo la misma persona en ambas condiciones.",
+  "consentText": "Su participación es voluntaria. Completará dos bloques cortos de la misma tarea en condiciones distintas.",
+  "debriefingText": "Gracias por participar. La condición incongruente suele percibirse como más difícil por el conflicto entre el color y la palabra leída (efecto Stroop).",
+  "participantCount": 45,
+  "phases": [
+    {
+      "name": "Bloque congruente",
+      "phaseOrder": 1,
+      "questions": [
+        {
+          "text": "En una escala de 1 (muy fácil) a 7 (muy difícil), ¿cómo de difícil le resultó este bloque?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 1,
+          "profile": {"kind": "NORMAL", "mean": 2.4, "sd": 0.9}
+        }
+      ]
+    },
+    {
+      "name": "Bloque incongruente",
+      "phaseOrder": 2,
+      "questions": [
+        {
+          "text": "En una escala de 1 (muy fácil) a 7 (muy difícil), ¿cómo de difícil le resultó este bloque?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 1,
+          "profile": {"kind": "NORMAL", "mean": 5.2, "sd": 1.0}
+        }
+      ]
+    }
+  ]
+}

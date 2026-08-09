@@ -1,0 +1,63 @@
+{
+  "templateId": "longitudinal-bienestar",
+  "templateVersion": "1.0",
+  "designType": "LONGITUDINAL",
+  "title": "Seguimiento del bienestar subjetivo a 3, 6 y 12 meses",
+  "description": "Estudio de varias oleadas en el tiempo sobre el mismo grupo de participantes, midiendo bienestar subjetivo en tres momentos.",
+  "consentText": "Su participación es voluntaria y se le pedirá responder en tres momentos distintos a lo largo de un año.",
+  "debriefingText": "Gracias por su participación continuada. El seguimiento longitudinal permite observar cómo evoluciona el bienestar con el tiempo.",
+  "participantCount": 50,
+  "phases": [
+    {
+      "name": "Oleada 1 (3 meses)",
+      "phaseOrder": 1,
+      "startOffsetDays": -365,
+      "endOffsetDays": -358,
+      "questions": [
+        {
+          "text": "En una escala de 1 (muy bajo) a 7 (muy alto), ¿cómo calificaría su bienestar general en las últimas dos semanas?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 1,
+          "profile": {"kind": "NORMAL", "mean": 4.3, "sd": 1.2}
+        }
+      ]
+    },
+    {
+      "name": "Oleada 2 (6 meses)",
+      "phaseOrder": 2,
+      "startOffsetDays": -270,
+      "endOffsetDays": -263,
+      "questions": [
+        {
+          "text": "En una escala de 1 (muy bajo) a 7 (muy alto), ¿cómo calificaría su bienestar general en las últimas dos semanas?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 1,
+          "profile": {"kind": "NORMAL", "mean": 4.7, "sd": 1.1}
+        }
+      ]
+    },
+    {
+      "name": "Oleada 3 (12 meses)",
+      "phaseOrder": 3,
+      "startOffsetDays": -14,
+      "endOffsetDays": -7,
+      "questions": [
+        {
+          "text": "En una escala de 1 (muy bajo) a 7 (muy alto), ¿cómo calificaría su bienestar general en las últimas dos semanas?",
+          "type": "SCALE",
+          "minValue": 1,
+          "maxValue": 7,
+          "required": true,
+          "questionOrder": 1,
+          "profile": {"kind": "NORMAL", "mean": 5.1, "sd": 1.0}
+        }
+      ]
+    }
+  ]
+}
