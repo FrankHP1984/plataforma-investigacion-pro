@@ -23,7 +23,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -90,26 +93,70 @@ public class ResponseService {
 
         Response savedResponse = responseRepository.save(response);
 
-        // Para CROSS_SECTIONAL: cuando se responden todas las preguntas, completar la inscripción automáticamente
-        if (enrollment.getExperiment().getDesignType() == DesignType.CROSS_SECTIONAL) {
-            List<Phase> fases = phaseRepository.findByExperimentIdOrderByPhaseOrderAsc(
-                    enrollment.getExperiment().getId()
-            );
+        completarSiHaRespondidoTodo(enrollment);
 
-            if (!fases.isEmpty()) {
-                Phase fasePrincipal = fases.get(0);
-                long totalPreguntas = questionRepository.countByPhaseId(fasePrincipal.getId());
-                long respuestasActuales = responseRepository.findByEnrollmentId(enrollmentId).size();
+        return convertToDTO(savedResponse);
+    }
 
-                if (respuestasActuales >= totalPreguntas && enrollment.getStatus() == EnrollmentStatus.ACTIVE) {
-                    enrollment.setStatus(EnrollmentStatus.COMPLETED);
-                    enrollment.setCompletedAt(LocalDateTime.now());
-                    enrollmentRepository.save(enrollment);
+    // Cuando un participante ya ha respondido todo lo que le corresponde, su inscripcion pasa a
+    // COMPLETED sola. Esto valia solo para CROSS_SECTIONAL, de modo que en pretest-postest,
+    // longitudinal, entre-sujetos, etc. una inscripcion seguia ACTIVE para siempre por mucho que el
+    // participante hubiera contestado hasta la ultima pregunta: el panel mostraba 0% de finalizacion
+    // junto a un 100% de respuestas. Solo se completaba a mano, via completeEnrollment.
+    //
+    // "Todo lo que le corresponde" es cada par (pregunta, ocurrencia) de las fases que le aplican:
+    // las fases comunes mas las de su propio grupo (una fase con group != null es exclusiva de ese
+    // grupo). La ocurrencia es el StudyEvent, porque en un diseno mixto una misma pregunta se
+    // responde una vez por nivel del factor intra-sujeto; si solo se mirase el id de pregunta, la
+    // inscripcion se daria por completa en la primera ronda y las siguientes respuestas chocarian
+    // con validateEnrollmentActive. Cuando la fase no tiene StudyEvents, la ocurrencia es unica.
+    //
+    // Se exigen todas las preguntas, no solo las marcadas como obligatorias: es el criterio que ya
+    // usaba CROSS_SECTIONAL, y cerrar la inscripcion en cuanto estan cubiertas las obligatorias
+    // impediria enviar las opcionales que faltasen.
+    private void completarSiHaRespondidoTodo(Enrollment enrollment) {
+        if (enrollment.getStatus() != EnrollmentStatus.ACTIVE) {
+            return;
+        }
+
+        Long grupoId = enrollment.getGroup() != null ? enrollment.getGroup().getId() : null;
+        List<Phase> fasesAplicables = phaseRepository
+                .findByExperimentIdOrderByPhaseOrderAsc(enrollment.getExperiment().getId()).stream()
+                .filter(fase -> fase.getGroup() == null
+                        || (grupoId != null && grupoId.equals(fase.getGroup().getId())))
+                .toList();
+        if (fasesAplicables.isEmpty()) {
+            return;
+        }
+
+        Set<List<Long>> exigidas = new HashSet<>();
+        for (Phase fase : fasesAplicables) {
+            List<Question> preguntas = questionRepository.findByPhaseId(fase.getId());
+            List<StudyEvent> eventos = studyEventRepository.findByPhaseIdOrderByEventOrderAsc(fase.getId());
+            for (Question pregunta : preguntas) {
+                if (eventos.isEmpty()) {
+                    exigidas.add(Arrays.asList(pregunta.getId(), null));
+                } else {
+                    for (StudyEvent evento : eventos) {
+                        exigidas.add(Arrays.asList(pregunta.getId(), evento.getId()));
+                    }
                 }
             }
         }
+        if (exigidas.isEmpty()) {
+            return;
+        }
 
-        return convertToDTO(savedResponse);
+        Set<List<Long>> respondidas = responseRepository.findByEnrollmentId(enrollment.getId()).stream()
+                .map(respuesta -> Arrays.asList(respuesta.getQuestion().getId(),
+                        respuesta.getStudyEvent() != null ? respuesta.getStudyEvent().getId() : null))
+                .collect(Collectors.toSet());
+
+        if (respondidas.containsAll(exigidas)) {
+            enrollment.setStatus(EnrollmentStatus.COMPLETED);
+            enrollment.setCompletedAt(LocalDateTime.now());
+            enrollmentRepository.save(enrollment);
+        }
     }
 
     public List<ResponseDTO> getResponsesByEnrollment(Long enrollmentId) {
