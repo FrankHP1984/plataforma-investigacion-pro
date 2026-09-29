@@ -11,14 +11,18 @@ public class ContactService {
 
     private final JavaMailSender mailSender;
     private final String toEmail;
+    private final String fromEmail;
 
-    public ContactService(JavaMailSender mailSender, @Value("${contact.to-email}") String toEmail) {
+    public ContactService(JavaMailSender mailSender, @Value("${contact.to-email}") String toEmail,
+                          @Value("${app.mail.from:}") String fromEmail) {
         this.mailSender = mailSender;
         this.toEmail = toEmail;
+        this.fromEmail = fromEmail;
     }
 
     public void send(ContactRequest request) {
         SimpleMailMessage mail = new SimpleMailMessage();
+        if (!fromEmail.isBlank()) mail.setFrom(fromEmail);
         mail.setTo(toEmail);
         mail.setReplyTo(request.email());
         mail.setSubject("[Contacto Epistelaris] " + request.subject());
