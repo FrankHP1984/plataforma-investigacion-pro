@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import Sidebar from '../../components/layout/Sidebar'
 import { getMyEnrollments, withdrawConsent } from '../../api/enrollments'
 import { getEnrollmentResponses } from '../../api/responses'
@@ -25,8 +25,21 @@ const IconActivity = () => (
   </svg>
 )
 
+const WELCOME_KEY = 'epistelaris.participantWelcomeSeen'
+
 export default function DashboardParticipant() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  // Guía de primeros pasos: se muestra al llegar desde una invitación recién aceptada.
+  const [showWelcome, setShowWelcome] = useState(() => {
+    if (searchParams.get('bienvenida') !== '1') return false
+    try { return localStorage.getItem(WELCOME_KEY) !== '1' } catch { return true }
+  })
+  const dismissWelcome = () => {
+    setShowWelcome(false)
+    try { localStorage.setItem(WELCOME_KEY, '1') } catch { /* solo afecta a volver a verla */ }
+    setSearchParams({}, { replace: true })
+  }
   const [loading, setLoading] = useState(true)
   const [enrichedEnrollments, setEnrichedEnrollments] = useState([])
   const [withdrawTarget, setWithdrawTarget] = useState(null)
@@ -131,6 +144,20 @@ export default function DashboardParticipant() {
             </div>
           </div>
 
+          {showWelcome && (
+            <div className={styles.welcomeCard} role="region" aria-label="Primeros pasos">
+              <div className={styles.welcomeHead}>
+                <div className={styles.welcomeTitle}>Te damos la bienvenida a tu panel</div>
+                <button className={styles.welcomeClose} onClick={dismissWelcome} aria-label="Cerrar la guía">×</button>
+              </div>
+              <ol className={styles.welcomeList}>
+                <li><strong>Tus estudios</strong> aparecen abajo con su estado: <em>Pendiente</em> si aún no han empezado y <em>Activo</em> cuando ya puedes participar.</li>
+                <li><strong>Cuando haya una tarea</strong> (por ejemplo, un cuestionario), verás un aviso destacado arriba. Púlsalo para responder.</li>
+                <li><strong>Puedes retirarte</strong> de un estudio en cualquier momento con el botón «Retirar consentimiento».</li>
+              </ol>
+            </div>
+          )}
+
           {pendingEnrollments.length > 0 && (
             <div 
               className={styles.pendingAlert}
@@ -162,7 +189,7 @@ export default function DashboardParticipant() {
           {enrichedEnrollments.length === 0 ? (
             <div className={styles.emptyState}>
               <h3>No tienes estudios activos</h3>
-              <p>Cuando aceptes una invitación a un estudio, aparecerá aquí.</p>
+              <p>Para participar en un estudio necesitas una invitación del equipo investigador. Abre el enlace que te enviaron por correo y, cuando la aceptes, el estudio aparecerá aquí.</p>
             </div>
           ) : (
             <div className={styles.studiesList}>
@@ -178,6 +205,11 @@ export default function DashboardParticipant() {
                       <div className={styles.studyName}>
                         {enrollment.experimentTitle || 'Estudio sin nombre'}
                       </div>
+                      {enrollment.status === 'PENDING' && (
+                        <div className={styles.studyHint}>
+                          Estás inscrito, pero el estudio aún no ha empezado. Tus tareas aparecerán aquí en cuanto comience.
+                        </div>
+                      )}
                     </div>
                   </div>
 

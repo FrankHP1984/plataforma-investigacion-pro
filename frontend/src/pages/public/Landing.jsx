@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useAuth } from '../../hooks/useAuth'
 import { useAuthContext } from '../../context/AuthContext'
@@ -274,8 +274,10 @@ function AuthModal({ isOpen, initialTab, onClose }) {
 
 // ─── Landing Page ─────────────────────────────────────────────
 export default function Landing() {
-  const [modalOpen, setModalOpen] = useState(false)
-  const [modalTab, setModalTab]   = useState('signup')
+  // ?login=1 abre directamente el acceso (lo usan, p.ej., los participantes que vuelven desde su invitación)
+  const [searchParams] = useSearchParams()
+  const [modalOpen, setModalOpen] = useState(() => searchParams.get('login') === '1')
+  const [modalTab, setModalTab]   = useState(() => (searchParams.get('login') === '1' ? 'login' : 'signup'))
   const { user, isAuthenticated, logout } = useAuthContext()
   const navigate = useNavigate()
 

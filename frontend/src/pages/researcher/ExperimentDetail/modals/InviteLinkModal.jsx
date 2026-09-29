@@ -17,12 +17,13 @@ const IcoCopy = () => (
 export default function InviteLinkModal({ open, experimentId, onClose, onCreated }) {
   const [email,   setEmail]   = useState('')
   const [link,    setLink]    = useState('')
+  const [emailSent, setEmailSent] = useState(false)
   const [copied,  setCopied]  = useState(false)
   const [loading, setLoading] = useState(false)
   const [error,   setError]   = useState('')
 
   useEffect(() => {
-    if (open) { setEmail(''); setLink(''); setCopied(false); setError(''); setLoading(false) }
+    if (open) { setEmail(''); setLink(''); setEmailSent(false); setCopied(false); setError(''); setLoading(false) }
   }, [open])
 
   const handleSend = async e => {
@@ -32,6 +33,7 @@ export default function InviteLinkModal({ open, experimentId, onClose, onCreated
     try {
       const inv = await createInvitation(experimentId, email.trim())
       setLink(`${window.location.origin}/invite/${inv.token}`)
+      setEmailSent(inv.emailSent === true)
       setLoading(false)
       if (onCreated) onCreated(inv)
     } catch (error) {
@@ -56,7 +58,7 @@ export default function InviteLinkModal({ open, experimentId, onClose, onCreated
           <span className={styles.modalTitle}>Invitar participante</span>
           <button className={styles.modalClose} onClick={onClose}><IcoX /></button>
         </div>
-        <p className={styles.modalSub}>Introduce el correo del participante para generar su enlace de invitacion unico.</p>
+        <p className={styles.modalSub}>Le enviaremos por correo un enlace personal para conocer el estudio, leer el consentimiento y crear su cuenta. Caduca a los 7 días.</p>
         <form onSubmit={handleSend}>
           <div className={styles.formGroup}>
             <label className={styles.formLabel} htmlFor="invite-email">Correo electronico</label>
@@ -73,6 +75,13 @@ export default function InviteLinkModal({ open, experimentId, onClose, onCreated
           </div>
           {error && <p className={styles.formError}>{error}</p>}
           {link && (
+            <p className={styles.modalSub} role="status">
+              {emailSent
+                ? <>Invitación enviada a <strong>{email.trim()}</strong>. También puedes copiar el enlace si quieres compartirlo por otra vía.</>
+                : <>La invitación se ha creado, pero <strong>no se ha podido enviar el correo</strong>. Copia el enlace y envíaselo tú a {email.trim()}.</>}
+            </p>
+          )}
+          {link && (
             <div className={styles.inviteRow}>
               <div className={styles.inviteBox}>{link}</div>
               <button type="button" className={`${styles.topbarBtn} ${styles.topbarBtnGhost}`} onClick={copyLink}>
@@ -85,7 +94,7 @@ export default function InviteLinkModal({ open, experimentId, onClose, onCreated
             <button type="button" className={`${styles.btnModal} ${styles.btnGhost}`} onClick={onClose}>Cerrar</button>
             {!link && (
               <button type="submit" className={`${styles.btnModal} ${styles.btnPrimary}`} disabled={loading}>
-                {loading ? 'Generando...' : 'Generar enlace'}
+                {loading ? 'Enviando...' : 'Enviar invitación'}
               </button>
             )}
           </div>
