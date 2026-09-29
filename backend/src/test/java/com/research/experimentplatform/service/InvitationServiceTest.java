@@ -7,6 +7,7 @@ import com.research.experimentplatform.dto.InvitationDTO;
 import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.exception.ConflictException;
 import com.research.experimentplatform.exception.ForbiddenException;
+import com.research.experimentplatform.model.ConsentDocumentVersion;
 import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.DesignType;
 import com.research.experimentplatform.model.Experiment;
@@ -35,10 +36,14 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -65,6 +70,8 @@ class InvitationServiceTest {
     private OwnershipChecker ownershipChecker;
     @Mock
     private ConsentDocumentService consentDocumentService;
+    @Mock
+    private ParticipantInvitationMailService mailService;
 
     private InvitationService invitationService;
 
@@ -78,7 +85,7 @@ class InvitationServiceTest {
         InvitationValidator invitationValidator = new InvitationValidator(invitationRepository);
         invitationService = new InvitationService(invitationRepository, experimentRepository, groupRepository,
                 userRepository, participantRepository, enrollmentRepository, enrollmentService,
-                allocationService, ownershipChecker, invitationValidator, consentDocumentService);
+                allocationService, ownershipChecker, invitationValidator, consentDocumentService, mailService);
 
         investigador = new User("supa-inv-1", "investigador@test.com", UserRole.RESEARCHER);
         investigador.setId(1L);
@@ -293,35 +300,129 @@ class InvitationServiceTest {
     // --- declineInvitation ---
 
     @Test
-    void declineInvitation_datosCorrectos_cambiaEstadoADeclined() {
+    void declineInvitation_soloConToken_cambiaEstadoADeclined() {
         Invitation invitacion = new Invitation(experimento, "participante@test.com", null,
                 LocalDateTime.now().plusDays(7));
         invitacion.setStatus(InvitationStatus.PENDING);
         invitacion.setToken("token-valido");
 
         when(invitationRepository.findByToken("token-valido")).thenReturn(Optional.of(invitacion));
-        when(userRepository.findBySupabaseId("supa-part-1")).thenReturn(Optional.of(participanteUser));
         when(invitationRepository.save(any(Invitation.class))).thenAnswer(i -> i.getArgument(0));
 
-        invitationService.declineInvitation("token-valido", "supa-part-1");
+        invitationService.declineInvitation("token-valido");
 
         assertEquals(InvitationStatus.DECLINED, invitacion.getStatus());
     }
 
     @Test
-    void declineInvitation_emailDistintoAlInvitado_lanzaForbidden() {
+    void declineInvitation_yaAceptada_lanzaConflict() {
         Invitation invitacion = new Invitation(experimento, "participante@test.com", null,
                 LocalDateTime.now().plusDays(7));
+        invitacion.setStatus(InvitationStatus.ACCEPTED);
+        invitacion.setToken("token-usado");
+
+        when(invitationRepository.findByToken("token-usado")).thenReturn(Optional.of(invitacion));
+
+        assertThrows(ConflictException.class, () -> invitationService.declineInvitation("token-usado"));
+        verify(invitationRepository, never()).save(any(Invitation.class));
+    }
+
+    // --- envio del correo al crear ---
+
+    @Test
+    void createInvitation_enviaCorreoConEnlaceYLoIndicaEnLaRespuesta() {
+        investigador.setFirstName("Ana");
+        investigador.setLastName("Ruiz");
+        experimento.setPublicTitle("Estudio sobre el sueño");
+        CreateInvitationRequest request = new CreateInvitationRequest("  participante@test.com ", null);
+        prepararCreacion();
+        when(mailService.sendParticipantInvitation(eq("participante@test.com"), eq("Ana Ruiz"),
+                eq("investigador@test.com"), eq("Estudio sobre el sueño"), any(), any())).thenReturn(true);
+
+        InvitationDTO result = invitationService.createInvitation(1L, request, "supa-inv-1");
+
+        assertEquals("participante@test.com", result.getInvitedEmail());
+        assertTrue(result.getEmailSent());
+    }
+
+    @Test
+    void createInvitation_siFallaElCorreo_laInvitacionSeGuardaIgual() {
+        CreateInvitationRequest request = new CreateInvitationRequest("participante@test.com", null);
+        prepararCreacion();
+        when(mailService.sendParticipantInvitation(any(), any(), any(), any(), any(), any())).thenReturn(false);
+
+        InvitationDTO result = invitationService.createInvitation(1L, request, "supa-inv-1");
+
+        verify(invitationRepository).save(any(Invitation.class));
+        assertFalse(result.getEmailSent());
+        assertEquals(InvitationStatus.PENDING, result.getStatus());
+    }
+
+    // --- vista publica por token ---
+
+    @Test
+    void getInvitationByToken_ocultaElGrupoYMuestraElConsentimientoVigente() {
+        Group grupo = new Group();
+        grupo.setId(7L);
+        grupo.setName("Intervención");
+        Invitation invitacion = new Invitation(experimento, "participante@test.com", grupo,
+                LocalDateTime.now().plusDays(7));
+        invitacion.setToken("tok");
+
+        ConsentDocumentVersion version = new ConsentDocumentVersion();
+        version.setId(3L);
+        version.setVersionNumber(2);
+        version.setTitle("Consentimiento v2");
+        version.setContent("Texto completo del consentimiento.");
+        experimento.setBriefSummary("Resumen para participantes.");
+
+        when(invitationRepository.findByToken("tok")).thenReturn(Optional.of(invitacion));
+        when(consentDocumentService.findCurrentVersion(1L)).thenReturn(version);
+
+        InvitationDTO dto = invitationService.getInvitationByToken("tok");
+
+        assertNull(dto.getGroupId());
+        assertNull(dto.getGroupName());
+        assertEquals(3L, dto.getConsentVersionId());
+        assertEquals(2, dto.getConsentVersionNumber());
+        assertEquals("Texto completo del consentimiento.", dto.getConsentContent());
+        assertEquals("Resumen para participantes.", dto.getStudySummary());
+        assertEquals(ExperimentStatus.ACTIVE, dto.getExperimentStatus());
+    }
+
+    @Test
+    void getInvitationByToken_sinVersionPublicada_usaElTextoDelExperimento() {
+        Invitation invitacion = new Invitation(experimento, "participante@test.com", null,
+                LocalDateTime.now().plusDays(7));
+        invitacion.setToken("tok");
+        when(invitationRepository.findByToken("tok")).thenReturn(Optional.of(invitacion));
+
+        InvitationDTO dto = invitationService.getInvitationByToken("tok");
+
+        assertNull(dto.getConsentVersionId());
+        assertEquals("Acepto participar en este estudio.", dto.getConsentContent());
+    }
+
+    @Test
+    void getInvitationByToken_pendienteCaducada_seMuestraComoExpirada() {
+        Invitation invitacion = new Invitation(experimento, "participante@test.com", null,
+                LocalDateTime.now().minusDays(1));
         invitacion.setStatus(InvitationStatus.PENDING);
-        invitacion.setToken("token-valido");
+        invitacion.setToken("tok");
+        when(invitationRepository.findByToken("tok")).thenReturn(Optional.of(invitacion));
 
-        User otroUser = new User("supa-otro", "otro@test.com", UserRole.PARTICIPANT);
-        otroUser.setId(99L);
+        assertEquals(InvitationStatus.EXPIRED, invitationService.getInvitationByToken("tok").getStatus());
+    }
 
-        when(invitationRepository.findByToken("token-valido")).thenReturn(Optional.of(invitacion));
-        when(userRepository.findBySupabaseId("supa-otro")).thenReturn(Optional.of(otroUser));
-
-        assertThrows(ForbiddenException.class, () ->
-                invitationService.declineInvitation("token-valido", "supa-otro"));
+    private void prepararCreacion() {
+        when(experimentRepository.findById(1L)).thenReturn(Optional.of(experimento));
+        when(ownershipChecker.canModify(experimento, "supa-inv-1")).thenReturn(true);
+        when(invitationRepository.existsByExperimentIdAndInvitedEmailAndStatus(
+                1L, "participante@test.com", InvitationStatus.PENDING)).thenReturn(false);
+        when(invitationRepository.save(any(Invitation.class))).thenAnswer(i -> {
+            Invitation inv = i.getArgument(0);
+            inv.setId(1L);
+            return inv;
+        });
     }
 }

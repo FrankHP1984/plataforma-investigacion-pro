@@ -61,13 +61,10 @@ public class InvitationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(enrollment);
     }
 
+    // Publico: la persona invitada puede rechazar sin haberse creado una cuenta.
     @PostMapping("/api/invitations/{token}/decline")
-    @PreAuthorize("hasAnyRole('PARTICIPANT', 'ADMIN')")
-    public ResponseEntity<Void> declineInvitation(
-            @PathVariable String token,
-            Authentication authentication) {
-        String supabaseId = (String) authentication.getDetails();
-        invitationService.declineInvitation(token, supabaseId);
+    public ResponseEntity<Void> declineInvitation(@PathVariable String token) {
+        invitationService.declineInvitation(token);
         return ResponseEntity.noContent().build();
     }
 }

@@ -94,11 +94,10 @@ class InvitationControllerTest {
     }
 
     @Test
-    void declineInvitation_comoParticipant_devuelve204() throws Exception {
-        mockMvc.perform(post("/api/invitations/tok-123/decline")
-                        .with(TestAuth.participant(SUPA_ID)))
+    void declineInvitation_sinCuenta_devuelve204() throws Exception {
+        mockMvc.perform(post("/api/invitations/tok-123/decline"))
                 .andExpect(status().isNoContent());
 
-        verify(invitationService).declineInvitation("tok-123", SUPA_ID);
+        verify(invitationService).declineInvitation("tok-123");
     }
 }

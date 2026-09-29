@@ -52,6 +52,8 @@ public class SecurityConfig {
                         // GET /api/invitations/{token} es público para que el participante
                         // pueda ver los detalles del experimento y el contrato antes de autenticarse
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/invitations/*").permitAll()
+                        // Rechazar tampoco exige cuenta: basta con tener el enlace de la invitacion
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/invitations/*/decline").permitAll()
                         // El formulario de contacto de la Landing lo rellena gente sin cuenta todavía
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/contact").permitAll()
                         // /api/users/sync requiere token válido de Supabase pero no rol específico
