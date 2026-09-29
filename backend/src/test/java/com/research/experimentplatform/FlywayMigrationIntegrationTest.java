@@ -1,5 +1,6 @@
 package com.research.experimentplatform;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import jakarta.persistence.Entity;
@@ -7,6 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -103,6 +105,10 @@ class FlywayMigrationIntegrationTest {
 			.load();
 		assertThatCode(flyway::migrate).doesNotThrowAnyException();
 
+		// Ninguna tabla de "public" puede quedar sin RLS: Supabase las expone en su API REST con
+		// la clave publica "anon" (ver V21 y el callback afterMigrate.sql).
+		assertThat(tablesWithoutRowLevelSecurity()).isEmpty();
+
 		// Fase 3: valida que TODAS las entidades JPA coinciden con el esquema resultante
 		// (equivalente a arrancar la app con spring.jpa.hibernate.ddl-auto=validate).
 		assertThatCode(() -> buildSessionFactory("validate", allEntities, null).close()).doesNotThrowAnyException();
@@ -117,6 +123,21 @@ class FlywayMigrationIntegrationTest {
 			while (matcher.find()) {
 				tables.add(matcher.group(2).toLowerCase());
 			}
+		}
+		return tables;
+	}
+
+	private List<String> tablesWithoutRowLevelSecurity() {
+		List<String> tables = new ArrayList<>();
+		try (Connection connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+				Statement statement = connection.createStatement();
+				ResultSet resultSet = statement.executeQuery(
+					"select tablename from pg_tables where schemaname = 'public' and not rowsecurity")) {
+			while (resultSet.next()) {
+				tables.add(resultSet.getString(1));
+			}
+		} catch (java.sql.SQLException e) {
+			throw new IllegalStateException("No se pudo consultar el estado de RLS", e);
 		}
 		return tables;
 	}
