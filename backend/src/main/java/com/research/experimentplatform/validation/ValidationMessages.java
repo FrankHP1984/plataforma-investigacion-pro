@@ -297,6 +297,8 @@ public final class ValidationMessages {
     public static final String ADMIN_PARTICIPANTE_NO_CAMBIA_ROL =
             "Las cuentas de participante no pueden cambiar de rol: tienen otro tipo de datos asociados";
     public static final String ADMIN_ROL_SIN_CAMBIO = "La cuenta ya tiene ese rol";
+    public static final String ADMIN_TESTER_SOLO_STAGING =
+            "El rol TESTER solo existe en el entorno de staging";
     public static final String ADMIN_ULTIMO_ADMIN = "No se puede retirar el rol al último ADMIN de la plataforma";
     public static final String ADMIN_SUSPENDER_ADMIN = "Para suspender a un ADMIN, quítale antes el rol";
     public static final String ADMIN_YA_SUSPENDIDA = "La cuenta ya está suspendida";

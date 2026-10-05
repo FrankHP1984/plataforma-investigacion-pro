@@ -1,5 +1,6 @@
 package com.research.experimentplatform.service;
 
+import com.research.experimentplatform.config.AppEnvironment;
 import com.research.experimentplatform.dto.AdminUserDTO;
 import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
@@ -25,6 +26,7 @@ import java.util.Set;
 //   - Las cuentas de participante no cambian de rol desde aqui: tienen otro tipo de datos
 //     asociados (Participant, inscripciones) y convertirlas en investigador no tiene sentido.
 //   - Para suspender a un ADMIN hay que quitarle antes el rol, en dos pasos y con dos motivos.
+//   - TESTER solo se asigna fuera de produccion: el Banco de Pruebas vive en staging.
 // Cada accion exige motivo y queda en el registro de administracion.
 @Service
 public class AdminUserService {
@@ -34,12 +36,14 @@ public class AdminUserService {
     private final UserRepository userRepository;
     private final ExperimentRepository experimentRepository;
     private final AdminAuditService auditService;
+    private final AppEnvironment appEnvironment;
 
     public AdminUserService(UserRepository userRepository, ExperimentRepository experimentRepository,
-                            AdminAuditService auditService) {
+                            AdminAuditService auditService, AppEnvironment appEnvironment) {
         this.userRepository = userRepository;
         this.experimentRepository = experimentRepository;
         this.auditService = auditService;
+        this.appEnvironment = appEnvironment;
     }
 
     public Page<AdminUserDTO> search(String query, UserRole role, Pageable pageable) {
@@ -60,6 +64,9 @@ public class AdminUserService {
         }
         if (!ROLES_ASIGNABLES.contains(newRole)) {
             throw new BadRequestException(ValidationMessages.ADMIN_ROL_NO_ASIGNABLE);
+        }
+        if (newRole == UserRole.TESTER && !appEnvironment.isTestBenchEnabled()) {
+            throw new BadRequestException(ValidationMessages.ADMIN_TESTER_SOLO_STAGING);
         }
         if (target.getRole() == newRole) {
             throw new BadRequestException(ValidationMessages.ADMIN_ROL_SIN_CAMBIO);

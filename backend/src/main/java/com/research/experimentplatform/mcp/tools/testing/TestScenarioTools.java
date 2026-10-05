@@ -13,7 +13,9 @@ import com.research.experimentplatform.service.testing.MockResponseDripService;
 import com.research.experimentplatform.service.testing.TestScenarioService;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
+import com.research.experimentplatform.config.AppEnvironment;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Component;
@@ -43,8 +45,12 @@ import java.util.regex.Pattern;
  * herramientas MCP, vía CurrentPlatformKeyResolver + ApiKeyService) y comprobando
  * role == TESTER. Esta guarda vive solo aquí: ninguna otra herramienta, controller o servicio
  * queda tocado por su existencia.
+ *
+ * En produccion ni siquiera se registran (APP_ENVIRONMENT, ver AppEnvironment): el Banco de
+ * Pruebas vive en staging, y un cliente MCP conectado a produccion no debe ver estas herramientas.
  */
 @Component
+@ConditionalOnExpression(AppEnvironment.TEST_BENCH_ENABLED_EXPRESSION)
 public class TestScenarioTools {
 
     private static final Pattern SAFE_TEMPLATE_NAME = Pattern.compile("^[a-zA-Z0-9_-]+$");

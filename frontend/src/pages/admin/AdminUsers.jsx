@@ -4,12 +4,14 @@ import * as adminApi from '../../api/admin'
 import { useAuthContext } from '../../context/AuthContext'
 import AdminActionModal from './AdminActionModal'
 import { ROLE_LABELS, formatDate } from './adminLabels'
+import { isTestBenchEnabled } from '../../config/environment'
 import styles from '../researcher/Organizations.module.css'
 
 // Gestión de cuentas (rol ADMIN): buscar, cambiar el rol y suspender. Solo se ven datos de la
 // cuenta; del contenido de sus estudios, únicamente cuántos dirige.
 
-const ASSIGNABLE_ROLES = ['RESEARCHER', 'TESTER', 'ADMIN']
+// TESTER solo existe fuera de producción: el Banco de Pruebas vive en staging.
+const ASSIGNABLE_ROLES = isTestBenchEnabled ? ['RESEARCHER', 'TESTER', 'ADMIN'] : ['RESEARCHER', 'ADMIN']
 
 const displayName = (u) => [u.firstName, u.lastName].filter(Boolean).join(' ') || '(sin nombre)'
 

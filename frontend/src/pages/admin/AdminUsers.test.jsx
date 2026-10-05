@@ -38,22 +38,33 @@ describe('AdminUsers', () => {
   })
 
   it('cambiar el rol exige motivo y envía el rol elegido', async () => {
-    adminApi.changeUserRole.mockResolvedValue({ ...ana, role: 'TESTER' })
+    adminApi.changeUserRole.mockResolvedValue({ ...ana, role: 'ADMIN' })
     renderUsers()
     const user = userEvent.setup()
 
     await user.click(await screen.findByRole('button', { name: 'Cambiar rol' }))
     const dialogo = within(screen.getByRole('dialog'))
-    await user.selectOptions(dialogo.getByLabelText('Rol nuevo'), 'TESTER')
+    await user.selectOptions(dialogo.getByLabelText('Rol nuevo'), 'ADMIN')
     await user.click(dialogo.getByRole('button', { name: 'Cambiar rol' }))
     expect(dialogo.getByText(/Indica el motivo/)).toBeInTheDocument()
     expect(adminApi.changeUserRole).not.toHaveBeenCalled()
 
-    await user.type(dialogo.getByLabelText('Motivo'), 'Se une al banco de pruebas')
+    await user.type(dialogo.getByLabelText('Motivo'), 'Se une al equipo de Epistelaris')
     await user.click(dialogo.getByRole('button', { name: 'Cambiar rol' }))
 
-    expect(adminApi.changeUserRole).toHaveBeenCalledWith(2, 'TESTER', 'Se une al banco de pruebas')
-    expect(await screen.findByText('Tester', { selector: 'span' })).toBeInTheDocument()
+    expect(adminApi.changeUserRole).toHaveBeenCalledWith(2, 'ADMIN', 'Se une al equipo de Epistelaris')
+    // La etiqueta de Ana se suma a la de la propia cuenta, que ya era ADMIN.
+    expect(await screen.findAllByText('ADMIN', { selector: 'span' })).toHaveLength(2)
+  })
+
+  it('en producción no ofrece el rol Tester', async () => {
+    renderUsers()
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: 'Cambiar rol' }))
+    const opciones = within(screen.getByLabelText('Rol nuevo')).getAllByRole('option').map((o) => o.textContent)
+
+    expect(opciones).toEqual(['Investigador', 'ADMIN'])
   })
 
   it('suspender muestra la cuenta como suspendida y ofrece reactivarla', async () => {

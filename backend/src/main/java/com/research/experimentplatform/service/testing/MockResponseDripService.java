@@ -12,6 +12,7 @@ import com.research.experimentplatform.service.ExperimentService;
 import com.research.experimentplatform.service.ResponseService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.research.experimentplatform.config.AppEnvironment;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -31,7 +32,8 @@ import java.util.Set;
  * su experimento pasa a FINISHED automáticamente.
  *
  * Desactivado por defecto ("testing.drip.enabled=false"): activarlo es una decisión explícita,
- * no algo que se encienda solo al desplegar.
+ * no algo que se encienda solo al desplegar. Y en produccion no actua nunca (ver AppEnvironment),
+ * aunque esa propiedad se active por error: el Banco de Pruebas vive en staging.
  */
 @Service
 public class MockResponseDripService {
@@ -48,6 +50,7 @@ public class MockResponseDripService {
     private final TestScenarioRepository testScenarioRepository;
     private final ResponseService responseService;
     private final ExperimentService experimentService;
+    private final AppEnvironment appEnvironment;
 
     @Value("${testing.drip.enabled:false}")
     private boolean dripEnabled;
@@ -55,16 +58,18 @@ public class MockResponseDripService {
     public MockResponseDripService(MockResponseScheduleRepository scheduleRepository,
                                     TestScenarioRepository testScenarioRepository,
                                     ResponseService responseService,
-                                    ExperimentService experimentService) {
+                                    ExperimentService experimentService,
+                                    AppEnvironment appEnvironment) {
         this.scheduleRepository = scheduleRepository;
         this.testScenarioRepository = testScenarioRepository;
         this.responseService = responseService;
         this.experimentService = experimentService;
+        this.appEnvironment = appEnvironment;
     }
 
     @Scheduled(fixedDelayString = "${testing.drip.interval-ms:60000}")
     public void tick() {
-        if (!dripEnabled) {
+        if (!dripEnabled || !appEnvironment.isTestBenchEnabled()) {
             return;
         }
         int injected = runDueRows();

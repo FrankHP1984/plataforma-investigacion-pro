@@ -36,6 +36,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Testcontainers
 @TestPropertySource(properties = {
         "spring.flyway.enabled=false",
+        "app.environment=local",
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "supabase.url=https://placeholder.supabase.co",
         "supabase.anon-key=placeholder-anon-key",

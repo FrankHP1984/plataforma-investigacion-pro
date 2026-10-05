@@ -1,6 +1,14 @@
 # Plan — Entorno de Staging / Pruebas
 
-Estado: propuesto, pendiente de aprobación para empezar la Fase 1. 2026-08-09.
+Estado: en curso. 2026-08-09, revisado el 2026-10-05.
+
+**Actualización 2026-10-05.** Ya está resuelto el bloqueo de la Fase 1 (`V1__baseline.sql`
+existe desde `f429926`, y una base de datos vacía migra de V1 a V28 sin errores). Además el
+alcance crece con la Fase 7: staging **oculto al público**, **aislado** (sin correos a personas
+reales, sin datos reales) y como **único hogar del Banco de Pruebas y del rol TESTER**, que dejan
+de existir en producción. La parte de código de la Fase 7 y la ampliación de la CI están hechas;
+lo pendiente es la infraestructura (Supabase, Render, correo de pruebas), que requiere las
+cuentas del propietario.
 
 ---
 
@@ -35,7 +43,7 @@ datos real?".
 | Frontend | React + Vite, desplegado en **Render** desde `master` (segundo servicio en la misma cuenta, aparte del backend) | Build de `frontend/` publicando `dist/`. |
 | Base de datos | Supabase, proyecto `dfjyrqbesjxnfowtrxwf`, pooler puerto 6543 | Postgres 16, RLS activado desde V21. Migraciones gestionadas por Flyway (`backend/src/main/resources/db/migration`). |
 | Auth | Supabase Auth (mismo proyecto que la BD) | Los usuarios de staging no deben mezclarse con los reales. |
-| Correo saliente | SMTP no configurado en ningún entorno (`MAIL_HOST`/`MAIL_USERNAME`/`MAIL_PASSWORD` vacíos) | Deuda ya documentada en `TECH_DEBT.md`. En staging puede quedar igual de vacío sin bloquear nada (el envío es tolerante a fallos). |
+| Correo saliente | SMTP no configurado en ningún entorno (`MAIL_HOST`/`MAIL_USERNAME`/`MAIL_PASSWORD` vacíos) | **Ya no es opcional**: la plataforma envía invitaciones a participantes y los códigos de la verificación de entidades. Producción necesita SMTP real; staging, un servicio que capture los correos sin entregarlos (ver Fase 7). |
 
 **Corrección importante sobre este documento:** la versión anterior de este plan asumía, a partir
 de `README.md` y `netlify.toml`, que el frontend estaba en Netlify y que había un resto activo de
@@ -118,12 +126,13 @@ para esto: solo actúa (baseliniza y salta) cuando el esquema destino **no está
 esquema vacío, con `V1__baseline.sql` en su sitio, Flyway simplemente ejecuta todas las
 migraciones en orden desde `V1`, exactamente como cualquier arranque limpio. Los pasos:
 
-- [ ] **1.1 — Generar `V1__baseline.sql`** siguiendo el procedimiento que ya deja escrito
+- [x] **1.1 — Generar `V1__baseline.sql`** (hecho en `f429926`, 2026-08-09) siguiendo el procedimiento que ya deja escrito
       `backend/src/main/resources/db/migration/README.md`: `pg_dump --schema-only` de las 9 tablas
       contra la Supabase de **producción**, limpiar el resultado (sin `CREATE SCHEMA`/`COMMENT ON`/
       extensiones sobrantes, solo `CREATE TABLE` + constraints + índices) y guardarlo en
       `backend/src/main/resources/db/migration/V1__baseline.sql`.
-- [ ] **1.2 — Verificar `V1` en aislamiento antes de acercarlo a nada real.** El proyecto ya tiene
+- [x] **1.2 — Verificar `V1` en aislamiento antes de acercarlo a nada real.** (2026-10-05: un
+      Postgres 16 vacío migra de V1 a V28 sin errores.) El proyecto ya tiene
       la herramienta adecuada para esto: `FlywayMigrationIntegrationTest` (Testcontainers +
       Postgres 16) hoy *sintetiza* esas 9 tablas desde las entidades JPA para poder ejercitar
       `V2..V26`. Con `V1__baseline.sql` ya escrito, cambiar ese test para que en su lugar aplique
@@ -131,7 +140,9 @@ migraciones en orden desde `V1`, exactamente como cualquier arranque limpio. Los
       `hbm2ddl.auto=validate` contra las entidades. Si el test pasa, `V1` es fiel al esquema que
       Hibernate llevaba manteniendo — es la misma verificación rigurosa que ya se le exigió a la
       migración V21 de RLS antes de tocar producción.
-- [ ] **1.3 — Desplegar `V1` contra producción primero, no contra staging.** Con el test en verde,
+- [ ] **1.3 — Desplegar `V1` contra producción primero, no contra staging.** (`V1` ya está en
+      `master`; falta confirmar en `flyway_schema_history` de producción que la versión 1 figura
+      como *baseline* y no como ejecutada.) Con el test en verde,
       el siguiente deploy de producción debe mostrar en logs `Flyway ... Successfully baselined
       schema with version: 1` (baseliniza, no ejecuta, porque el esquema de producción ya tiene
       esas tablas) y arrancar limpio. Esto es exactamente el "despliegue seguro" que ya describe el
@@ -197,7 +208,9 @@ migraciones en orden desde `V1`, exactamente como cualquier arranque limpio. Los
 
 ### Fase 4 — CI/CD
 
-- [ ] Ampliar `.github/workflows/ci.yml` para que el job de build/test corra también en
+- [x] (2026-10-05) La CI corre en `master` y `dev-staging`, y tiene un segundo trabajo para el
+      frontend (lint, tests y build), que antes no se probaba en CI.
+- [x] Ampliar `.github/workflows/ci.yml` para que el job de build/test corra también en
       `push`/`pull_request` contra `dev-staging`, no solo `master`.
 - [ ] Evaluar si conviene un segundo workflow (`deploy-staging.yml`) que, tras un CI verde en
       `dev-staging`, dispare el deploy — en la práctica esto ya lo hace Render por auto-deploy en
@@ -211,6 +224,9 @@ migraciones en orden desde `V1`, exactamente como cualquier arranque limpio. Los
 
 ### Fase 5 — Flujo de trabajo Git
 
+- [ ] **Requiere GitHub Pro (o un plan de equipo).** Comprobado el 2026-10-05: en un repositorio
+      privado del plan gratuito, la API de protección de ramas responde 403. Sin ello, la regla
+      "nada llega a `master` sin pasar por `dev-staging`" depende de la disciplina del equipo.
 - [ ] Proteger `master` en GitHub (Settings → Branches): requerir PR, requerir que el check de
       CI pase, prohibir push directo. Hoy no hay protección visible y cualquier push directo a
       `master` despliega a producción sin pasar por `dev-staging`.
@@ -232,6 +248,47 @@ migraciones en orden desde `V1`, exactamente como cualquier arranque limpio. Los
 
 ---
 
+### Fase 7 — Staging oculto, aislado y hogar del Banco de Pruebas
+
+Lo que se suele exigir a un staging profesional, y cómo se cubre aquí:
+
+**Entorno declarado (hecho en código, 2026-10-05).** `APP_ENVIRONMENT` en el backend y
+`VITE_APP_ENVIRONMENT` en el frontend valen `production`, `staging` o `local`. Si faltan se asume
+`production`, de modo que olvidar configurarlas apaga las herramientas de pruebas en vez de
+encenderlas. Un valor desconocido impide arrancar el backend.
+
+- [x] Fuera de producción, el backend añade `X-Robots-Tag: noindex, nofollow` a todas sus
+      respuestas, y la compilación del frontend añade `<meta name="robots" content="noindex">`,
+      sustituye `robots.txt` por uno que lo prohíbe todo y elimina `sitemap.xml`.
+- [x] Aviso fijo "STAGING · entorno de pruebas" en la interfaz cuando no es producción.
+- [x] En producción no existe el Banco de Pruebas: las herramientas MCP de escenarios no se
+      registran, el goteo programado no actúa aunque se active `testing.drip.enabled`, la siembra
+      (`seed-banco-pruebas`) se niega a correr y el panel de administración no permite asignar el
+      rol TESTER (y el backend lo rechaza).
+
+**Pendiente (infraestructura, cuentas del propietario):**
+
+- [ ] **Registro cerrado** en el proyecto de Supabase de staging (Authentication → desactivar
+      las altas públicas). Las cuentas se crean por invitación o con un script. Es la capa que
+      más protege: aunque alguien encuentre la URL, no puede crear una cuenta.
+- [ ] **Correo en caja de arena**: en staging, `MAIL_HOST`/`MAIL_USERNAME`/`MAIL_PASSWORD`
+      apuntan a un servicio que captura los mensajes sin entregarlos (p. ej. Mailtrap, el
+      equivalente en la nube del Mailpit que usa la receta local). Staging nunca debe escribir a
+      personas reales.
+- [ ] **Solo datos sintéticos**: staging se puebla con el Banco de Pruebas. No se copian datos de
+      producción (son datos personales de participantes).
+- [ ] **Cuentas para las pruebas automáticas**: un ADMIN (`ADMIN_EMAILS` del backend de staging),
+      cuentas de investigador, de participante y TESTER creadas para la suite E2E, con sus
+      credenciales en los secretos de la CI.
+- [ ] **Limpieza de producción**, una vez staging funcione: revisar las cuentas TESTER y los
+      experimentos sintéticos (`users.is_synthetic`, `test_scenarios`) que existan en producción
+      y decidir qué se conserva. Borrar es irreversible: hacerlo con copia de seguridad y por
+      separado.
+- [ ] Opcional, la capa más estricta: un subdominio (`staging.epistelaris.com`) detrás de una
+      puerta de acceso tipo Cloudflare Access, que pide identificarse antes de cargar nada.
+
+---
+
 ## 5. Gestión de secretos
 
 Ningún valor de esta lista debe vivir en el repositorio (ni siquiera en un commit antiguo):
@@ -243,6 +300,9 @@ Ningún valor de esta lista debe vivir en el repositorio (ni siquiera en un comm
 | `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` staging | No existe aún | Render, servicio Static Site del frontend de staging (variables de build) |
 | `MCP_PUBLIC_BASE_URL` staging | No existe aún | Render (backend de staging) |
 | `CORS_ALLOWED_ORIGINS` staging | No existe aún | Render (backend de staging) — URL del Static Site de staging |
+| `APP_ENVIRONMENT=staging` / `VITE_APP_ENVIRONMENT=staging` | No existe aún | Render: backend de staging / Static Site de staging. En producción, `production` (o sin definir). |
+| `ADMIN_EMAILS` | Producción: pendiente de configurar | Render, backend de cada entorno (primer ADMIN) |
+| `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_PASSWORD` staging | No existe aún | Render (backend de staging) — credenciales del servicio de correo de pruebas |
 
 Si en algún momento se necesita compartir estas credenciales entre personas del equipo, usar un
 gestor de secretos (1Password, Bitwarden, o el propio panel de variables de entorno de Render con
@@ -253,7 +313,7 @@ acceso por rol) — no un mensaje de chat ni un fichero suelto.
 ## 6. Checklist resumido (orden de ejecución)
 
 1. [ ] Fase 0 — eliminar `netlify.toml`/`.env.railway` y corregir el `README.md`.
-2. [ ] Fase 1.1–1.3 — generar `V1__baseline.sql`, verificarlo con `FlywayMigrationIntegrationTest`
+2. [~] Fase 1.1–1.3 (1.1 y 1.2 hechas; falta confirmar 1.3 en producción) — generar `V1__baseline.sql`, verificarlo con `FlywayMigrationIntegrationTest`
        y desplegarlo primero contra **producción** (esto es deuda técnica real, no solo un
        requisito de staging).
 3. [ ] Fase 1.4–1.9 — crear el proyecto Supabase de staging y dejarlo listo (esquema completo,
@@ -263,7 +323,9 @@ acceso por rol) — no un mensaje de chat ni un fichero suelto.
 6. [ ] Fase 4 — ampliar CI a `dev-staging`.
 7. [ ] Fase 5 — proteger `master`, formalizar el flujo PR feature → dev-staging → master.
 8. [ ] Fase 6 — apuntar E2E a staging.
-9. [ ] Actualizar `README.md` con las URLs y el flujo nuevo una vez todo esté verificado en vivo.
+9. [ ] Fase 7 — registro cerrado, correo en caja de arena, cuentas de prueba y limpieza de
+       producción (la parte de código ya está hecha).
+10. [ ] Actualizar `README.md` con las URLs y el flujo nuevo una vez todo esté verificado en vivo.
 
 ---
 
@@ -273,5 +335,4 @@ acceso por rol) — no un mensaje de chat ni un fichero suelto.
   el volumen de pruebas lo permita; revisar si se acerca a los límites).
 - No cubre un tercer entorno adicional (p. ej. "QA" separado de "staging"): con local +
   dev-staging + master se considera suficiente para el tamaño actual del proyecto.
-- No decide si el banco de pruebas se traslada de producción a staging — eso es una decisión
-  aparte, documentada como pregunta abierta en el punto 6 de la Fase 6.
+- El traslado del Banco de Pruebas a staging ya está decidido (Fase 7).

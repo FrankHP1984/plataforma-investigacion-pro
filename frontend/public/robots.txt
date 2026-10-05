@@ -8,5 +8,9 @@ Disallow: /integracion-ia
 Disallow: /participant/
 Disallow: /invite/
 Disallow: /auth/callback
+Disallow: /admin/
+Disallow: /organizaciones
+Disallow: /invitaciones
+Disallow: /cuenta-suspendida
 
 Sitemap: https://epistelaris.com/sitemap.xml

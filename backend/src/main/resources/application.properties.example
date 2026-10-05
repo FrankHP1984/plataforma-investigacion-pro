@@ -1,5 +1,9 @@
 ﻿spring.application.name=experimentplatform
 
+# Entorno de esta instancia: production, staging o local. Si falta se asume production, que
+# deja apagados el Banco de Pruebas y el rol TESTER (ver AppEnvironment y PLAN_ENTORNO_STAGING.md).
+app.environment=${APP_ENVIRONMENT:production}
+
 # Database (Supabase connection pooler)
 spring.datasource.url=jdbc:postgresql://aws-1-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0
 spring.datasource.username=postgres.TU_PROJECT_REF

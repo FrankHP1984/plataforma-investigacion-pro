@@ -1,5 +1,6 @@
 package com.research.experimentplatform.service;
 
+import com.research.experimentplatform.config.AppEnvironment;
 import com.research.experimentplatform.dto.AdminUserDTO;
 import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.model.AdminAction;
@@ -40,6 +41,8 @@ class AdminUserServiceTest {
     private ExperimentRepository experimentRepository;
     @Mock
     private AdminAuditService auditService;
+    @Mock
+    private AppEnvironment appEnvironment;
 
     @InjectMocks
     private AdminUserService service;
@@ -57,6 +60,7 @@ class AdminUserServiceTest {
         lenient().when(userRepository.findById(1L)).thenReturn(Optional.of(admin));
         lenient().when(userRepository.findById(2L)).thenReturn(Optional.of(ana));
         lenient().when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        lenient().when(appEnvironment.isTestBenchEnabled()).thenReturn(true);
     }
 
     @Test
@@ -66,6 +70,15 @@ class AdminUserServiceTest {
         assertEquals(UserRole.TESTER, dto.role());
         verify(auditService).record(eq(admin), eq(AdminAction.ROLE_CHANGED), eq(AdminAuditService.TARGET_USER),
                 eq(2L), eq("ana@example.test"), eq("RESEARCHER -> TESTER"), eq("Se une al banco de pruebas"));
+    }
+
+    @Test
+    void changeRole_aTesterEnProduccion_seRechaza() {
+        when(appEnvironment.isTestBenchEnabled()).thenReturn(false);
+
+        assertThrows(BadRequestException.class,
+                () -> service.changeRole(2L, UserRole.TESTER, "Banco de pruebas", "supa-admin"));
+        verify(userRepository, never()).save(any());
     }
 
     @Test
