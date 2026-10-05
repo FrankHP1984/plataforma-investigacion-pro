@@ -16,6 +16,8 @@ public interface ExperimentRepository extends JpaRepository<Experiment, Long> {
 
     List<Experiment> findByOwnerId(Long ownerId);
 
+    long countByOwnerId(Long ownerId);
+
     Page<Experiment> findByOwnerId(Long ownerId, Pageable pageable);
 
     long countByStatus(ExperimentStatus status);

@@ -78,10 +78,4 @@ public class OrganizationAffiliationController {
         return ResponseEntity.ok(affiliationService.reject(linkId, supabaseId(authentication)));
     }
 
-    // Reclamar una organización sin administrador, por dominio de correo institucional.
-    @PostMapping("/organizations/{organizationId}/claim")
-    public ResponseEntity<Void> claim(@PathVariable Long organizationId, Authentication authentication) {
-        affiliationService.claimOrganization(organizationId, supabaseId(authentication));
-        return ResponseEntity.noContent().build();
-    }
 }

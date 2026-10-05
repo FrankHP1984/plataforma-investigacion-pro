@@ -85,6 +85,14 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(405, ex.getMessage()));
     }
 
+    // Ficheros por encima de spring.servlet.multipart.max-file-size (documento de verificacion, logo).
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleMaxUploadSize(
+            org.springframework.web.multipart.MaxUploadSizeExceededException ex) {
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+                .body(new ErrorResponse(413, "El fichero es demasiado grande"));
+    }
+
     // No se expone ex.getMessage()/getClass() al cliente: podría filtrar detalles internos
     // (stacktraces parciales, mensajes de driver JDBC). El detalle completo ya queda en el log.
     @ExceptionHandler(Exception.class)

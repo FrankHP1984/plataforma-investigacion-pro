@@ -11,8 +11,8 @@ import java.time.LocalDateTime;
 // a la que pueden afiliarse investigadores y experimentos (Fase A del plan de "equipos de
 // investigadores y organizaciones"). Puede venir precargada desde ROR (Research Organization
 // Registry, ror.org) -- en ese caso rorId esta informado y verified=true -- o darse de alta
-// manualmente por un investigador, en cuyo caso queda verified=false hasta que alguien con
-// autoridad sobre esa organizacion la reclame/confirme (mecanismo pendiente de Fase C).
+// manualmente por un investigador, en cuyo caso queda verified=false hasta que Epistelaris
+// apruebe a un representante suyo (ver OrganizationVerificationService).
 @Entity
 @Table(name = "organizations")
 @Getter
@@ -46,10 +46,23 @@ public class Organization {
 
     private String website;
 
-    // true para el catalogo precargado (ROR) o para organizaciones ya confirmadas por un admin
-    // de esa organizacion; false para altas manuales pendientes de verificar.
+    // true para el catalogo precargado (ROR) o para organizaciones con un representante aprobado
+    // por Epistelaris; false para altas manuales pendientes de verificar.
     @Column(nullable = false)
     private boolean verified = false;
+
+    // Cuando y quien de Epistelaris verifico una organizacion dada de alta a mano. Null en las
+    // precargadas desde ROR, que nacen verificadas.
+    @Column(name = "verified_at")
+    private LocalDateTime verifiedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "verified_by_user_id")
+    private User verifiedBy;
+
+    // Null si no tiene logo. Sirve tambien de version para invalidar la cache del navegador.
+    @Column(name = "logo_updated_at")
+    private LocalDateTime logoUpdatedAt;
 
     // Null para las organizaciones semilla (precargadas por el sistema); informado cuando la
     // organizacion la dio de alta un investigador desde la plataforma.
@@ -57,12 +70,28 @@ public class Organization {
     @JoinColumn(name = "created_by_user_id")
     private User createdBy;
 
+    // Retirada desde el panel de administracion (falsa o duplicada): desaparece del buscador y
+    // pierde la verificacion. Si se retiro al fusionarla, mergedInto es la que se conserva.
+    @Column(name = "retired_at")
+    private LocalDateTime retiredAt;
+
+    @Column(name = "retired_reason", length = 500)
+    private String retiredReason;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "merged_into_organization_id")
+    private Organization mergedInto;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
+    }
+
+    public boolean isRetired() {
+        return retiredAt != null;
     }
 
     public Organization(String name, OrganizationType type, String countryCode, boolean verified) {

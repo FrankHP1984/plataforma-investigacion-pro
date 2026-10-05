@@ -11,6 +11,7 @@ import com.nimbusds.jwt.SignedJWT;
 import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.model.UserRole;
 import com.research.experimentplatform.repository.UserRepository;
+import com.research.experimentplatform.service.AdminBootstrapService;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,6 +45,8 @@ class SupabaseAuthenticationFilterTest {
     private UserRepository userRepository;
     @Mock
     private FilterChain filterChain;
+    @Mock
+    private AdminBootstrapService adminBootstrapService;
 
     private SupabaseAuthenticationFilter filter;
     private ECKey signingKey;       // par de claves "buenas" (la pública se inyecta en el filtro)
@@ -57,7 +60,7 @@ class SupabaseAuthenticationFilterTest {
         signingKey = new ECKeyGenerator(Curve.P_256).keyID("test-key").generate();
         otherSigningKey = new ECKeyGenerator(Curve.P_256).keyID("other-key").generate();
 
-        filter = new SupabaseAuthenticationFilter(userRepository);
+        filter = new SupabaseAuthenticationFilter(userRepository, adminBootstrapService);
         ECPublicKey publicKey = signingKey.toECPublicKey();
         // Inyectamos la clave pública directamente para no golpear el JWKS de Supabase por red.
         ReflectionTestUtils.setField(filter, "ecPublicKey", publicKey);
@@ -92,6 +95,51 @@ class SupabaseAuthenticationFilterTest {
 
     private Authentication authentication() {
         return SecurityContextHolder.getContext().getAuthentication();
+    }
+
+    // --- Cuenta suspendida y primer ADMIN ---
+
+    @Test
+    void cuentaSuspendida_respondeForbiddenConCodigoYNoContinuaLaCadena() throws Exception {
+        User user = new User("supa-123", "suspendida@test.com", UserRole.RESEARCHER);
+        user.setSuspendedAt(java.time.LocalDateTime.now());
+        when(userRepository.findBySupabaseId("supa-123")).thenReturn(Optional.of(user));
+
+        request.addHeader("Authorization", "Bearer " + tokenFirmadoPor(signingKey, "supa-123", "suspendida@test.com", enUnaHora()));
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertEquals(403, response.getStatus());
+        assertTrue(response.getContentAsString().contains("ACCOUNT_SUSPENDED"));
+        assertNull(authentication());
+        verify(filterChain, org.mockito.Mockito.never()).doFilter(request, response);
+    }
+
+    @Test
+    void correoConfirmadoEnUserMetadata_sePasaComoVerificadoAlArranqueDeAdmin() throws Exception {
+        User user = new User("supa-123", "creador@epistelaris.test", UserRole.RESEARCHER);
+        when(userRepository.findBySupabaseId("supa-123")).thenReturn(Optional.of(user));
+        JWTClaimsSet claims = new JWTClaimsSet.Builder().subject("supa-123")
+                .claim("email", "creador@epistelaris.test")
+                .claim("user_metadata", java.util.Map.of("email_verified", true))
+                .expirationTime(enUnaHora()).build();
+        SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.ES256).keyID("test-key").build(), claims);
+        jwt.sign(new ECDSASigner(signingKey));
+
+        request.addHeader("Authorization", "Bearer " + jwt.serialize());
+        filter.doFilterInternal(request, response, filterChain);
+
+        verify(adminBootstrapService).promoteIfListed(user, true);
+    }
+
+    @Test
+    void correoSinConfirmar_sePasaComoNoVerificadoAlArranqueDeAdmin() throws Exception {
+        User user = new User("supa-123", "creador@epistelaris.test", UserRole.RESEARCHER);
+        when(userRepository.findBySupabaseId("supa-123")).thenReturn(Optional.of(user));
+
+        request.addHeader("Authorization", "Bearer " + tokenFirmadoPor(signingKey, "supa-123", "creador@epistelaris.test", enUnaHora()));
+        filter.doFilterInternal(request, response, filterChain);
+
+        verify(adminBootstrapService).promoteIfListed(user, false);
     }
 
     // --- Token válido ---

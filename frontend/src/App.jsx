@@ -1,5 +1,6 @@
 import { useAuthContext } from './context/AuthContext'
 import AppRouter from './router/index.jsx'
+import EnvironmentBanner from './components/layout/EnvironmentBanner'
 
 function App() {
   const { isLoading } = useAuthContext()
@@ -18,7 +19,12 @@ function App() {
     )
   }
 
-  return <AppRouter />
+  return (
+    <>
+      <AppRouter />
+      <EnvironmentBanner />
+    </>
+  )
 }
 
 export default App

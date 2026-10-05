@@ -19,6 +19,12 @@ import McpIntegration      from '../pages/researcher/McpIntegration'
 import Organizations       from '../pages/researcher/Organizations'
 import Invitations         from '../pages/researcher/Invitations'
 
+// Epistelaris (rol ADMIN)
+import VerificationReview  from '../pages/admin/VerificationReview'
+import AdminUsers          from '../pages/admin/AdminUsers'
+import AdminOrganizations  from '../pages/admin/AdminOrganizations'
+import AdminAuditLog       from '../pages/admin/AdminAuditLog'
+
 // Participant pages
 import DashboardParticipant from '../pages/participant/DashboardParticipant'
 import Questionnaire        from '../pages/participant/Questionnaire'
@@ -26,12 +32,14 @@ import ProfileParticipant   from '../pages/participant/ProfileParticipant'
 
 // Error pages
 import NotFound from '../pages/errors/NotFound'
+import AccountSuspended from '../pages/errors/AccountSuspended'
 
 // Una cuenta TESTER es funcionalmente un investigador (ver PLAN_BANCO_DE_PRUEBAS.md): el backend
 // ya la admite en los endpoints de RESEARCHER, asi que el router tiene que dejarla pasar igual.
-// Sin esto, un TESTER acababa en /404 nada mas iniciar sesion.
+// Sin esto, un TESTER acababa en /404 nada mas iniciar sesion. Lo mismo para ADMIN: el equipo de
+// Epistelaris usa la aplicacion como investigador y ademas tiene sus paginas de revision.
 const ROLES_EQUIVALENTES = {
-  RESEARCHER: ['RESEARCHER', 'TESTER'],
+  RESEARCHER: ['RESEARCHER', 'TESTER', 'ADMIN'],
 }
 
 function PrivateRoute({ children, role }) {
@@ -60,6 +68,7 @@ export default function AppRouter() {
       <Route path="/aviso-legal" element={<LegalNotice />} />
       <Route path="/politica-cookies" element={<CookiesPolicy />} />
       <Route path="/politica-privacidad" element={<PrivacyPolicy />} />
+      <Route path="/cuenta-suspendida" element={<AccountSuspended />} />
 
       {/* Researcher */}
       <Route path="/onboarding" element={
@@ -88,6 +97,20 @@ export default function AppRouter() {
       } />
       <Route path="/invitaciones" element={
         <PrivateRoute role="RESEARCHER"><Invitations /></PrivateRoute>
+      } />
+
+      {/* Epistelaris */}
+      <Route path="/admin/verificaciones" element={
+        <PrivateRoute role="ADMIN"><VerificationReview /></PrivateRoute>
+      } />
+      <Route path="/admin/usuarios" element={
+        <PrivateRoute role="ADMIN"><AdminUsers /></PrivateRoute>
+      } />
+      <Route path="/admin/organizaciones" element={
+        <PrivateRoute role="ADMIN"><AdminOrganizations /></PrivateRoute>
+      } />
+      <Route path="/admin/registro" element={
+        <PrivateRoute role="ADMIN"><AdminAuditLog /></PrivateRoute>
       } />
 
       {/* Participant */}

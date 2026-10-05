@@ -1,10 +1,12 @@
 name: CI
 
+# Se ejecuta en las dos ramas que despliegan: dev-staging (entorno de staging) y master
+# (produccion). Un pull request hacia cualquiera de ellas debe pasar antes de integrarse.
 on:
   push:
-    branches: [ master ]
+    branches: [ master, dev-staging ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, dev-staging ]
 
 jobs:
   build:
@@ -37,3 +39,41 @@ jobs:
           name: jacoco-report
           path: backend/target/site/jacoco/
           retention-days: 30
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    # Valores ficticios: los tests no hablan con Supabase, pero el cliente exige una URL al cargarse.
+    env:
+      VITE_SUPABASE_URL: http://localhost:54321
+      VITE_SUPABASE_ANON_KEY: ci-placeholder
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # npm install y no npm ci: el package-lock.json esta desincronizado con package.json (le
+      # faltan dependencias de esbuild) y npm ci lo rechaza. Es lo mismo que hace el despliegue.
+      # Pendiente: regenerar el lockfile en un cambio aparte y volver a npm ci.
+      - name: Instalar dependencias
+        run: npm install --no-audit --no-fund
+
+      # Los errores bloquean; los avisos se muestran pero no bloquean (npm run lint, con
+      # --max-warnings 0, es el criterio estricto para usar en local).
+      - name: Lint
+        run: npx eslint .
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build

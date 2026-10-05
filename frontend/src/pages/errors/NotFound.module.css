@@ -78,7 +78,7 @@
 }
 
 .btnPrimary {
-  background: linear-gradient(135deg, var(--violet), var(--violet-dark));
+  background: linear-gradient(135deg, var(--violet), var(--violet-d));
   color: white;
   border: none;
   padding: 0.75rem 1.75rem;

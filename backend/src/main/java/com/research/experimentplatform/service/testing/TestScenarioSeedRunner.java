@@ -1,5 +1,6 @@
 package com.research.experimentplatform.service.testing;
 
+import com.research.experimentplatform.config.AppEnvironment;
 import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.model.UserRole;
 import com.research.experimentplatform.repository.UserRepository;
@@ -39,17 +40,25 @@ public class TestScenarioSeedRunner implements ApplicationRunner {
 
     private final TestScenarioService testScenarioService;
     private final UserRepository userRepository;
+    private final AppEnvironment appEnvironment;
 
     @Value("${testing.scenarios.path:classpath:testing/scenarios}")
     private String scenariosPath;
 
-    public TestScenarioSeedRunner(TestScenarioService testScenarioService, UserRepository userRepository) {
+    public TestScenarioSeedRunner(TestScenarioService testScenarioService, UserRepository userRepository,
+                                  AppEnvironment appEnvironment) {
         this.testScenarioService = testScenarioService;
         this.userRepository = userRepository;
+        this.appEnvironment = appEnvironment;
     }
 
     @Override
     public void run(ApplicationArguments args) {
+        if (!appEnvironment.isTestBenchEnabled()) {
+            log.error("El perfil seed-banco-pruebas se ha activado en produccion: no se siembra nada. "
+                    + "El Banco de Pruebas solo existe en staging y en local (APP_ENVIRONMENT).");
+            return;
+        }
         User owner = userRepository.findByEmail(TESTER_EMAIL).orElseGet(this::createTesterOwner);
 
         Resource[] files;

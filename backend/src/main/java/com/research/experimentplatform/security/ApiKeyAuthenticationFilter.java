@@ -14,6 +14,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 // Autentica peticiones que llevan una clave de acceso personal (prefijo "pit_") en vez de un
 // JWT de Supabase. Construye el MISMO tipo de Authentication que SupabaseAuthenticationFilter
@@ -37,11 +38,18 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
         if (authHeader != null && authHeader.startsWith("Bearer " + ApiKeyService.TOKEN_PREFIX)) {
             String token = authHeader.substring(7);
 
+            Optional<User> user = Optional.empty();
             try {
-                apiKeyService.authenticateAndTouch(token).ifPresent(this::authenticateAs);
+                user = apiKeyService.authenticateAndTouch(token);
             } catch (Exception e) {
                 logger.error("Error validando clave de acceso: " + e.getMessage());
             }
+            // Una cuenta suspendida tampoco entra por el MCP con sus claves de acceso.
+            if (user.isPresent() && user.get().isSuspended()) {
+                SuspendedAccountResponse.write(response);
+                return;
+            }
+            user.ifPresent(this::authenticateAs);
         }
 
         filterChain.doFilter(request, response);

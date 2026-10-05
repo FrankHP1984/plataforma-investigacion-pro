@@ -1,5 +1,9 @@
 ﻿spring.application.name=experimentplatform
 
+# Entorno de esta instancia: production, staging o local. Si falta se asume production, que
+# deja apagados el Banco de Pruebas y el rol TESTER (ver AppEnvironment y PLAN_ENTORNO_STAGING.md).
+app.environment=${APP_ENVIRONMENT:production}
+
 # Database (Supabase connection pooler)
 spring.datasource.url=jdbc:postgresql://aws-1-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0
 spring.datasource.username=postgres.TU_PROJECT_REF
@@ -30,3 +34,16 @@ spring.mail.password=TU_PASSWORD_SMTP
 spring.mail.properties.mail.smtp.auth=true
 spring.mail.properties.mail.smtp.starttls.enable=true
 contact.to-email=info@epistelaris.com
+# Fuera de produccion, a quien puede escribir el backend: correos exactos o dominios con @
+# delante, separados por comas. En staging, si esta vacio no sale ningun correo.
+app.mail.allowed-recipients=${MAIL_ALLOWED_RECIPIENTS:}
+
+# --- Subida de ficheros (documento firmado de verificacion de entidades, logos) ---
+# El limite fino lo aplica cada servicio (5 MB el PDF, 256 KB el logo); esto solo corta antes.
+spring.servlet.multipart.max-file-size=6MB
+spring.servlet.multipart.max-request-size=7MB
+
+# --- Primer ADMIN de cada entorno ---
+# Correos separados por comas. Esas cuentas reciben el rol ADMIN al autenticarse, siempre que
+# Supabase haya confirmado su correo. Solo promociona: quitar un correo no retira el rol.
+app.admin-emails=${ADMIN_EMAILS:}

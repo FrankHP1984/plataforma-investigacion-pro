@@ -28,7 +28,7 @@ proyecto.
 
 | Decisión | Resultado |
 |---|---|
-| Entorno | Producción (misma base de Supabase). El aislamiento por `ownerId`/`supabaseId` que ya protege a cualquier investigador real protege igual a las cuentas de prueba — no hay ningún panel que agregue datos entre usuarios. Sin coste de infraestructura nueva. |
+| Entorno | ~~Producción (misma base de Supabase)~~ **Revisado el 2026-10-05: solo staging y local.** La decisión original se apoyaba en que no había ningún panel que agregase datos entre usuarios; desde el panel de administración sí lo hay, y además un usuario final no debe poder ser TESTER. En producción el Banco de Pruebas está apagado por código (`APP_ENVIRONMENT`, ver `PLAN_ENTORNO_STAGING.md`, Fase 7): sin herramientas MCP de escenarios, sin goteo, sin siembra y sin poder asignar el rol TESTER. Las cuentas TESTER y los datos sintéticos que ya existan en producción se revisarán al tener staging operativo. |
 | Mecanismo de diseño de estudios | Plantillas versionadas en el repo + servidor MCP `testing` dedicado para control permanente (crear, sembrar, resetear, listar). |
 | Simulación en vivo | Sí, como capacidad permanente (motor de goteo programado), no como añadido puntual — pero se implementa en la Fase 3, después de validar lo básico. |
 | Datos de referencia | Los 7 estudios recreados son versiones simplificadas **inspiradas en** diseños clásicos conocidos, no réplicas con datos originales con licencia. |

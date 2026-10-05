@@ -4,6 +4,7 @@ import com.research.experimentplatform.dto.AcceptInvitationRequest;
 import com.research.experimentplatform.dto.CreateInvitationRequest;
 import com.research.experimentplatform.dto.EnrollmentDTO;
 import com.research.experimentplatform.dto.InvitationDTO;
+import com.research.experimentplatform.dto.VerifiedOrganizationDTO;
 import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.exception.ConflictException;
 import com.research.experimentplatform.exception.ForbiddenException;
@@ -11,8 +12,10 @@ import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.model.ConsentDocumentVersion;
 import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.EnrollmentStatus;
+import com.research.experimentplatform.model.AffiliationStatus;
 import com.research.experimentplatform.model.DesignType;
 import com.research.experimentplatform.model.Experiment;
+import com.research.experimentplatform.model.ExperimentOrganizationLink;
 import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.model.Group;
 import com.research.experimentplatform.model.Invitation;
@@ -20,6 +23,7 @@ import com.research.experimentplatform.model.InvitationStatus;
 import com.research.experimentplatform.model.Participant;
 import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.repository.EnrollmentRepository;
+import com.research.experimentplatform.repository.ExperimentOrganizationLinkRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.InvitationRepository;
@@ -48,6 +52,7 @@ public class InvitationService {
     private final InvitationValidator invitationValidator;
     private final ConsentDocumentService consentDocumentService;
     private final ParticipantInvitationMailService mailService;
+    private final ExperimentOrganizationLinkRepository organizationLinkRepository;
 
     public InvitationService(InvitationRepository invitationRepository,
                              ExperimentRepository experimentRepository,
@@ -60,7 +65,8 @@ public class InvitationService {
                              OwnershipChecker ownershipChecker,
                              InvitationValidator invitationValidator,
                              ConsentDocumentService consentDocumentService,
-                             ParticipantInvitationMailService mailService) {
+                             ParticipantInvitationMailService mailService,
+                             ExperimentOrganizationLinkRepository organizationLinkRepository) {
         this.invitationRepository = invitationRepository;
         this.experimentRepository = experimentRepository;
         this.groupRepository = groupRepository;
@@ -73,6 +79,7 @@ public class InvitationService {
         this.invitationValidator = invitationValidator;
         this.consentDocumentService = consentDocumentService;
         this.mailService = mailService;
+        this.organizationLinkRepository = organizationLinkRepository;
     }
 
     @Transactional
@@ -240,6 +247,7 @@ public class InvitationService {
         dto.setStudySummary(studySummaryOf(experiment));
         dto.setResearcherName(displayNameOf(owner));
         dto.setResearcherInstitution(owner != null ? owner.getInstitution() : null);
+        dto.setVerifiedOrganizations(verifiedOrganizationsOf(experiment));
         dto.setExperimentStatus(experiment.getStatus());
         dto.setExperimentStartDate(experiment.getStartDate());
         dto.setExperimentEndDate(experiment.getEndDate());
@@ -255,6 +263,18 @@ public class InvitationService {
             dto.setConsentContent(experiment.getConsentText());
         }
         return dto;
+    }
+
+    // El sello "Entidad verificada": solo afiliaciones aprobadas por un representante autorizado
+    // por Epistelaris, en organizaciones verificadas. El texto libre del perfil no cuenta.
+    private List<VerifiedOrganizationDTO> verifiedOrganizationsOf(Experiment experiment) {
+        return organizationLinkRepository
+                .findByExperimentIdAndStatusAndOrganizationVerifiedTrue(experiment.getId(), AffiliationStatus.APPROVED)
+                .stream()
+                .map(ExperimentOrganizationLink::getOrganization)
+                .map(org -> new VerifiedOrganizationDTO(org.getId(), org.getName(), org.getWebsite(),
+                        org.getLogoUpdatedAt()))
+                .toList();
     }
 
     // Una invitacion PENDING cuya fecha ya paso se muestra como EXPIRED sin esperar a que alguien

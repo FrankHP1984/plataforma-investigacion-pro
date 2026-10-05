@@ -17,6 +17,17 @@ export default [
       }
     }
   },
+  // Servidor del frontend de staging: codigo de Node, no de navegador.
+  {
+    files: ['staging-server/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        ...globals.node
+      }
+    }
+  },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

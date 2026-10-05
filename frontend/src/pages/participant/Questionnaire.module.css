@@ -456,7 +456,7 @@
 
 .btnPrimary {
   composes: btnNavBase;
-  background: linear-gradient(135deg, var(--violet), var(--violet-dark));
+  background: linear-gradient(135deg, var(--violet), var(--violet-d));
   color: white;
   border: none;
   font-weight: 700;

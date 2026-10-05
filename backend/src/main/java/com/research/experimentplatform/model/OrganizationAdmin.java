@@ -11,10 +11,9 @@ import java.time.LocalDateTime;
 // (Fase D). Un mismo usuario puede administrar mas de una organizacion, p.ej. alguien del
 // vicerrectorado de investigacion.
 //
-// El catalogo precargado desde ROR nace sin ningun administrador: nadie ha "reclamado" todavia
-// esas universidades. La reclamacion por dominio de correo (ver OrganizationAffiliationService)
-// es el mecanismo que convierte a un investigador en administrador, apoyandose en la
-// verificacion de email que ya hace Supabase.
+// El catalogo precargado desde ROR nace sin ningun administrador. La unica via para obtener uno
+// ACTIVE es que Epistelaris apruebe una solicitud de verificacion (correo institucional +
+// documento firmado + revision manual, ver OrganizationVerificationService).
 @Entity
 @Table(name = "organization_admins",
         uniqueConstraints = @UniqueConstraint(

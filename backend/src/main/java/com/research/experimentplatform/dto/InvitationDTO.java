@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Setter
@@ -30,7 +31,10 @@ public class InvitationDTO {
     // Lo que la persona invitada necesita para decidir con informacion antes de registrarse.
     private String studySummary;
     private String researcherName;
+    // Texto libre del perfil del investigador: es lo que declara, no algo que Epistelaris avale.
     private String researcherInstitution;
+    // Lo que si esta avalado: entidades verificadas cuyo representante aprobo el estudio.
+    private List<VerifiedOrganizationDTO> verifiedOrganizations = List.of();
     private ExperimentStatus experimentStatus;
     private LocalDateTime experimentStartDate;
     private LocalDateTime experimentEndDate;

@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import { getInvitation, acceptInvitation, declineInvitation } from '../../api/invitations'
 import { supabase } from '../../api/client'
 import { syncUser, fetchMe } from '../../api/users'
+import { organizationLogoUrl } from '../../api/organizationVerification'
 import { useAuthContext } from '../../context/AuthContext'
 import { isChecked, isMinLength, isRequired, firstError } from '../../utils/validation'
 import { savePendingInvite, readPendingInvite, clearPendingInvite } from '../../utils/pendingInvite'
@@ -373,10 +374,40 @@ export default function ParticipantInvite() {
             <div>
               <div className={styles.researcherLabel}>Investigador responsable</div>
               <div className={styles.researcherName}>{invitation.researcherName}</div>
+              {/* Texto libre del perfil: lo declara el investigador, Epistelaris no lo avala. */}
               {invitation.researcherInstitution && (
-                <div className={styles.researcherInst}>{invitation.researcherInstitution}</div>
+                <div className={styles.researcherInst} title="Institución declarada por el investigador">
+                  {invitation.researcherInstitution} <span className={styles.declared}>(declarada)</span>
+                </div>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Lo que sí está avalado: entidades cuyo representante, autorizado por Epistelaris con un
+            documento firmado, ha aprobado este estudio. */}
+        {invitation.verifiedOrganizations?.length > 0 && (
+          <div className={styles.verifiedOrgs}>
+            {invitation.verifiedOrganizations.map((org) => (
+              <div key={org.id} className={styles.verifiedOrg}>
+                {organizationLogoUrl(org) && (
+                  <img className={styles.verifiedOrgLogo} src={organizationLogoUrl(org)} alt={`Logo de ${org.name}`} />
+                )}
+                <div>
+                  <div className={styles.verifiedOrgName}>{org.name}</div>
+                  <div className={styles.verifiedBadge}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                    Entidad verificada
+                  </div>
+                </div>
+              </div>
+            ))}
+            <p className={styles.verifiedNote}>
+              Un representante de la entidad, acreditado ante Epistelaris, ha confirmado que respalda este estudio.
+            </p>
           </div>
         )}
 

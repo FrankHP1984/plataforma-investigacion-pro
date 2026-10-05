@@ -68,6 +68,20 @@
   box-shadow: 0 6px 20px rgba(108, 77, 230, 0.4);
 }
 
+/* Acciones irreversibles o con efecto sobre terceros (suspender, fusionar, retirar). */
+.btnDanger {
+  composes: btnBase;
+  background: var(--danger);
+  color: white;
+  border: none;
+  padding: 9px 20px;
+  font-weight: 600;
+}
+.btnDanger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .btnPrimary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -194,7 +208,8 @@
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   background: var(--surface);
   border: 1.5px solid var(--border);
   border-radius: 8px;
@@ -206,7 +221,8 @@
 }
 
 .field input:focus,
-.field select:focus {
+.field select:focus,
+.field textarea:focus {
   border-color: var(--violet);
 }
 
@@ -262,7 +278,260 @@
   margin-top: 20px;
 }
 
+/* ── VERIFICACIÓN DE ENTIDADES ── */
+.field textarea {
+  font-family: inherit;
+  resize: vertical;
+}
+
+.modalWide {
+  width: 560px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.requirements {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.6;
+  margin: 0 0 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--cyan);
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.section {
+  margin-bottom: 24px;
+}
+
+.sectionTitle {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.requestCard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 24px;
+  margin-bottom: 12px;
+}
+
+.requestHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 14px 0 6px;
+}
+
+.step {
+  display: flex;
+  gap: 12px;
+  font-size: 13.5px;
+}
+
+.stepBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepTodo,
+.stepDone {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stepTodo {
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+}
+
+.stepDone {
+  background: rgba(0, 212, 170, 0.15);
+  border: 1.5px solid rgba(0, 212, 170, 0.5);
+  color: var(--cyan);
+}
+
+.inlineForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.inlineForm input {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  padding: 8px 12px;
+  width: 130px;
+  letter-spacing: 2px;
+  text-align: center;
+  outline: none;
+}
+
+.inlineForm input:focus {
+  border-color: var(--violet);
+}
+
+.requestFooter {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.logoBox {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 10px;
+  color: #667;
+}
+
+.logoBox img,
+.orgLogo {
+  object-fit: contain;
+}
+
+.logoBox img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.orgLogo {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+/* Acción secundaria de cada fila del catálogo: solo aparece al pasar por la fila o al llegar a
+   ella con el teclado, para que la lista no se llene de botones repetidos. Con opacity (y no
+   display) sigue en el orden de tabulación y para los lectores de pantalla. */
+.rowAction {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.orgRow:hover .rowAction,
+.orgRow:focus-within .rowAction {
+  opacity: 1;
+}
+
+/* En pantallas táctiles no hay hover: siempre visible. */
+@media (hover: none) {
+  .rowAction {
+    opacity: 1;
+  }
+}
+
+/* ── REVISIÓN (ADMIN) ── */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.tab {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 12.5px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.tabActive {
+  border-color: var(--violet);
+  color: var(--text);
+  background: rgba(108, 77, 230, 0.15);
+}
+
+.detailList {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 6px 14px;
+  font-size: 13px;
+  margin: 12px 0 16px;
+}
+
+.detailList dt {
+  color: var(--muted);
+}
+
+.detailList dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-right: auto;
+  cursor: pointer;
+}
+
+.checkboxLabel input {
+  width: auto;
+  flex: none;
+  margin: 0;
+}
+
 @media (max-width: 768px) {
+  .detailList {
+    grid-template-columns: 1fr;
+  }
+
+  .orgRow,
+  .requestHeader {
+    flex-wrap: wrap;
+  }
+
   .topbar {
     padding-left: 64px;
   }
