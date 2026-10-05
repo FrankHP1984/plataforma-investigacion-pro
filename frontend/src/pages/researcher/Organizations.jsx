@@ -173,7 +173,7 @@ export default function Organizations() {
                   </span>
                   {canRequestVerification(org) && (
                     <button
-                      className={styles.btnGhost}
+                      className={`${styles.btnGhost} ${styles.rowAction}`}
                       title="Solicitar ser representante verificado de esta organización"
                       onClick={() => setVerifyOrg(org)}
                     >

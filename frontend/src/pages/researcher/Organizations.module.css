@@ -430,6 +430,26 @@
   flex-shrink: 0;
 }
 
+/* Acción secundaria de cada fila del catálogo: solo aparece al pasar por la fila o al llegar a
+   ella con el teclado, para que la lista no se llene de botones repetidos. Con opacity (y no
+   display) sigue en el orden de tabulación y para los lectores de pantalla. */
+.rowAction {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.orgRow:hover .rowAction,
+.orgRow:focus-within .rowAction {
+  opacity: 1;
+}
+
+/* En pantallas táctiles no hay hover: siempre visible. */
+@media (hover: none) {
+  .rowAction {
+    opacity: 1;
+  }
+}
+
 /* ── REVISIÓN (ADMIN) ── */
 .tabs {
   display: flex;
