@@ -3,6 +3,7 @@ package com.research.experimentplatform.service;
 import com.research.experimentplatform.dto.UpdateUserRequest;
 import com.research.experimentplatform.dto.UserAccountStatsDTO;
 import com.research.experimentplatform.dto.UserDTO;
+import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
 import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.User;
@@ -61,12 +62,24 @@ public class UserService {
     // AuthCallback), asi que sincronizar NO puede reescribir a ciegas el rol de una cuenta que ya
     // existe: una cuenta TESTER se degradaba sola a RESEARCHER con solo iniciar sesion, dejando el
     // Banco de Pruebas inservible hasta arreglar el rol a mano en base de datos.
+    //
+    // ADMIN y TESTER son roles concedidos (a mano o desde el panel de administracion), nunca
+    // elegidos por el cliente: sincronizar no puede asignarlos ni quitarlos. Sin esto cualquier
+    // cuenta podia hacerse ADMIN enviando {"role":"ADMIN"}, y un ADMIN que aceptaba una
+    // invitacion de participante quedaba degradado a PARTICIPANT.
     private static boolean puedeReemplazarRol(User existing, UserRole entrante) {
-        return entrante != null && existing.getRole() != UserRole.TESTER;
+        return entrante != null && !esRolConcedido(existing.getRole());
+    }
+
+    private static boolean esRolConcedido(UserRole role) {
+        return role == UserRole.ADMIN || role == UserRole.TESTER;
     }
 
     @Transactional
     public SyncResult syncUser(String supabaseId, String email, UserRole role, String firstName, String lastName) {
+        if (esRolConcedido(role)) {
+            throw new BadRequestException("Ese rol no se puede solicitar");
+        }
         Optional<User> bySupabaseId = userRepository.findBySupabaseId(supabaseId);
         if (bySupabaseId.isPresent()) {
             User existing = bySupabaseId.get();
