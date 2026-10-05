@@ -17,6 +17,8 @@ public interface OrganizationVerificationRequestRepository
 
     List<OrganizationVerificationRequest> findByStatusOrderByCreatedAtAsc(VerificationRequestStatus status);
 
+    List<OrganizationVerificationRequest> findByOrganizationId(Long organizationId);
+
     boolean existsByOrganizationIdAndUserIdAndStatusIn(
             Long organizationId, Long userId, Collection<VerificationRequestStatus> statuses);
 

@@ -64,6 +64,20 @@ class ApiKeyAuthenticationFilterTest {
     }
 
     @Test
+    void conClaveValidaDeCuentaSuspendida_respondeForbiddenYNoContinua() throws Exception {
+        User dueno = new User("supa-mcp-owner", "owner@test.com", UserRole.RESEARCHER);
+        dueno.setSuspendedAt(java.time.LocalDateTime.now());
+        request.addHeader("Authorization", "Bearer pit_tokenvalido");
+        when(apiKeyService.authenticateAndTouch("pit_tokenvalido")).thenReturn(Optional.of(dueno));
+
+        filter.doFilterInternal(request, response, filterChain);
+
+        assertEquals(403, response.getStatus());
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
+        org.mockito.Mockito.verify(filterChain, org.mockito.Mockito.never()).doFilter(request, response);
+    }
+
+    @Test
     void conClaveInvalidaORevocada_noAutentica() throws Exception {
         request.addHeader("Authorization", "Bearer pit_tokenrevocado");
         when(apiKeyService.authenticateAndTouch("pit_tokenrevocado")).thenReturn(Optional.empty());

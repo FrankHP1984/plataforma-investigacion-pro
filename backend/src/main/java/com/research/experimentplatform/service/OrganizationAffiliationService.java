@@ -86,6 +86,9 @@ public class OrganizationAffiliationService {
 
         Organization organization = organizationRepository.findById(organizationId)
                 .orElseThrow(() -> new ResourceNotFoundException(ValidationMessages.ORGANIZACION_NO_ENCONTRADA));
+        if (organization.isRetired()) {
+            throw new BadRequestException(ValidationMessages.ORGANIZACION_RETIRADA);
+        }
 
         boolean yaVigente = !linkRepository
                 .findByExperimentIdAndOrganizationIdAndStatusIn(experimentId, organizationId, ESTADOS_VIGENTES)

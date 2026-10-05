@@ -6,6 +6,7 @@ import com.research.experimentplatform.dto.VerificationRequestDTO;
 import com.research.experimentplatform.exception.BadRequestException;
 import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.exception.ResourceNotFoundException;
+import com.research.experimentplatform.model.AdminAction;
 import com.research.experimentplatform.model.AffiliationStatus;
 import com.research.experimentplatform.model.ExperimentAuditAction;
 import com.research.experimentplatform.model.ExperimentOrganizationLink;
@@ -64,6 +65,7 @@ public class OrganizationVerificationService {
     private final UserRepository userRepository;
     private final OrganizationVerificationMailService mailService;
     private final AuditService auditService;
+    private final AdminAuditService adminAuditService;
     private final SecureRandom random = new SecureRandom();
 
     public OrganizationVerificationService(OrganizationVerificationRequestRepository requestRepository,
@@ -73,7 +75,8 @@ public class OrganizationVerificationService {
                                            ExperimentOrganizationLinkRepository linkRepository,
                                            UserRepository userRepository,
                                            OrganizationVerificationMailService mailService,
-                                           AuditService auditService) {
+                                           AuditService auditService,
+                                           AdminAuditService adminAuditService) {
         this.requestRepository = requestRepository;
         this.documentRepository = documentRepository;
         this.organizationRepository = organizationRepository;
@@ -82,6 +85,7 @@ public class OrganizationVerificationService {
         this.userRepository = userRepository;
         this.mailService = mailService;
         this.auditService = auditService;
+        this.adminAuditService = adminAuditService;
     }
 
     // --- Lado del solicitante ---
@@ -90,6 +94,9 @@ public class OrganizationVerificationService {
     public VerificationRequestDTO createRequest(Long organizationId, CreateVerificationRequest datos,
                                                 String supabaseId) {
         Organization organization = findOrganization(organizationId);
+        if (organization.isRetired()) {
+            throw new BadRequestException(ValidationMessages.ORGANIZACION_RETIRADA);
+        }
         User solicitante = findUser(supabaseId);
 
         String dominio = InstitutionalDomains.domainOf(organization.getWebsite());
@@ -267,6 +274,9 @@ public class OrganizationVerificationService {
         adminRepository.save(representante);
 
         OrganizationVerificationRequest guardada = requestRepository.save(solicitud);
+        adminAuditService.record(revisor, AdminAction.VERIFICATION_APPROVED, AdminAuditService.TARGET_VERIFICATION,
+                solicitud.getId(), organization.getName(),
+                solicitud.getUser().getEmail() + " pasa a representante", solicitud.getReviewNote());
         mailService.notifyDecision(solicitud.getUser().getEmail(), organization.getName(), true, solicitud.getReviewNote());
         return toDTO(guardada, null);
     }
@@ -280,13 +290,17 @@ public class OrganizationVerificationService {
         if (!solicitud.getStatus().isLive()) {
             throw new BadRequestException(ValidationMessages.VERIFICACION_NO_EN_REVISION);
         }
+        User revisor = findUser(adminSupabaseId);
         solicitud.setStatus(VerificationRequestStatus.REJECTED);
-        solicitud.setReviewedBy(findUser(adminSupabaseId));
+        solicitud.setReviewedBy(revisor);
         solicitud.setReviewedAt(LocalDateTime.now());
         solicitud.setReviewNote(note.trim());
         solicitud.setEmailCodeHash(null);
 
         OrganizationVerificationRequest guardada = requestRepository.save(solicitud);
+        adminAuditService.record(revisor, AdminAction.VERIFICATION_REJECTED, AdminAuditService.TARGET_VERIFICATION,
+                solicitud.getId(), solicitud.getOrganization().getName(),
+                "Solicitud de " + solicitud.getUser().getEmail(), solicitud.getReviewNote());
         mailService.notifyDecision(solicitud.getUser().getEmail(), solicitud.getOrganization().getName(),
                 false, solicitud.getReviewNote());
         return toDTO(guardada, null);
@@ -329,6 +343,10 @@ public class OrganizationVerificationService {
         }
 
         OrganizationVerificationRequest guardada = requestRepository.save(solicitud);
+        adminAuditService.record(revisor, AdminAction.REPRESENTATIVE_REVOKED, AdminAuditService.TARGET_VERIFICATION,
+                solicitud.getId(), organization.getName(),
+                representante.getEmail() + (revokeApprovals ? "; afiliaciones aprobadas anuladas" : ""),
+                solicitud.getRevokeReason());
         mailService.notifyRevocation(representante.getEmail(), organization.getName(), solicitud.getRevokeReason());
         return toDTO(guardada, null);
     }

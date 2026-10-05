@@ -48,9 +48,25 @@ public class User {
     @Column(nullable = false)
     private boolean isSynthetic = false;
 
+    // Suspension decidida desde el panel de administracion: bloquea el acceso (web y claves del
+    // MCP) sin borrar nada. Null mientras la cuenta esta activa.
+    @Column(name = "suspended_at")
+    private LocalDateTime suspendedAt;
+
+    @Column(name = "suspended_reason", length = 500)
+    private String suspendedReason;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "suspended_by_user_id")
+    private User suspendedBy;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
+    }
+
+    public boolean isSuspended() {
+        return suspendedAt != null;
     }
 
     public User(String supabaseId, String email, UserRole role) {

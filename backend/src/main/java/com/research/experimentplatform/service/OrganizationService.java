@@ -48,9 +48,10 @@ public class OrganizationService {
     }
 
     public Page<OrganizationDTO> searchOrganizations(String query, Pageable pageable) {
+        // Las retiradas (falsas o fusionadas) no se ofrecen: ni para afiliar ni para verificar.
         Page<Organization> page = (query == null || query.isBlank())
-                ? organizationRepository.findAll(pageable)
-                : organizationRepository.findByNameContainingIgnoreCase(query.trim(), pageable);
+                ? organizationRepository.findByRetiredAtIsNull(pageable)
+                : organizationRepository.findByRetiredAtIsNullAndNameContainingIgnoreCase(query.trim(), pageable);
         return page.map(OrganizationService::convertToDTO);
     }
 

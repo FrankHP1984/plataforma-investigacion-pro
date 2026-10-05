@@ -70,12 +70,28 @@ public class Organization {
     @JoinColumn(name = "created_by_user_id")
     private User createdBy;
 
+    // Retirada desde el panel de administracion (falsa o duplicada): desaparece del buscador y
+    // pierde la verificacion. Si se retiro al fusionarla, mergedInto es la que se conserva.
+    @Column(name = "retired_at")
+    private LocalDateTime retiredAt;
+
+    @Column(name = "retired_reason", length = 500)
+    private String retiredReason;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "merged_into_organization_id")
+    private Organization mergedInto;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
+    }
+
+    public boolean isRetired() {
+        return retiredAt != null;
     }
 
     public Organization(String name, OrganizationType type, String countryCode, boolean verified) {

@@ -68,6 +68,20 @@
   box-shadow: 0 6px 20px rgba(108, 77, 230, 0.4);
 }
 
+/* Acciones irreversibles o con efecto sobre terceros (suspender, fusionar, retirar). */
+.btnDanger {
+  composes: btnBase;
+  background: var(--danger);
+  color: white;
+  border: none;
+  padding: 9px 20px;
+  font-weight: 600;
+}
+.btnDanger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .btnPrimary:disabled {
   opacity: 0.6;
   cursor: not-allowed;

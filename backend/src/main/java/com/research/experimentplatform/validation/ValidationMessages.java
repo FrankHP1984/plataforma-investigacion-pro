@@ -202,6 +202,8 @@ public final class ValidationMessages {
     public static final String TIPO_ORGANIZACION_OBLIGATORIO = "El tipo de organización es obligatorio";
     public static final String ORGANIZACION_NO_ENCONTRADA = "Organization not found";
     public static final String ORGANIZACION_PADRE_NO_ENCONTRADA = "La organización padre indicada no existe";
+    public static final String ORGANIZACION_RETIRADA =
+            "Esta organización se ha retirado del catálogo";
     public static final String ORGANIZACION_ROR_ID_DUPLICADO = "Ya existe una organización con ese ror_id";
 
     // --- Equipo de investigacion (Fase C) ---
@@ -285,4 +287,25 @@ public final class ValidationMessages {
     public static final String LOGO_FORMATO_NO_ADMITIDO = "El logo debe ser una imagen PNG, JPG o WebP";
     public static final String LOGO_DEMASIADO_GRANDE = "El logo no puede superar los 256 KB";
     public static final String LOGO_NO_ENCONTRADO = "Logo not found";
+
+    // --- Panel de administracion ---
+    public static final String ADMIN_MOTIVO_OBLIGATORIO = "Indica el motivo: quedará en el registro de administración";
+    public static final String ADMIN_USUARIO_NO_ENCONTRADO = "User not found";
+    public static final String ADMIN_NO_A_TI_MISMO = "No puedes aplicarte esta acción a ti mismo";
+    public static final String ADMIN_ROL_NO_ASIGNABLE =
+            "Desde el panel solo se puede alternar entre investigador, TESTER y ADMIN";
+    public static final String ADMIN_PARTICIPANTE_NO_CAMBIA_ROL =
+            "Las cuentas de participante no pueden cambiar de rol: tienen otro tipo de datos asociados";
+    public static final String ADMIN_ROL_SIN_CAMBIO = "La cuenta ya tiene ese rol";
+    public static final String ADMIN_ULTIMO_ADMIN = "No se puede retirar el rol al último ADMIN de la plataforma";
+    public static final String ADMIN_SUSPENDER_ADMIN = "Para suspender a un ADMIN, quítale antes el rol";
+    public static final String ADMIN_YA_SUSPENDIDA = "La cuenta ya está suspendida";
+    public static final String ADMIN_NO_SUSPENDIDA = "La cuenta no está suspendida";
+    public static final String ADMIN_CUENTA_SUSPENDIDA =
+            "Tu cuenta está suspendida. Si crees que es un error, escríbenos a través del formulario de contacto.";
+    public static final String ADMIN_ORGANIZACION_RETIRADA_NO_EDITABLE = "Esa organización está retirada";
+    public static final String ADMIN_FUSION_MISMA_ORGANIZACION = "No se puede fusionar una organización consigo misma";
+    public static final String ADMIN_JERARQUIA_CICLICA =
+            "Esa organización padre crearía un ciclo en la jerarquía";
+    public static final String ADMIN_ROR_DUPLICADO = "Ya hay otra organización con ese identificador ROR";
 }

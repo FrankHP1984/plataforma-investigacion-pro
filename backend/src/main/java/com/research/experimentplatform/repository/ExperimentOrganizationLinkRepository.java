@@ -12,6 +12,10 @@ public interface ExperimentOrganizationLinkRepository extends JpaRepository<Expe
 
     List<ExperimentOrganizationLink> findByExperimentId(Long experimentId);
 
+    List<ExperimentOrganizationLink> findByOrganizationId(Long organizationId);
+
+    long countByOrganizationIdAndStatus(Long organizationId, AffiliationStatus status);
+
     // Cola de solicitudes que debe resolver el administrador de una organizacion.
     List<ExperimentOrganizationLink> findByOrganizationIdAndStatus(Long organizationId, AffiliationStatus status);
 

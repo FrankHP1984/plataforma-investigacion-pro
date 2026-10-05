@@ -59,6 +59,21 @@ const IconShield = () => (
   </svg>
 )
 
+const IconUsers = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <circle cx="9" cy="8" r="3.5"/>
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0"/>
+    <path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>
+  </svg>
+)
+
+const IconLog = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <path d="M8 6h13M8 12h13M8 18h13"/>
+    <path d="M3 6h.01M3 12h.01M3 18h.01"/>
+  </svg>
+)
+
 const IconLogout = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -143,7 +158,7 @@ function ResearcherNav({ experimentCount, isAdmin }) {
         Mis invitaciones
       </NavLink>
 
-      {/* Solo para el equipo de Epistelaris: revisión de las solicitudes de verificación de entidades. */}
+      {/* Solo para el equipo de Epistelaris (rol ADMIN): el panel de administración. */}
       {isAdmin && (
         <>
           <div className={styles.sectionLabel}>Epistelaris</div>
@@ -155,6 +170,33 @@ function ResearcherNav({ experimentCount, isAdmin }) {
           >
             <IconShield />
             Verificaciones
+          </NavLink>
+          <NavLink
+            to="/admin/usuarios"
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+            }
+          >
+            <IconUsers />
+            Usuarios
+          </NavLink>
+          <NavLink
+            to="/admin/organizaciones"
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+            }
+          >
+            <IconOrganizations />
+            Catálogo de organizaciones
+          </NavLink>
+          <NavLink
+            to="/admin/registro"
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+            }
+          >
+            <IconLog />
+            Registro
           </NavLink>
         </>
       )}

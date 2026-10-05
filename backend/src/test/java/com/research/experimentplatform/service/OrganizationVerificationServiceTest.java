@@ -74,6 +74,8 @@ class OrganizationVerificationServiceTest {
     private OrganizationVerificationMailService mailService;
     @Mock
     private AuditService auditService;
+    @Mock
+    private AdminAuditService adminAuditService;
 
     @InjectMocks
     private OrganizationVerificationService service;
