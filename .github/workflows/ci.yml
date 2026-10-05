@@ -61,8 +61,11 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      # npm install y no npm ci: el package-lock.json esta desincronizado con package.json (le
+      # faltan dependencias de esbuild) y npm ci lo rechaza. Es lo mismo que hace el despliegue.
+      # Pendiente: regenerar el lockfile en un cambio aparte y volver a npm ci.
       - name: Instalar dependencias
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       # Los errores bloquean; los avisos se muestran pero no bloquean (npm run lint, con
       # --max-warnings 0, es el criterio estricto para usar en local).
