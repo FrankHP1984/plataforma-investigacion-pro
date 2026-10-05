@@ -189,6 +189,10 @@ migraciones en orden desde `V1`, exactamente como cualquier arranque limpio. Los
 
 ### Fase 3 — Frontend de staging (Render, Static Site)
 
+> **Revisado el 2026-10-05:** el frontend de staging se despliega como **servicio web** con
+> `frontend/staging-server/server.mjs`, no como sitio estático, para poder ponerle contraseña
+> (ver Fase 7). Lo que sigue sobre variables de compilación sigue valiendo.
+
 - [ ] Crear un **segundo servicio Static Site en Render** (mismo tipo que el frontend de
       producción), apuntando al repositorio, rama `dev-staging`, con auto-deploy en cada push a
       esa rama. Build command y publish directory iguales a los de producción (`npm run build` /
@@ -266,26 +270,42 @@ encenderlas. Un valor desconocido impide arrancar el backend.
       (`seed-banco-pruebas`) se niega a correr y el panel de administración no permite asignar el
       rol TESTER (y el backend lo rechaza).
 
-**Pendiente (infraestructura, cuentas del propietario):**
+**Acceso con contraseña (hecho en código, 2026-10-05).** El nivel habitual en empresas pequeñas y
+medianas: una contraseña delante de toda la web de staging. Render no permite proteger un sitio
+estático, así que en staging el frontend se despliega como **servicio web** con
+`frontend/staging-server/server.mjs` (sin dependencias):
 
-- [ ] **Registro cerrado** en el proyecto de Supabase de staging (Authentication → desactivar
-      las altas públicas). Las cuentas se crean por invitación o con un script. Es la capa que
-      más protege: aunque alguien encuentre la URL, no puede crear una cuenta.
-- [ ] **Correo en caja de arena**: en staging, `MAIL_HOST`/`MAIL_USERNAME`/`MAIL_PASSWORD`
-      apuntan a un servicio que captura los mensajes sin entregarlos (p. ej. Mailtrap, el
-      equivalente en la nube del Mailpit que usa la receta local). Staging nunca debe escribir a
-      personas reales.
-- [ ] **Solo datos sintéticos**: staging se puebla con el Banco de Pruebas. No se copian datos de
-      producción (son datos personales de participantes).
-- [ ] **Cuentas para las pruebas automáticas**: un ADMIN (`ADMIN_EMAILS` del backend de staging),
-      cuentas de investigador, de participante y TESTER creadas para la suite E2E, con sus
-      credenciales en los secretos de la CI.
+- Sin la contraseña (HTTP Basic) no se sirve nada: ni la web, ni la API reenviada, ni los ficheros.
+  Con ella se entrega una cookie firmada de 12 horas, que cubre también las llamadas a `/api`.
+- Reenvía `/api/*` al backend de staging (`API_ORIGIN`), sin pasarle ni la contraseña ni la cookie.
+- Variables: `STAGING_USER`, `STAGING_PASSWORD`, `API_ORIGIN`. Comando de compilación
+  `npm install && npm run build` (con `VITE_APP_ENVIRONMENT=staging` y las `VITE_SUPABASE_*` de
+  staging); comando de arranque `node staging-server/server.mjs`; comprobación de salud `/healthz`.
+- Las pruebas automáticas envían la cabecera Basic (Playwright: `httpCredentials`).
+
+**Registro limitado (hecho, 2026-10-05).** `backend/sql/staging/restrict_signups.sql`, ya aplicado al
+Supabase de staging: hook *Before User Created* con una lista de correos o dominios permitidos
+(`public.staging_signup_allowlist`). El flujo de registro es el real (formulario, correo de
+confirmación); solo cambia quién puede completarlo.
+
+**Correo limitado (hecho en código, 2026-10-05).** `MAIL_ALLOWED_RECIPIENTS` en el backend: fuera
+de producción solo se escribe a esa lista (en staging, vacía = ningún correo). Los correos de
+Supabase Auth ya quedan limitados por el hook, porque solo se crean cuentas de la lista.
+
+**Pendiente (cuentas del propietario):**
+
+- [ ] Activar el hook en el panel de Supabase de staging (Authentication → Hooks → Before User
+      Created → `public.hook_staging_restrict_signup`) y añadir a la lista las direcciones del
+      sistema de pruebas y las propias. Con la lista vacía nadie puede registrarse.
+- [ ] SMTP propio en la autenticación de staging (Authentication → SMTP Settings): el servicio de
+      correo por defecto de Supabase solo entrega a miembros del equipo y con un límite muy bajo.
+- [ ] Backend de staging en Render (servicio web, rama `dev-staging`) con `APP_ENVIRONMENT=staging`,
+      `ADMIN_EMAILS`, `MAIL_*`, `MAIL_ALLOWED_RECIPIENTS` y las credenciales del Supabase de staging.
+- [ ] Frontend de staging en Render como servicio web (ver arriba).
+- [ ] **Solo datos sintéticos** en staging, sembrados con el Banco de Pruebas.
 - [ ] **Limpieza de producción**, una vez staging funcione: revisar las cuentas TESTER y los
-      experimentos sintéticos (`users.is_synthetic`, `test_scenarios`) que existan en producción
-      y decidir qué se conserva. Borrar es irreversible: hacerlo con copia de seguridad y por
-      separado.
-- [ ] Opcional, la capa más estricta: un subdominio (`staging.epistelaris.com`) detrás de una
-      puerta de acceso tipo Cloudflare Access, que pide identificarse antes de cargar nada.
+      experimentos sintéticos (`users.is_synthetic`, `test_scenarios`) de producción. Borrar es
+      irreversible: con copia de seguridad y por separado.
 
 ---
 
@@ -302,7 +322,8 @@ Ningún valor de esta lista debe vivir en el repositorio (ni siquiera en un comm
 | `CORS_ALLOWED_ORIGINS` staging | No existe aún | Render (backend de staging) — URL del Static Site de staging |
 | `APP_ENVIRONMENT=staging` / `VITE_APP_ENVIRONMENT=staging` | No existe aún | Render: backend de staging / Static Site de staging. En producción, `production` (o sin definir). |
 | `ADMIN_EMAILS` | Producción: pendiente de configurar | Render, backend de cada entorno (primer ADMIN) |
-| `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_PASSWORD` staging | No existe aún | Render (backend de staging) — credenciales del servicio de correo de pruebas |
+| `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_ALLOWED_RECIPIENTS` staging | No existe aún | Render (backend de staging) |
+| `STAGING_USER` / `STAGING_PASSWORD` / `API_ORIGIN` | No existe aún | Render (frontend de staging, servicio web) |
 
 Si en algún momento se necesita compartir estas credenciales entre personas del equipo, usar un
 gestor de secretos (1Password, Bitwarden, o el propio panel de variables de entorno de Render con

@@ -34,6 +34,9 @@ spring.mail.password=TU_PASSWORD_SMTP
 spring.mail.properties.mail.smtp.auth=true
 spring.mail.properties.mail.smtp.starttls.enable=true
 contact.to-email=info@epistelaris.com
+# Fuera de produccion, a quien puede escribir el backend: correos exactos o dominios con @
+# delante, separados por comas. En staging, si esta vacio no sale ningun correo.
+app.mail.allowed-recipients=${MAIL_ALLOWED_RECIPIENTS:}
 
 # --- Subida de ficheros (documento firmado de verificacion de entidades, logos) ---
 # El limite fino lo aplica cada servicio (5 MB el PDF, 256 KB el logo); esto solo corta antes.
