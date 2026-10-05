@@ -48,10 +48,11 @@ public class OrganizationService {
     }
 
     public Page<OrganizationDTO> searchOrganizations(String query, Pageable pageable) {
+        // Las retiradas (falsas o fusionadas) no se ofrecen: ni para afiliar ni para verificar.
         Page<Organization> page = (query == null || query.isBlank())
-                ? organizationRepository.findAll(pageable)
-                : organizationRepository.findByNameContainingIgnoreCase(query.trim(), pageable);
-        return page.map(this::convertToDTO);
+                ? organizationRepository.findByRetiredAtIsNull(pageable)
+                : organizationRepository.findByRetiredAtIsNullAndNameContainingIgnoreCase(query.trim(), pageable);
+        return page.map(OrganizationService::convertToDTO);
     }
 
     public OrganizationDTO getOrganization(Long id) {
@@ -60,7 +61,7 @@ public class OrganizationService {
         return convertToDTO(organization);
     }
 
-    private OrganizationDTO convertToDTO(Organization organization) {
+    static OrganizationDTO convertToDTO(Organization organization) {
         return new OrganizationDTO(
                 organization.getId(),
                 organization.getName(),
@@ -69,6 +70,7 @@ public class OrganizationService {
                 organization.getParentOrganization() != null ? organization.getParentOrganization().getId() : null,
                 organization.getCountryCode(),
                 organization.getWebsite(),
-                organization.isVerified());
+                organization.isVerified(),
+                organization.getLogoUpdatedAt());
     }
 }

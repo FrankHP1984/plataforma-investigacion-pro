@@ -52,6 +52,28 @@ const IconOrganizations = () => (
   </svg>
 )
 
+const IconShield = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    <path d="m9 12 2 2 4-4"/>
+  </svg>
+)
+
+const IconUsers = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <circle cx="9" cy="8" r="3.5"/>
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0"/>
+    <path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>
+  </svg>
+)
+
+const IconLog = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <path d="M8 6h13M8 12h13M8 18h13"/>
+    <path d="M3 6h.01M3 12h.01M3 18h.01"/>
+  </svg>
+)
+
 const IconLogout = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -88,7 +110,7 @@ const IconX = () => (
   </svg>
 )
 
-function ResearcherNav({ experimentCount }) {
+function ResearcherNav({ experimentCount, isAdmin }) {
   return (
     <nav className={styles.nav}>
       <div className={styles.sectionLabel}>Principal</div>
@@ -135,6 +157,49 @@ function ResearcherNav({ experimentCount }) {
         <IconInvitations />
         Mis invitaciones
       </NavLink>
+
+      {/* Solo para el equipo de Epistelaris (rol ADMIN): el panel de administración. */}
+      {isAdmin && (
+        <>
+          <div className={styles.sectionLabel}>Epistelaris</div>
+          <NavLink
+            to="/admin/verificaciones"
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+            }
+          >
+            <IconShield />
+            Verificaciones
+          </NavLink>
+          <NavLink
+            to="/admin/usuarios"
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+            }
+          >
+            <IconUsers />
+            Usuarios
+          </NavLink>
+          <NavLink
+            to="/admin/organizaciones"
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+            }
+          >
+            <IconOrganizations />
+            Catálogo de organizaciones
+          </NavLink>
+          <NavLink
+            to="/admin/registro"
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+            }
+          >
+            <IconLog />
+            Registro
+          </NavLink>
+        </>
+      )}
 
       {/* Sección "Cuenta" (Perfil) oculta temporalmente a petición del usuario;
           la integración MCP vive ahora directamente en el Dashboard. */}
@@ -218,7 +283,7 @@ export default function Sidebar({ experimentCount = 0 }) {
           <div className={styles.userInfo}>
             <div className={styles.userName}>{displayName}</div>
             <div className={styles.userPlan}>
-              {isParticipant ? 'Participante' : 'Investigador'}
+              {isParticipant ? 'Participante' : user?.role === 'ADMIN' ? 'Equipo Epistelaris' : 'Investigador'}
             </div>
           </div>
           <div className={styles.userChevron}>
@@ -230,7 +295,7 @@ export default function Sidebar({ experimentCount = 0 }) {
       {isParticipant ? (
         <ParticipantNav />
       ) : (
-        <ResearcherNav experimentCount={experimentCount} />
+        <ResearcherNav experimentCount={experimentCount} isAdmin={user?.role === 'ADMIN'} />
       )}
 
       <div className={styles.sidebarFooter}>

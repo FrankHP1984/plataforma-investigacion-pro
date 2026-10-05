@@ -27,6 +27,11 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       window.location.href = '/error/token-expired'
     }
+    // Cuenta suspendida desde el panel de administración: el backend la rechaza en cualquier
+    // petición, así que se lleva a la persona a una página que se lo explique.
+    if (error.response?.data?.code === 'ACCOUNT_SUSPENDED' && window.location.pathname !== '/cuenta-suspendida') {
+      window.location.href = '/cuenta-suspendida'
+    }
     const message = error.response?.data?.message || error.message
     const apiError = new Error(message)
     apiError.status = error.response?.status

@@ -202,6 +202,65 @@
   color: var(--muted);
 }
 
+.studyHint {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 0.25rem;
+}
+
+/* Guia de primeros pasos tras aceptar una invitacion */
+.welcomeCard {
+  background: var(--surface);
+  border: 1px solid rgba(0, 212, 170, 0.25);
+  border-radius: 14px;
+  padding: 1.125rem 1.375rem;
+  margin-bottom: 1.75rem;
+}
+
+.welcomeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.welcomeTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.welcomeClose {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.welcomeClose:hover {
+  color: var(--text);
+}
+
+.welcomeList {
+  margin: 0;
+  padding-left: 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.welcomeList strong {
+  color: var(--text);
+}
+
 .studyTimeline {
   padding: 0 1.25rem 0.875rem;
   display: flex;
@@ -349,7 +408,7 @@
 }
 
 .btnPrimary {
-  background: linear-gradient(135deg, var(--violet), var(--violet-dark));
+  background: linear-gradient(135deg, var(--violet), var(--violet-d));
   color: white;
   border: none;
   padding: 0.4375rem 0.875rem;

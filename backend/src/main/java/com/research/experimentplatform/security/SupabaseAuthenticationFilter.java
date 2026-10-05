@@ -7,6 +7,7 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.repository.UserRepository;
+import com.research.experimentplatform.service.AdminBootstrapService;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -30,6 +31,7 @@ import java.util.Optional;
 public class SupabaseAuthenticationFilter extends OncePerRequestFilter {
 
     private final UserRepository userRepository;
+    private final AdminBootstrapService adminBootstrapService;
 
     @Value("${supabase.url}")
     private String supabaseUrl;
@@ -49,8 +51,9 @@ public class SupabaseAuthenticationFilter extends OncePerRequestFilter {
     private static final int JWKS_READ_TIMEOUT_MILLIS = 5_000;
     private static final int JWKS_SIZE_LIMIT_BYTES = 50_000;
 
-    public SupabaseAuthenticationFilter(UserRepository userRepository) {
+    public SupabaseAuthenticationFilter(UserRepository userRepository, AdminBootstrapService adminBootstrapService) {
         this.userRepository = userRepository;
+        this.adminBootstrapService = adminBootstrapService;
     }
 
     @PostConstruct
@@ -131,6 +134,11 @@ public class SupabaseAuthenticationFilter extends OncePerRequestFilter {
 
                 if (supabaseId != null) {
                     Optional<User> user = userRepository.findBySupabaseId(supabaseId);
+                    if (user.isPresent() && user.get().isSuspended()) {
+                        SuspendedAccountResponse.write(response);
+                        return;
+                    }
+                    user.ifPresent(u -> adminBootstrapService.promoteIfListed(u, isEmailVerified(claims)));
                     List<SimpleGrantedAuthority> authorities = user
                             .map(u -> List.of(new SimpleGrantedAuthority("ROLE_" + u.getRole().name())))
                             .orElseGet(() -> List.of(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
@@ -149,5 +157,20 @@ public class SupabaseAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    // Supabase marca el correo confirmado en user_metadata.email_verified (y en versiones
+    // recientes tambien en la raiz del token). Sin esa marca no se concede ADMIN_EMAILS.
+    private static boolean isEmailVerified(JWTClaimsSet claims) {
+        try {
+            Object raiz = claims.getClaim("email_verified");
+            if (Boolean.TRUE.equals(raiz)) {
+                return true;
+            }
+            java.util.Map<String, Object> metadata = claims.getJSONObjectClaim("user_metadata");
+            return metadata != null && Boolean.TRUE.equals(metadata.get("email_verified"));
+        } catch (java.text.ParseException e) {
+            return false;
+        }
     }
 }

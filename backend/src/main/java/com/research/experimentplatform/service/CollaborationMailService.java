@@ -34,17 +34,21 @@ public class CollaborationMailService {
 
     private final JavaMailSender mailSender;
     private final String appUrl;
+    private final String fromEmail;
 
     public CollaborationMailService(JavaMailSender mailSender,
-                                    @Value("${app.public-url:https://epistelaris.com}") String appUrl) {
+                                    @Value("${app.public-url:https://epistelaris.com}") String appUrl,
+                                    @Value("${app.mail.from:}") String fromEmail) {
         this.mailSender = mailSender;
         this.appUrl = appUrl;
+        this.fromEmail = fromEmail;
     }
 
     public void sendCollaboratorInvitation(String toEmail, String inviterName, String experimentTitle,
                                            CollaboratorRole role) {
         try {
             SimpleMailMessage mail = new SimpleMailMessage();
+            if (!fromEmail.isBlank()) mail.setFrom(fromEmail);
             mail.setTo(toEmail);
             mail.setSubject("Te han invitado a colaborar en un estudio en Epistelaris");
             mail.setText(buildBody(inviterName, experimentTitle, role));

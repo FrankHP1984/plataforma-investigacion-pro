@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import Sidebar from '../../components/layout/Sidebar'
 import { searchOrganizations, createOrganization } from '../../api/organizations'
-import { claimOrganization } from '../../api/affiliations'
+import { getMyVerificationRequests, getRepresentedOrganizations, organizationLogoUrl } from '../../api/organizationVerification'
+import { VerificationRequestModal, MyVerificationRequests, RepresentedOrganizations } from './OrganizationVerification'
 import styles from './Organizations.module.css'
 
 const TYPE_LABELS = {
@@ -56,23 +57,35 @@ export default function Organizations() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page])
 
-  // Fase D: reclamar una organización del catálogo para poder aprobar sus afiliaciones. El
-  // backend solo lo permite si el correo pertenece al dominio institucional y nadie la ha
-  // reclamado todavía; aquí basta con mostrar el motivo cuando lo rechaza.
-  const [claimFeedback, setClaimFeedback] = useState(null)
+  // Verificación de entidades: mis solicitudes y las entidades que ya represento.
+  const [requests, setRequests] = useState([])
+  const [represented, setRepresented] = useState([])
+  const [verifyOrg, setVerifyOrg] = useState(null)
 
-  const handleClaim = async (org) => {
-    if (!window.confirm(
-      `¿Reclamar la administración de ${org.name}? Pasarás a ser quien aprueba o rechaza las `
-      + 'solicitudes de afiliación de los estudios a esta institución.'
-    )) return
+  const loadVerification = useCallback(async () => {
     try {
-      await claimOrganization(org.id)
-      setClaimFeedback({ id: org.id, ok: true, message: 'Ya administras esta organización.' })
+      const [mine, reps] = await Promise.all([getMyVerificationRequests(), getRepresentedOrganizations()])
+      setRequests(mine || [])
+      setRepresented(reps || [])
     } catch (error) {
-      setClaimFeedback({ id: org.id, ok: false, message: error.message || 'No se pudo reclamar' })
+      console.error('Error loading verification requests:', error)
     }
+  }, [])
+
+  useEffect(() => { loadVerification() }, [loadVerification])
+
+  const upsertRequest = (updated) => {
+    setRequests((prev) => [updated, ...prev.filter((r) => r.id !== updated.id)])
   }
+
+  const updateRepresented = (updated) => {
+    setRepresented((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
+    setResult((prev) => ({ ...prev, content: prev.content.map((o) => (o.id === updated.id ? updated : o)) }))
+  }
+
+  const canRequestVerification = (org) =>
+    !represented.some((o) => o.id === org.id)
+    && !requests.some((r) => r.organizationId === org.id && ['AWAITING_REQUIREMENTS', 'UNDER_REVIEW'].includes(r.status))
 
   const openCreateModal = () => {
     setForm({ ...initialForm, name: query })
@@ -115,6 +128,9 @@ export default function Organizations() {
         </div>
 
         <div className={styles.pageContent}>
+          <RepresentedOrganizations organizations={represented} onChange={updateRepresented} />
+          <MyVerificationRequests requests={requests} onChange={upsertRequest} />
+
           <div className={styles.searchRow}>
             <input
               className={styles.searchInput}
@@ -141,7 +157,9 @@ export default function Organizations() {
             ) : (
               result.content.map((org) => (
                 <div className={styles.orgRow} key={org.id}>
-                  <IconSearch />
+                  {organizationLogoUrl(org)
+                    ? <img className={styles.orgLogo} src={organizationLogoUrl(org)} alt="" />
+                    : <IconSearch />}
                   <div className={styles.orgInfo}>
                     <div className={styles.orgName}>{org.name}</div>
                     <div className={styles.orgMeta}>
@@ -153,20 +171,14 @@ export default function Organizations() {
                   <span className={`${styles.badge} ${org.verified ? styles.badgeVerified : styles.badgePending}`}>
                     {org.verified ? 'Verificada' : 'Pendiente de verificar'}
                   </span>
-                  <button
-                    className={styles.btnGhost}
-                    title="Reclamar la administración de esta organización"
-                    onClick={() => handleClaim(org)}
-                  >
-                    Reclamar
-                  </button>
-                  {claimFeedback?.id === org.id && (
-                    <span
-                      className={styles.orgMeta}
-                      style={{ color: claimFeedback.ok ? 'var(--cyan)' : 'var(--danger)' }}
+                  {canRequestVerification(org) && (
+                    <button
+                      className={`${styles.btnGhost} ${styles.rowAction}`}
+                      title="Solicitar ser representante verificado de esta organización"
+                      onClick={() => setVerifyOrg(org)}
                     >
-                      {claimFeedback.message}
-                    </span>
+                      Soy representante
+                    </button>
                   )}
                 </div>
               ))
@@ -194,6 +206,17 @@ export default function Organizations() {
           )}
         </div>
       </div>
+
+      {verifyOrg && (
+        <VerificationRequestModal
+          org={verifyOrg}
+          onClose={() => setVerifyOrg(null)}
+          onCreated={(created) => {
+            upsertRequest(created)
+            setVerifyOrg(null)
+          }}
+        />
+      )}
 
       {createModal && (
         <div className={styles.modalOverlay} onClick={(e) => e.target === e.currentTarget && setCreateModal(false)}>

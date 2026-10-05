@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../api/client'
 import { useAuthContext } from '../../context/AuthContext'
 import { syncUser, fetchMe } from '../../api/users'
+import { readPendingInvite } from '../../utils/pendingInvite'
 
 export default function AuthCallback() {
   const [status, setStatus] = useState('processing')
@@ -43,6 +44,20 @@ export default function AuthCallback() {
         }
 
         if (!session) throw new Error('No se pudo establecer la sesión')
+
+        // Vuelta desde el correo de confirmación de alguien que se estaba inscribiendo con una
+        // invitación: se da de alta como PARTICIPANTE y vuelve a la invitación para terminar.
+        const inviteToken = new URLSearchParams(window.location.search).get('invite')
+          || readPendingInvite()?.token
+        if (inviteToken) {
+          const pending = readPendingInvite(inviteToken)
+          const profile = await syncUser('PARTICIPANT', pending?.firstName || '', pending?.lastName || '')
+            .then(() => fetchMe())
+          setUser(profile)
+          setStatus('success')
+          setTimeout(() => navigate(`/invite/${encodeURIComponent(inviteToken)}`), 1000)
+          return
+        }
 
         try {
           const profile = await fetchMe()

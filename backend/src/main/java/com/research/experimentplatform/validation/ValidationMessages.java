@@ -202,6 +202,8 @@ public final class ValidationMessages {
     public static final String TIPO_ORGANIZACION_OBLIGATORIO = "El tipo de organización es obligatorio";
     public static final String ORGANIZACION_NO_ENCONTRADA = "Organization not found";
     public static final String ORGANIZACION_PADRE_NO_ENCONTRADA = "La organización padre indicada no existe";
+    public static final String ORGANIZACION_RETIRADA =
+            "Esta organización se ha retirado del catálogo";
     public static final String ORGANIZACION_ROR_ID_DUPLICADO = "Ya existe una organización con ese ror_id";
 
     // --- Equipo de investigacion (Fase C) ---
@@ -241,11 +243,69 @@ public final class ValidationMessages {
     public static final String AFILIACION_YA_RESUELTA = "Esa solicitud de afiliación ya fue resuelta";
     public static final String AFILIACION_NO_ERES_ADMIN =
             "Solo un administrador de esa organización puede resolver sus afiliaciones";
-    public static final String ORGANIZACION_SIN_WEB_NO_RECLAMABLE =
-            "Esta organización no tiene sitio web registrado, así que no puede reclamarse por dominio de correo";
-    public static final String ORGANIZACION_DOMINIO_NO_COINCIDE =
-            "Tu correo no pertenece al dominio de esta organización";
-    public static final String ORGANIZACION_YA_TIENE_ADMIN =
-            "Esta organización ya tiene administrador: pídele que te dé acceso";
-    public static final String ORGANIZACION_YA_LA_ADMINISTRAS = "Ya administras esta organización";
+
+    // --- Verificacion de entidades (V27) ---
+    public static final String VERIFICACION_NO_ENCONTRADA = "Verification request not found";
+    public static final String VERIFICACION_NO_ES_TUYA = "Esa solicitud de verificación no es tuya";
+    public static final String VERIFICACION_CORREO_OBLIGATORIO = "Debes indicar tu correo institucional";
+    public static final String VERIFICACION_CORREO_INVALIDO = "El correo institucional no es válido";
+    public static final String VERIFICACION_CARGO_OBLIGATORIO = "Debes indicar tu cargo en la entidad";
+    public static final String VERIFICACION_JUSTIFICACION_OBLIGATORIA =
+            "Explica brevemente por qué representas a esta entidad";
+    public static final String VERIFICACION_TEXTO_DEMASIADO_LARGO = "El texto supera la longitud máxima";
+    public static final String VERIFICACION_NOTA_OBLIGATORIA = "Indica el motivo";
+    public static final String VERIFICACION_ORGANIZACION_SIN_WEB =
+            "Esta organización no tiene sitio web registrado, así que no podemos comprobar el dominio "
+                    + "de tu correo institucional. Escríbenos desde el formulario de contacto.";
+    public static final String VERIFICACION_DOMINIO_NO_COINCIDE =
+            "El correo institucional debe pertenecer al dominio de la organización";
+    public static final String VERIFICACION_YA_SOLICITADA =
+            "Ya tienes una solicitud de verificación en curso para esta organización";
+    public static final String VERIFICACION_YA_ERES_REPRESENTANTE =
+            "Ya eres representante verificado de esta organización";
+    public static final String VERIFICACION_NO_EDITABLE = "Esa solicitud ya no admite cambios";
+    public static final String VERIFICACION_CORREO_YA_CONFIRMADO = "El correo institucional ya está confirmado";
+    public static final String VERIFICACION_CODIGO_INCORRECTO = "El código no es correcto";
+    public static final String VERIFICACION_CODIGO_CADUCADO = "El código ha caducado: pide uno nuevo";
+    public static final String VERIFICACION_DEMASIADOS_INTENTOS =
+            "Has superado el número de intentos: pide un código nuevo";
+    public static final String VERIFICACION_REENVIO_DEMASIADO_PRONTO =
+            "Espera un minuto antes de pedir otro código";
+    public static final String VERIFICACION_DOCUMENTO_OBLIGATORIO = "Debes adjuntar el documento firmado";
+    public static final String VERIFICACION_DOCUMENTO_NO_PDF = "El documento firmado debe ser un PDF";
+    public static final String VERIFICACION_DOCUMENTO_DEMASIADO_GRANDE = "El documento no puede superar los 5 MB";
+    public static final String VERIFICACION_NO_EN_REVISION = "Esa solicitud no está pendiente de revisión";
+    public static final String VERIFICACION_NO_APROBADA = "Esa solicitud no está aprobada";
+    public static final String VERIFICACION_SIN_DOCUMENTO = "Esa solicitud no tiene documento";
+
+    // --- Logo de la organizacion ---
+    public static final String LOGO_SOLO_REPRESENTANTES =
+            "Solo un representante verificado de esta organización puede cambiar su logo";
+    public static final String LOGO_ORGANIZACION_NO_VERIFICADA =
+            "Solo las organizaciones verificadas pueden tener logo";
+    public static final String LOGO_OBLIGATORIO = "Debes adjuntar una imagen";
+    public static final String LOGO_FORMATO_NO_ADMITIDO = "El logo debe ser una imagen PNG, JPG o WebP";
+    public static final String LOGO_DEMASIADO_GRANDE = "El logo no puede superar los 256 KB";
+    public static final String LOGO_NO_ENCONTRADO = "Logo not found";
+
+    // --- Panel de administracion ---
+    public static final String ADMIN_MOTIVO_OBLIGATORIO = "Indica el motivo: quedará en el registro de administración";
+    public static final String ADMIN_USUARIO_NO_ENCONTRADO = "User not found";
+    public static final String ADMIN_NO_A_TI_MISMO = "No puedes aplicarte esta acción a ti mismo";
+    public static final String ADMIN_ROL_NO_ASIGNABLE =
+            "Desde el panel solo se puede alternar entre investigador, TESTER y ADMIN";
+    public static final String ADMIN_PARTICIPANTE_NO_CAMBIA_ROL =
+            "Las cuentas de participante no pueden cambiar de rol: tienen otro tipo de datos asociados";
+    public static final String ADMIN_ROL_SIN_CAMBIO = "La cuenta ya tiene ese rol";
+    public static final String ADMIN_ULTIMO_ADMIN = "No se puede retirar el rol al último ADMIN de la plataforma";
+    public static final String ADMIN_SUSPENDER_ADMIN = "Para suspender a un ADMIN, quítale antes el rol";
+    public static final String ADMIN_YA_SUSPENDIDA = "La cuenta ya está suspendida";
+    public static final String ADMIN_NO_SUSPENDIDA = "La cuenta no está suspendida";
+    public static final String ADMIN_CUENTA_SUSPENDIDA =
+            "Tu cuenta está suspendida. Si crees que es un error, escríbenos a través del formulario de contacto.";
+    public static final String ADMIN_ORGANIZACION_RETIRADA_NO_EDITABLE = "Esa organización está retirada";
+    public static final String ADMIN_FUSION_MISMA_ORGANIZACION = "No se puede fusionar una organización consigo misma";
+    public static final String ADMIN_JERARQUIA_CICLICA =
+            "Esa organización padre crearía un ciclo en la jerarquía";
+    public static final String ADMIN_ROR_DUPLICADO = "Ya hay otra organización con ese identificador ROR";
 }

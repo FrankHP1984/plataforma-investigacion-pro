@@ -160,6 +160,62 @@
   color: var(--muted);
 }
 
+.declared {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+/* Entidades verificadas que respaldan el estudio */
+.verifiedOrgs {
+  background: rgba(0, 212, 170, 0.06);
+  border: 1px solid rgba(0, 212, 170, 0.3);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 0 0 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.verifiedOrg {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.verifiedOrgLogo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 8px;
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+.verifiedOrgName {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.verifiedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cyan);
+  margin-top: 0.125rem;
+}
+
+.verifiedNote {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
 .trustBadges {
   display: flex;
   gap: 0.625rem;
@@ -182,11 +238,73 @@
   padding: 3rem 0 3.75rem;
 }
 
-.stepIndicatorRow {
+.stepper {
+  list-style: none;
   display: flex;
+  margin: 0 0 1.75rem;
+  padding: 0;
+}
+
+.stepperItem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0;
-  margin-bottom: 1.75rem;
+  gap: 0.5rem;
+  position: relative;
+}
+
+/* Linea que une cada paso con el anterior */
+.stepperItem + .stepperItem::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  right: 50%;
+  width: 100%;
+  height: 1px;
+  background: var(--border);
+  z-index: 0;
+}
+
+.stepperItem.done + .stepperItem::before,
+.stepperItem.done + .stepperItem.done::before {
+  background: rgba(0, 212, 170, 0.3);
+}
+
+.stepperItem .stepDot {
+  position: relative;
+  z-index: 1;
+}
+
+.stepperItem.done .stepDot {
+  background: rgba(0, 212, 170, 0.15);
+  border: 1px solid rgba(0, 212, 170, 0.3);
+  color: var(--cyan);
+}
+
+.stepperItem.active .stepDot {
+  background: linear-gradient(135deg, var(--violet), #5A3BD4);
+  border: none;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(108, 77, 230, 0.4);
+}
+
+.stepperItem.pending .stepDot {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.stepperLabel {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: center;
+}
+
+.stepperItem.active .stepperLabel {
+  color: var(--text);
+  font-weight: 700;
 }
 
 .stepDot {
@@ -200,56 +318,6 @@
   font-weight: 700;
   flex-shrink: 0;
   transition: all 0.3s;
-}
-
-.stepDot.done {
-  background: rgba(0, 212, 170, 0.15);
-  border: 1px solid rgba(0, 212, 170, 0.3);
-  color: var(--cyan);
-}
-
-.stepDot.active {
-  background: linear-gradient(135deg, var(--violet), #5A3BD4);
-  border: none;
-  color: #fff;
-  box-shadow: 0 4px 14px rgba(108, 77, 230, 0.4);
-}
-
-.stepDot.pending {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--muted);
-}
-
-.stepLine {
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-  transition: background 0.3s;
-}
-
-.stepLine.done {
-  background: rgba(0, 212, 170, 0.3);
-}
-
-.stepLabels {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 1.75rem;
-  margin-top: -1.125rem;
-}
-
-.stepLabelItem {
-  font-size: 10.5px;
-  color: var(--muted);
-  font-weight: 500;
-  text-align: center;
-  width: 28px;
-  transition: color 0.3s;
-}
-
-.stepLabelItem.active {
-  color: var(--text);
 }
 
 .formCard {
@@ -376,7 +444,7 @@
 
 .btnPrimary {
   composes: btnBase;
-  background: linear-gradient(135deg, var(--violet), var(--violet-dark));
+  background: linear-gradient(135deg, var(--violet), var(--violet-d));
   color: white;
   border: none;
   font-weight: 700;
@@ -443,6 +511,214 @@
   margin-bottom: 1rem;
 }
 
+.btnDanger {
+  composes: btnBase;
+  background: rgba(224, 92, 107, 0.12);
+  border: 1px solid rgba(224, 92, 107, 0.4);
+  color: #F87171;
+  font-weight: 700;
+}
+.btnDanger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--cyan);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.noticeMessage {
+  background: rgba(108, 77, 230, 0.08);
+  border: 1px solid rgba(108, 77, 230, 0.25);
+  border-radius: 10px;
+  padding: 0.875rem 1rem;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+/* Guia del primer paso */
+.howList {
+  margin: 0 0 1.25rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.howList strong {
+  color: var(--text);
+}
+
+.rightsBox {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  background: rgba(0, 212, 170, 0.06);
+  border: 1px solid rgba(0, 212, 170, 0.2);
+  border-radius: 10px;
+  padding: 0.875rem 1rem;
+}
+
+.rightsBox strong {
+  color: var(--text);
+}
+
+.declineConfirm {
+  margin-top: 1.25rem;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.declineConfirm .formActions {
+  margin-top: 0.75rem;
+}
+
+/* Consentimiento: el texto real, desplazable dentro de la tarjeta */
+.consentBox {
+  max-height: 340px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.125rem;
+  margin-bottom: 1.25rem;
+}
+
+.consentBox:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Cuenta: nuevo / ya tengo cuenta */
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5625rem 0.75rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tabActive {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.formInput[readonly] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Tras inscribirse */
+.guideTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.625rem;
+}
+
+.guideList {
+  margin: 0 0 1.5rem;
+  padding-left: 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.guideList strong {
+  color: var(--text);
+}
+
+.successCard .formActions {
+  justify-content: center;
+}
+
+/* Pantallas de estado (carga, caducada, rechazada...) */
+.centered {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  color: var(--text);
+}
+
+.statusCard {
+  max-width: 460px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 2rem 1.75rem;
+}
+
+.statusCard .logo {
+  margin-bottom: 1.75rem;
+}
+
+.statusTitle {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.75rem;
+}
+
+.statusBody {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.statusLink {
+  font-size: 13px;
+  color: var(--cyan);
+}
+
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;
@@ -456,5 +732,26 @@
   
   .right {
     padding: 1rem 0 3rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .layout {
+    padding: 0 1rem;
+  }
+
+  .formBody,
+  .formCardHeader {
+    padding-left: 1.125rem;
+    padding-right: 1.125rem;
+  }
+
+  .formRow {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .formActions {
+    flex-direction: column-reverse;
   }
 }
