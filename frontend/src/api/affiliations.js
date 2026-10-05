@@ -23,6 +23,3 @@ export const approveAffiliation = (linkId) =>
 export const rejectAffiliation = (linkId) =>
   api.post(`/organization-affiliations/${linkId}/reject`).then((r) => r.data)
 
-// Reclamar una organización sin administrador, por dominio de correo institucional.
-export const claimOrganization = (organizationId) =>
-  api.post(`/organizations/${organizationId}/claim`).then((r) => r.data)

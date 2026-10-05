@@ -78,6 +78,29 @@ describe('ParticipantInvite', () => {
     expect(screen.queryByLabelText('Elige una contraseña')).not.toBeInTheDocument()
   })
 
+  it('sin entidades verificadas no muestra el sello y marca la institución como declarada', async () => {
+    renderInvite()
+
+    expect(await screen.findByText(/Universidad de Prueba/)).toBeInTheDocument()
+    expect(screen.getByText('(declarada)')).toBeInTheDocument()
+    expect(screen.queryByText('Entidad verificada')).not.toBeInTheDocument()
+  })
+
+  it('muestra el sello y el logo de las entidades verificadas que respaldan el estudio', async () => {
+    invitationsApi.getInvitation.mockResolvedValue({
+      ...invitacion,
+      verifiedOrganizations: [
+        { id: 50, name: 'Universidad Complutense de Madrid', logoUpdatedAt: '2026-10-01T10:00:00' },
+      ],
+    })
+    renderInvite()
+
+    expect(await screen.findByText('Universidad Complutense de Madrid')).toBeInTheDocument()
+    expect(screen.getByText('Entidad verificada')).toBeInTheDocument()
+    expect(screen.getByAltText('Logo de Universidad Complutense de Madrid'))
+      .toHaveAttribute('src', '/api/organizations/50/logo?v=2026-10-01T10%3A00%3A00')
+  })
+
   it('muestra el texto real del consentimiento y exige marcarlo', async () => {
     const user = userEvent.setup()
     renderInvite()

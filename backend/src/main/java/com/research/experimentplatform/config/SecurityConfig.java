@@ -54,6 +54,8 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/invitations/*").permitAll()
                         // Rechazar tampoco exige cuenta: basta con tener el enlace de la invitacion
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/invitations/*/decline").permitAll()
+                        // El logo de una organizacion aparece en la pagina publica de invitacion
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/organizations/*/logo").permitAll()
                         // El formulario de contacto de la Landing lo rellena gente sin cuenta todavía
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/contact").permitAll()
                         // /api/users/sync requiere token válido de Supabase pero no rol específico

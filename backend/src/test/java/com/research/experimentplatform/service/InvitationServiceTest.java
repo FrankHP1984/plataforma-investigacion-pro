@@ -10,7 +10,11 @@ import com.research.experimentplatform.exception.ForbiddenException;
 import com.research.experimentplatform.model.ConsentDocumentVersion;
 import com.research.experimentplatform.model.Enrollment;
 import com.research.experimentplatform.model.DesignType;
+import com.research.experimentplatform.model.AffiliationStatus;
 import com.research.experimentplatform.model.Experiment;
+import com.research.experimentplatform.model.ExperimentOrganizationLink;
+import com.research.experimentplatform.model.Organization;
+import com.research.experimentplatform.model.OrganizationType;
 import com.research.experimentplatform.model.ExperimentStatus;
 import com.research.experimentplatform.model.Invitation;
 import com.research.experimentplatform.model.InvitationStatus;
@@ -19,6 +23,7 @@ import com.research.experimentplatform.model.Participant;
 import com.research.experimentplatform.model.User;
 import com.research.experimentplatform.model.UserRole;
 import com.research.experimentplatform.repository.EnrollmentRepository;
+import com.research.experimentplatform.repository.ExperimentOrganizationLinkRepository;
 import com.research.experimentplatform.repository.ExperimentRepository;
 import com.research.experimentplatform.repository.GroupRepository;
 import com.research.experimentplatform.repository.InvitationRepository;
@@ -33,6 +38,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -72,6 +78,8 @@ class InvitationServiceTest {
     private ConsentDocumentService consentDocumentService;
     @Mock
     private ParticipantInvitationMailService mailService;
+    @Mock
+    private ExperimentOrganizationLinkRepository organizationLinkRepository;
 
     private InvitationService invitationService;
 
@@ -85,7 +93,8 @@ class InvitationServiceTest {
         InvitationValidator invitationValidator = new InvitationValidator(invitationRepository);
         invitationService = new InvitationService(invitationRepository, experimentRepository, groupRepository,
                 userRepository, participantRepository, enrollmentRepository, enrollmentService,
-                allocationService, ownershipChecker, invitationValidator, consentDocumentService, mailService);
+                allocationService, ownershipChecker, invitationValidator, consentDocumentService, mailService,
+                organizationLinkRepository);
 
         investigador = new User("supa-inv-1", "investigador@test.com", UserRole.RESEARCHER);
         investigador.setId(1L);
@@ -412,6 +421,31 @@ class InvitationServiceTest {
         when(invitationRepository.findByToken("tok")).thenReturn(Optional.of(invitacion));
 
         assertEquals(InvitationStatus.EXPIRED, invitationService.getInvitationByToken("tok").getStatus());
+    }
+
+    // El sello solo sale de afiliaciones aprobadas en organizaciones verificadas; la institucion
+    // que el investigador escribe en su perfil se sigue mostrando, pero como texto declarado.
+    @Test
+    void getInvitationByToken_incluyeLasEntidadesVerificadasQueRespaldanElEstudio() {
+        Invitation invitacion = new Invitation(experimento, "participante@test.com", null,
+                LocalDateTime.now().plusDays(7));
+        invitacion.setToken("tok");
+        investigador.setInstitution("Universidad Inventada");
+        Organization ucm = new Organization("Universidad Complutense de Madrid", OrganizationType.UNIVERSITY, "ES", true);
+        ucm.setId(50L);
+        ucm.setLogoUpdatedAt(LocalDateTime.now());
+        ExperimentOrganizationLink aprobada = new ExperimentOrganizationLink(experimento, ucm, investigador);
+        aprobada.setStatus(AffiliationStatus.APPROVED);
+        when(invitationRepository.findByToken("tok")).thenReturn(Optional.of(invitacion));
+        when(organizationLinkRepository.findByExperimentIdAndStatusAndOrganizationVerifiedTrue(
+                1L, AffiliationStatus.APPROVED)).thenReturn(List.of(aprobada));
+
+        InvitationDTO dto = invitationService.getInvitationByToken("tok");
+
+        assertEquals(1, dto.getVerifiedOrganizations().size());
+        assertEquals(50L, dto.getVerifiedOrganizations().get(0).id());
+        assertNotNull(dto.getVerifiedOrganizations().get(0).logoUpdatedAt());
+        assertEquals("Universidad Inventada", dto.getResearcherInstitution());
     }
 
     private void prepararCreacion() {

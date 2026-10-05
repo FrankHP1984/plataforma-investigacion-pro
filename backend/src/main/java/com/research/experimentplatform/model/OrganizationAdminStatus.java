@@ -4,10 +4,14 @@ package com.research.experimentplatform.model;
 // aprobar o rechazar afiliaciones en nombre de la institucion.
 public enum OrganizationAdminStatus {
 
-    // Ha solicitado administrar la organizacion pero todavia no esta confirmado. Reservado para
-    // el caso en que la organizacion ya tiene administradores y estos deben avalar al nuevo.
+    // Sin autoridad. Es el estado de los administradores heredados de la antigua reclamacion
+    // automatica por dominio (V27), que no pasaron por la verificacion de Epistelaris.
     PENDING,
 
-    // Puede resolver las solicitudes de afiliacion de esa organizacion.
-    ACTIVE
+    // Representante autorizado por Epistelaris: puede resolver las solicitudes de afiliacion de
+    // esa organizacion y gestionar su logo.
+    ACTIVE,
+
+    // Autorizacion retirada por Epistelaris.
+    REVOKED
 }

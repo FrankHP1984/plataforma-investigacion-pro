@@ -16,6 +16,8 @@ public interface OrganizationAdminRepository extends JpaRepository<OrganizationA
 
     Optional<OrganizationAdmin> findByOrganizationIdAndUserSupabaseId(Long organizationId, String supabaseId);
 
+    Optional<OrganizationAdmin> findByOrganizationIdAndUserId(Long organizationId, Long userId);
+
     // Organizaciones que administra un investigador, para su bandeja de solicitudes.
     List<OrganizationAdmin> findByUserSupabaseIdAndStatus(String supabaseId, OrganizationAdminStatus status);
 

@@ -30,3 +30,8 @@ spring.mail.password=TU_PASSWORD_SMTP
 spring.mail.properties.mail.smtp.auth=true
 spring.mail.properties.mail.smtp.starttls.enable=true
 contact.to-email=info@epistelaris.com
+
+# --- Subida de ficheros (documento firmado de verificacion de entidades, logos) ---
+# El limite fino lo aplica cada servicio (5 MB el PDF, 256 KB el logo); esto solo corta antes.
+spring.servlet.multipart.max-file-size=6MB
+spring.servlet.multipart.max-request-size=7MB

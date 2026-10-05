@@ -241,11 +241,48 @@ public final class ValidationMessages {
     public static final String AFILIACION_YA_RESUELTA = "Esa solicitud de afiliación ya fue resuelta";
     public static final String AFILIACION_NO_ERES_ADMIN =
             "Solo un administrador de esa organización puede resolver sus afiliaciones";
-    public static final String ORGANIZACION_SIN_WEB_NO_RECLAMABLE =
-            "Esta organización no tiene sitio web registrado, así que no puede reclamarse por dominio de correo";
-    public static final String ORGANIZACION_DOMINIO_NO_COINCIDE =
-            "Tu correo no pertenece al dominio de esta organización";
-    public static final String ORGANIZACION_YA_TIENE_ADMIN =
-            "Esta organización ya tiene administrador: pídele que te dé acceso";
-    public static final String ORGANIZACION_YA_LA_ADMINISTRAS = "Ya administras esta organización";
+
+    // --- Verificacion de entidades (V27) ---
+    public static final String VERIFICACION_NO_ENCONTRADA = "Verification request not found";
+    public static final String VERIFICACION_NO_ES_TUYA = "Esa solicitud de verificación no es tuya";
+    public static final String VERIFICACION_CORREO_OBLIGATORIO = "Debes indicar tu correo institucional";
+    public static final String VERIFICACION_CORREO_INVALIDO = "El correo institucional no es válido";
+    public static final String VERIFICACION_CARGO_OBLIGATORIO = "Debes indicar tu cargo en la entidad";
+    public static final String VERIFICACION_JUSTIFICACION_OBLIGATORIA =
+            "Explica brevemente por qué representas a esta entidad";
+    public static final String VERIFICACION_TEXTO_DEMASIADO_LARGO = "El texto supera la longitud máxima";
+    public static final String VERIFICACION_NOTA_OBLIGATORIA = "Indica el motivo";
+    public static final String VERIFICACION_ORGANIZACION_SIN_WEB =
+            "Esta organización no tiene sitio web registrado, así que no podemos comprobar el dominio "
+                    + "de tu correo institucional. Escríbenos desde el formulario de contacto.";
+    public static final String VERIFICACION_DOMINIO_NO_COINCIDE =
+            "El correo institucional debe pertenecer al dominio de la organización";
+    public static final String VERIFICACION_YA_SOLICITADA =
+            "Ya tienes una solicitud de verificación en curso para esta organización";
+    public static final String VERIFICACION_YA_ERES_REPRESENTANTE =
+            "Ya eres representante verificado de esta organización";
+    public static final String VERIFICACION_NO_EDITABLE = "Esa solicitud ya no admite cambios";
+    public static final String VERIFICACION_CORREO_YA_CONFIRMADO = "El correo institucional ya está confirmado";
+    public static final String VERIFICACION_CODIGO_INCORRECTO = "El código no es correcto";
+    public static final String VERIFICACION_CODIGO_CADUCADO = "El código ha caducado: pide uno nuevo";
+    public static final String VERIFICACION_DEMASIADOS_INTENTOS =
+            "Has superado el número de intentos: pide un código nuevo";
+    public static final String VERIFICACION_REENVIO_DEMASIADO_PRONTO =
+            "Espera un minuto antes de pedir otro código";
+    public static final String VERIFICACION_DOCUMENTO_OBLIGATORIO = "Debes adjuntar el documento firmado";
+    public static final String VERIFICACION_DOCUMENTO_NO_PDF = "El documento firmado debe ser un PDF";
+    public static final String VERIFICACION_DOCUMENTO_DEMASIADO_GRANDE = "El documento no puede superar los 5 MB";
+    public static final String VERIFICACION_NO_EN_REVISION = "Esa solicitud no está pendiente de revisión";
+    public static final String VERIFICACION_NO_APROBADA = "Esa solicitud no está aprobada";
+    public static final String VERIFICACION_SIN_DOCUMENTO = "Esa solicitud no tiene documento";
+
+    // --- Logo de la organizacion ---
+    public static final String LOGO_SOLO_REPRESENTANTES =
+            "Solo un representante verificado de esta organización puede cambiar su logo";
+    public static final String LOGO_ORGANIZACION_NO_VERIFICADA =
+            "Solo las organizaciones verificadas pueden tener logo";
+    public static final String LOGO_OBLIGATORIO = "Debes adjuntar una imagen";
+    public static final String LOGO_FORMATO_NO_ADMITIDO = "El logo debe ser una imagen PNG, JPG o WebP";
+    public static final String LOGO_DEMASIADO_GRANDE = "El logo no puede superar los 256 KB";
+    public static final String LOGO_NO_ENCONTRADO = "Logo not found";
 }

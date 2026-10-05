@@ -19,6 +19,9 @@ import McpIntegration      from '../pages/researcher/McpIntegration'
 import Organizations       from '../pages/researcher/Organizations'
 import Invitations         from '../pages/researcher/Invitations'
 
+// Epistelaris (rol ADMIN)
+import VerificationReview  from '../pages/admin/VerificationReview'
+
 // Participant pages
 import DashboardParticipant from '../pages/participant/DashboardParticipant'
 import Questionnaire        from '../pages/participant/Questionnaire'
@@ -29,9 +32,10 @@ import NotFound from '../pages/errors/NotFound'
 
 // Una cuenta TESTER es funcionalmente un investigador (ver PLAN_BANCO_DE_PRUEBAS.md): el backend
 // ya la admite en los endpoints de RESEARCHER, asi que el router tiene que dejarla pasar igual.
-// Sin esto, un TESTER acababa en /404 nada mas iniciar sesion.
+// Sin esto, un TESTER acababa en /404 nada mas iniciar sesion. Lo mismo para ADMIN: el equipo de
+// Epistelaris usa la aplicacion como investigador y ademas tiene sus paginas de revision.
 const ROLES_EQUIVALENTES = {
-  RESEARCHER: ['RESEARCHER', 'TESTER'],
+  RESEARCHER: ['RESEARCHER', 'TESTER', 'ADMIN'],
 }
 
 function PrivateRoute({ children, role }) {
@@ -88,6 +92,11 @@ export default function AppRouter() {
       } />
       <Route path="/invitaciones" element={
         <PrivateRoute role="RESEARCHER"><Invitations /></PrivateRoute>
+      } />
+
+      {/* Epistelaris */}
+      <Route path="/admin/verificaciones" element={
+        <PrivateRoute role="ADMIN"><VerificationReview /></PrivateRoute>
       } />
 
       {/* Participant */}
