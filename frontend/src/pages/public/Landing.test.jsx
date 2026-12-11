@@ -32,10 +32,10 @@ beforeAll(() => {
 
 afterEach(() => vi.restoreAllMocks())
 
-function renderLanding() {
+function renderLanding(initialEntries = ['/']) {
   return render(
     <HelmetProvider>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={initialEntries}>
         <AuthProvider>
           <Landing />
         </AuthProvider>
@@ -85,5 +85,20 @@ describe('Landing — acceso y registro', () => {
 
     expect(screen.getByLabelText(/nombre completo/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /crear cuenta gratuita/i })).toBeInTheDocument()
+  })
+
+  it('al volver de un enlace de confirmación fallido abre el login con el aviso', async () => {
+    renderLanding(['/?error=signup-incomplete'])
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Tu email está confirmado, pero no pudimos terminar de crear tu cuenta. Inicia sesión para completarla.'
+    )
+    expect(screen.getByText('Bienvenido de nuevo')).toBeInTheDocument()
+  })
+
+  it('ignora códigos de error desconocidos en la URL', () => {
+    renderLanding(['/?error=otra-cosa'])
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

@@ -148,7 +148,13 @@ function useFadeIn() {
 }
 
 // ─── Auth Modal ───────────────────────────────────────────────
-function AuthModal({ isOpen, initialTab, onClose }) {
+// Mensajes para los errores con los que AuthCallback devuelve al usuario a la landing
+const AUTH_REDIRECT_NOTICES = {
+  'confirmation-failed': 'El enlace de confirmación no es válido o ha caducado. Si ya confirmaste tu email, inicia sesión; si no, regístrate de nuevo para recibir otro enlace.',
+  'signup-incomplete': 'Tu email está confirmado, pero no pudimos terminar de crear tu cuenta. Inicia sesión para completarla.',
+}
+
+function AuthModal({ isOpen, initialTab, onClose, notice }) {
   const [tab, setTab]                 = useState(initialTab)
   const [name, setName]               = useState('')
   const [email, setEmail]             = useState('')
@@ -222,7 +228,7 @@ function AuthModal({ isOpen, initialTab, onClose }) {
           >Iniciar sesión</button>
         </div>
 
-        {error && <div className={styles.formError}>{error}</div>}
+        {(error || notice) && <div className={styles.formError} role="alert">{error || notice}</div>}
 
         {tab === 'signup' ? (
           <form onSubmit={handleSignup}>
@@ -275,14 +281,27 @@ function AuthModal({ isOpen, initialTab, onClose }) {
 // ─── Landing Page ─────────────────────────────────────────────
 export default function Landing() {
   // ?login=1 abre directamente el acceso (lo usan, p.ej., los participantes que vuelven desde su invitación)
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [modalOpen, setModalOpen] = useState(() => searchParams.get('login') === '1')
   const [modalTab, setModalTab]   = useState(() => (searchParams.get('login') === '1' ? 'login' : 'signup'))
+  const [authNotice, setAuthNotice] = useState(null)
   const { user, isAuthenticated, logout } = useAuthContext()
   const navigate = useNavigate()
 
   const openModal = (tab) => { setModalTab(tab); setModalOpen(true) }
-  const closeModal = () => setModalOpen(false)
+  const closeModal = () => { setModalOpen(false); setAuthNotice(null) }
+
+  // AuthCallback redirige aquí con ?error=... cuando falla la confirmación del email
+  useEffect(() => {
+    const notice = AUTH_REDIRECT_NOTICES[searchParams.get('error')]
+    if (!notice) return
+    setAuthNotice(notice)
+    openModal('login')
+    const rest = new URLSearchParams(searchParams)
+    rest.delete('error')
+    setSearchParams(rest, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleLogout = async () => {
     await logout()
@@ -690,7 +709,7 @@ export default function Landing() {
       </footer>
 
       {/* ─── AUTH MODAL ─── */}
-      <AuthModal isOpen={modalOpen} initialTab={modalTab} onClose={closeModal} />
+      <AuthModal isOpen={modalOpen} initialTab={modalTab} onClose={closeModal} notice={authNotice} />
     </div>
   )
 }

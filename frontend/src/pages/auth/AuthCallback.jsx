@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../api/client'
 import { useAuthContext } from '../../context/AuthContext'
 import { syncUser, fetchMe } from '../../api/users'
+import { syncResearcher } from '../../api/researcherSignup'
 import { readPendingInvite } from '../../utils/pendingInvite'
 
 export default function AuthCallback() {
@@ -13,6 +14,7 @@ export default function AuthCallback() {
 
   useEffect(() => {
     const confirmar = async () => {
+      let session = null
       try {
         // Al cargar esta página, supabase-js ya detecta el access_token del hash
         // de la URL por su cuenta (detectSessionInUrl) y lo retira del hash antes
@@ -24,8 +26,9 @@ export default function AuthCallback() {
           throw new Error(errorDescription.replace(/\+/g, ' '))
         }
 
-        let { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        const { data, error: sessionError } = await supabase.auth.getSession()
         if (sessionError) throw sessionError
+        session = data.session
 
         if (!session) {
           // La detección puede tardar un instante en completarse tras el redirect
@@ -44,11 +47,21 @@ export default function AuthCallback() {
         }
 
         if (!session) throw new Error('No se pudo establecer la sesión')
+      } catch (err) {
+        console.error('Error en callback de autenticación:', err)
+        setError('El enlace de confirmación no es válido o ha caducado.')
+        setStatus('error')
+        setTimeout(() => navigate('/?error=confirmation-failed'), 3000)
+        return
+      }
 
-        // Vuelta desde el correo de confirmación de alguien que se estaba inscribiendo con una
-        // invitación: se da de alta como PARTICIPANTE y vuelve a la invitación para terminar.
-        const inviteToken = new URLSearchParams(window.location.search).get('invite')
-          || readPendingInvite()?.token
+      // A partir de aquí el email YA está confirmado en Supabase: si algo falla, el usuario
+      // debe saber que basta con iniciar sesión (el login completa el alta pendiente).
+      // Vuelta desde el correo de confirmación de alguien que se estaba inscribiendo con una
+      // invitación: se da de alta como PARTICIPANTE y vuelve a la invitación para terminar.
+      const inviteToken = new URLSearchParams(window.location.search).get('invite')
+        || readPendingInvite()?.token
+      try {
         if (inviteToken) {
           const pending = readPendingInvite(inviteToken)
           const profile = await syncUser('PARTICIPANT', pending?.firstName || '', pending?.lastName || '')
@@ -59,26 +72,35 @@ export default function AuthCallback() {
           return
         }
 
+        let profile
         try {
-          const profile = await fetchMe()
-          setUser(profile)
-          setStatus('success')
-          const destino = profile.role === 'PARTICIPANT' ? '/participant/dashboard' : '/dashboard'
-          setTimeout(() => navigate(destino), 1000)
-        } catch {
-          // El usuario aún no existe en el backend, lo sincronizamos
-          // Los participantes se invitan, así que aquí siempre es un investigador
-          await syncUser('RESEARCHER')
-          const profile = await fetchMe()
+          profile = await fetchMe()
+        } catch (err) {
+          if (err.status !== 404) throw err
+          // El usuario aún no existe en el backend, lo sincronizamos. Sin invitación de por
+          // medio (ver arriba), quien se registra es un investigador.
+          await syncResearcher(session.user?.user_metadata)
+          profile = await fetchMe()
           setUser(profile)
           setStatus('success')
           setTimeout(() => navigate('/onboarding'), 1000)
+          return
         }
+        setUser(profile)
+        setStatus('success')
+        const destino = profile.role === 'PARTICIPANT' ? '/participant/dashboard' : '/dashboard'
+        setTimeout(() => navigate(destino), 1000)
       } catch (err) {
-        console.error('Error en callback de autenticación:', err)
-        setError(err.message || 'Error al confirmar el email')
+        console.error('Error completando el alta tras confirmar el email:', err)
         setStatus('error')
-        setTimeout(() => navigate('/?error=confirmation-failed'), 3000)
+        if (inviteToken) {
+          // La página de la invitación tiene su propio acceso y termina la inscripción
+          setError('Tu email está confirmado, pero no pudimos terminar la inscripción. Vuelve a la invitación e inicia sesión para completarla.')
+          setTimeout(() => navigate(`/invite/${encodeURIComponent(inviteToken)}`), 3000)
+        } else {
+          setError('Tu email está confirmado, pero no pudimos terminar de crear tu cuenta. Inicia sesión para completarla.')
+          setTimeout(() => navigate('/?error=signup-incomplete'), 3000)
+        }
       }
     }
 

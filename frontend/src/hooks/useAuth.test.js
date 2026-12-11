@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { renderHook, waitFor, act } from '@testing-library/react'
 import { useAuthContext } from '../context/AuthContext'
-import { useAuth } from './useAuth'
+import { useAuth, EMAIL_YA_REGISTRADO } from './useAuth'
 import { supabase } from '../api/client'
 import { fetchMe, syncUser, updateProfile } from '../api/users'
 import { withAuth } from '../test/utils'
@@ -19,7 +19,7 @@ vi.mock('../api/client', () => ({
 }))
 vi.mock('../api/users')
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => { vi.clearAllMocks(); vi.restoreAllMocks() })
 
 function useAuthAndContext() {
   return { auth: useAuth(), ctx: useAuthContext() }
@@ -103,7 +103,8 @@ describe('useAuth', () => {
 
   it('register con conflicto 409 recupera el perfil existente igualmente', async () => {
     supabase.auth.signUp.mockResolvedValue({ data: { session: {} }, error: null })
-    syncUser.mockRejectedValue({ response: { status: 409 } })
+    // Así llega el error tras pasar por el interceptor de api/client.js
+    syncUser.mockRejectedValue(Object.assign(new Error('Conflict'), { status: 409 }))
     fetchMe.mockResolvedValue({ id: 4, role: 'RESEARCHER' })
 
     const { result } = renderHook(() => useAuthAndContext(), { wrapper: withAuth })
@@ -115,5 +116,94 @@ describe('useAuth', () => {
 
     expect(result.current.ctx.user).toEqual({ id: 4, role: 'RESEARCHER' })
     expect(result.current.auth.error).toBeNull()
+  })
+
+  it('register con un email que ya tiene cuenta avisa en vez de decir que se envió el correo', async () => {
+    // Supabase no da error: devuelve un usuario sin identidades y no envía nada
+    supabase.auth.signUp.mockResolvedValue({ data: { user: { identities: [] }, session: null }, error: null })
+
+    const { result } = renderHook(() => useAuthAndContext(), { wrapper: withAuth })
+    await waitFor(() => expect(result.current.ctx.isLoading).toBe(false))
+
+    await act(async () => {
+      await result.current.auth.register({ email: 'ya@existe.com', password: 'x', name: 'Ya Existe' })
+    })
+
+    expect(result.current.auth.error).toBe(EMAIL_YA_REGISTRADO)
+    expect(result.current.auth.registeredEmail).toBeNull()
+    expect(syncUser).not.toHaveBeenCalled()
+  })
+
+  it('register que exige confirmar el email muestra el aviso de correo enviado', async () => {
+    supabase.auth.signUp.mockResolvedValue({ data: { user: { identities: [{ id: 'i1' }] }, session: null }, error: null })
+
+    const { result } = renderHook(() => useAuthAndContext(), { wrapper: withAuth })
+    await waitFor(() => expect(result.current.ctx.isLoading).toBe(false))
+
+    await act(async () => {
+      await result.current.auth.register({ email: 'nuevo@a.com', password: 'x', name: 'Ana', institution: 'UNED' })
+    })
+
+    expect(result.current.auth.registeredEmail).toBe('nuevo@a.com')
+    expect(result.current.auth.error).toBeNull()
+    expect(supabase.auth.signUp).toHaveBeenCalledWith(expect.objectContaining({
+      options: expect.objectContaining({ data: { name: 'Ana', institution: 'UNED' } }),
+    }))
+  })
+
+  it('login de una cuenta confirmada sin alta en el backend la completa con sus metadatos', async () => {
+    supabase.auth.signInWithPassword.mockResolvedValue({
+      data: { user: { user_metadata: { name: 'Ana Pérez', institution: 'UNED' } } },
+      error: null,
+    })
+    fetchMe
+      .mockRejectedValueOnce(Object.assign(new Error('User not found'), { status: 404 }))
+      .mockResolvedValueOnce({ id: 5, role: 'RESEARCHER' })
+    syncUser.mockResolvedValue()
+    updateProfile.mockResolvedValue()
+
+    const { result } = renderHook(() => useAuthAndContext(), { wrapper: withAuth })
+    await waitFor(() => expect(result.current.ctx.isLoading).toBe(false))
+
+    await act(async () => {
+      await result.current.auth.login({ email: 'ana@a.com', password: 'x' })
+    })
+
+    expect(syncUser).toHaveBeenCalledWith('RESEARCHER', 'Ana', 'Pérez')
+    expect(updateProfile).toHaveBeenCalledWith({ institution: 'UNED' })
+    expect(result.current.ctx.user).toEqual({ id: 5, role: 'RESEARCHER' })
+    expect(result.current.auth.error).toBeNull()
+  })
+
+  it('login no intenta dar de alta si el backend falla por otro motivo', async () => {
+    supabase.auth.signInWithPassword.mockResolvedValue({ data: { user: {} }, error: null })
+    fetchMe.mockRejectedValue(Object.assign(new Error('Error interno'), { status: 500 }))
+
+    const { result } = renderHook(() => useAuthAndContext(), { wrapper: withAuth })
+    await waitFor(() => expect(result.current.ctx.isLoading).toBe(false))
+
+    await act(async () => {
+      await result.current.auth.login({ email: 'ana@a.com', password: 'x' })
+    })
+
+    expect(syncUser).not.toHaveBeenCalled()
+    expect(result.current.auth.error).toBe('Error interno')
+  })
+
+  it('login sin alta en el backend con una invitación pendiente no crea un investigador', async () => {
+    localStorage.setItem('epistelaris.pendingInvite', JSON.stringify({ token: 'tok-1', savedAt: Date.now() }))
+    supabase.auth.signInWithPassword.mockResolvedValue({ data: { user: { user_metadata: { name: 'Pepa' } } }, error: null })
+    fetchMe.mockRejectedValue(Object.assign(new Error('User not found'), { status: 404 }))
+
+    const { result } = renderHook(() => useAuthAndContext(), { wrapper: withAuth })
+    await waitFor(() => expect(result.current.ctx.isLoading).toBe(false))
+
+    await act(async () => {
+      await result.current.auth.login({ email: 'pepa@a.com', password: 'x' })
+    })
+
+    expect(syncUser).not.toHaveBeenCalled()
+    expect(result.current.auth.error).toBeNull()
+    localStorage.removeItem('epistelaris.pendingInvite')
   })
 })
